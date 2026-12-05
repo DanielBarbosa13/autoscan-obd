@@ -8,86 +8,214 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>AutoScan OBD — Web</title>
 <style>
-:root{--bg:#101418;--surface:#1A2229;--surface2:#222c35;--primary:#18B7A0;--warn:#F4B942;--danger:#EF5350;--text:#e8edf1;--muted:#93a1ad;--line:#2c3843}
+:root{
+  --bg:#070B10;--surface:#0F1720;--surface2:#15202B;--line:#1C2934;--line2:#2A3B4A;
+  --text:#E6EDF3;--muted:#8A9AA9;--dim:#566675;
+  --primary:#1FC7AE;--cyan:#38BDF8;--violet:#A78BFA;--warn:#F4B942;--danger:#EF5350;--ok:#22C55E;
+  --r:16px;
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,"Segoe UI",Roboto,sans-serif;font-size:15px}
-header{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5;flex-wrap:wrap}
-header h1{font-size:19px;margin:0;margin-right:auto}
-.chip{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:999px;background:#ffffff12;font-size:13px}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--danger)}
-.chip.ok .dot{background:var(--primary)} .chip.busy .dot{background:var(--warn)}
-.badge-sim{background:var(--warn);color:#000;font-weight:700;padding:4px 10px;border-radius:6px;font-size:12px;display:none}
-nav{display:flex;gap:4px;padding:8px 20px;border-bottom:1px solid var(--line);overflow-x:auto}
-nav button{background:none;border:none;color:var(--muted);padding:9px 14px;border-radius:10px;cursor:pointer;font-size:14px;white-space:nowrap}
-nav button.active{background:#18b7a02e;color:var(--primary);font-weight:600}
-main{padding:20px;max-width:1200px;margin:0 auto}
-section{display:none} section.active{display:block}
-.card{background:var(--surface);border-radius:14px;padding:18px;margin-bottom:16px}
-.card h2{font-size:16px;margin:0 0 12px}
+html{color-scheme:dark}
+body{margin:0;min-height:100vh;color:var(--text);font-family:"Segoe UI",system-ui,Roboto,sans-serif;font-size:15px;
+  background:radial-gradient(900px 500px at 15% -120px,#0d2a33 0%,transparent 70%),radial-gradient(800px 500px at 100% 0,#0d1a33 0%,transparent 65%),var(--bg);background-attachment:fixed}
+.v,.num,.mono,td{font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;gap:12px;padding:10px 20px;position:sticky;top:0;z-index:20;background:#070b10d9;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.brand svg{width:30px;height:30px}
+.brand h1{font-size:17px;margin:0;letter-spacing:.4px;font-weight:700}
+.brand small{color:var(--dim);font-weight:600;font-size:11px;margin-left:6px;letter-spacing:1px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:#ffffff0a;border:1px solid var(--line);font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--danger);box-shadow:0 0 8px var(--danger)}
+.chip.ok .dot{background:var(--primary);box-shadow:0 0 8px var(--primary)} .chip.busy .dot{background:var(--warn);box-shadow:0 0 8px var(--warn);animation:pulse 1s infinite alternate}
+@keyframes pulse{to{opacity:.3}}
+.badge-sim{background:var(--warn);color:#000;font-weight:800;padding:4px 10px;border-radius:6px;font-size:11px;letter-spacing:.5px;display:none}
+nav{display:flex;gap:2px;padding:6px 16px;border-bottom:1px solid var(--line);overflow-x:auto;background:#070b10cc;position:sticky;top:51px;z-index:19;backdrop-filter:blur(12px)}
+nav button{display:flex;align-items:center;gap:8px;background:none;border:none;color:var(--muted);padding:9px 14px;border-radius:10px;cursor:pointer;font-size:14px;white-space:nowrap;font-family:inherit}
+nav button svg{width:18px;height:18px;flex:none}
+nav button:hover{color:var(--text);background:#ffffff08}
+nav button.active{color:var(--primary);background:#1fc7ae12;box-shadow:inset 0 -2px 0 var(--primary)}
+main{padding:20px;max-width:1240px;margin:0 auto}
+section{display:none} section.active{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}}
+.card{background:linear-gradient(180deg,var(--surface) 0%,#0c131b 100%);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:16px}
+.card h2,.label{font-size:11px;margin:0 0 14px;text-transform:uppercase;letter-spacing:1.4px;color:var(--muted);font-weight:700}
+.label{margin:0}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-button.btn{background:var(--primary);color:#000;border:none;border-radius:10px;padding:10px 16px;font-weight:600;cursor:pointer;font-size:14px}
-button.btn.sec{background:var(--surface2);color:var(--text)}
-button.btn.danger{background:var(--danger);color:#fff}
-button.btn:disabled{opacity:.4;cursor:not-allowed}
-select,input[type=number],input[type=text]{background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px}
+button.btn{background:var(--primary);color:#03211c;border:none;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;font-size:14px;font-family:inherit;box-shadow:0 0 18px #1fc7ae33}
+button.btn:hover{filter:brightness(1.1)}
+button.btn.sec{background:var(--surface2);color:var(--text);box-shadow:none;border:1px solid var(--line2)}
+button.btn.danger{background:var(--danger);color:#fff;box-shadow:0 0 18px #ef535033}
+button.btn:disabled{opacity:.35;cursor:not-allowed;box-shadow:none}
+select,input[type=number],input[type=text],input[type=date]{background:var(--surface2);color:var(--text);border:1px solid var(--line2);border-radius:8px;padding:8px 10px;font-size:14px;font-family:inherit}
 label{font-size:14px}
 .muted{color:var(--muted)} .small{font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
-.metric{background:var(--surface);border-radius:14px;padding:14px;border:1px solid transparent}
-.metric .t{color:var(--muted);font-size:13px}
-.metric .v{font-size:28px;font-weight:700;margin:6px 0 2px;font-variant-numeric:tabular-nums}
-.metric .u{font-size:14px;color:var(--muted);font-weight:400;margin-left:4px}
-.metric .a{font-size:11px;color:var(--muted)}
-.metric.na{opacity:.4} .metric.stale .v{color:var(--warn)}
-.metric.alert{border-color:var(--danger)}
-.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.grp{display:flex;align-items:center;gap:12px;margin:24px 0 12px;font-size:11px;text-transform:uppercase;letter-spacing:1.8px;color:var(--muted);font-weight:700}
+.grp::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent)}
+.grp:first-child{margin-top:4px}
+.metric{position:relative;background:linear-gradient(180deg,var(--surface),#0c131b);border:1px solid var(--line);border-radius:14px;padding:14px 14px 10px;overflow:hidden;transition:border-color .3s}
+.metric .t{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:700;min-height:28px;line-height:1.3}
+.metric .v{font-size:28px;font-weight:700;margin:4px 0 8px;white-space:nowrap}
+.metric .u{font-size:13px;color:var(--muted);font-weight:500;margin-left:5px}
+.metric .bar{position:relative;height:4px;border-radius:2px;background:#ffffff0d;overflow:hidden}
+.metric .bar i{position:absolute;top:0;bottom:0;left:0;width:0;background:linear-gradient(90deg,var(--cyan),var(--primary));border-radius:2px;transition:all .35s}
+.metric .bar.c::before{content:"";position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#ffffff40}
+.metric svg.sp{display:block;width:100%;height:26px;margin-top:8px}
+.metric svg.sp polyline{fill:none;stroke:var(--primary);stroke-width:1.5;vector-effect:non-scaling-stroke;opacity:.8}
+.metric .a{font-size:11px;color:var(--dim);margin-top:4px}
+.metric.alert{border-color:#ef535088;box-shadow:0 0 18px #ef535022} .metric.alert .v{color:var(--danger)} .metric.alert .bar i{background:var(--danger)}
+.metric.stale .v{opacity:.5}
+.metric.na{opacity:.32}
+.big .v{font-size:32px}
+.kv{display:grid;grid-template-columns:max-content 1fr;gap:8px 18px;font-size:14px}
 .kv>div:nth-child(odd){color:var(--muted)}
-.dtc{display:flex;gap:14px;padding:12px;border-radius:10px;background:var(--surface2);margin-bottom:8px;align-items:flex-start}
+.dtc{display:flex;gap:14px;padding:12px;border-radius:10px;background:var(--surface2);border:1px solid var(--line);margin-bottom:8px;align-items:flex-start}
 .dtc .code{font-family:ui-monospace,Consolas,monospace;font-size:18px;font-weight:700;color:var(--warn);min-width:72px}
 .dtc.alta .code{color:var(--danger)}
-.tag{font-size:11px;padding:2px 7px;border-radius:5px;background:#ffffff14;margin-left:6px;white-space:nowrap}
-#log{background:#0b0e11;border-radius:10px;padding:12px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;height:55vh;overflow:auto;white-space:pre-wrap}
+.tag{font-size:11px;padding:2px 7px;border-radius:5px;background:#ffffff12;margin-left:6px;white-space:nowrap}
+#log{background:#05080c;border:1px solid var(--line);border-radius:10px;padding:12px;font-family:ui-monospace,Consolas,monospace;font-size:12.5px;height:55vh;overflow:auto;white-space:pre-wrap}
 #log .tx{color:var(--primary)} #log .rx{color:#cfd8dc} #log .er{color:var(--danger)} #log .in{color:var(--warn)}
-.notice{border-left:4px solid var(--warn);background:#f4b94214;padding:10px 14px;border-radius:8px;font-size:14px;margin-bottom:14px}
-.notice.err{border-color:var(--danger);background:#ef535014}
-.notice.ok{border-color:var(--primary);background:#18b7a014}
-.mon{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
-.st-ok{color:var(--primary)} .st-warn{color:var(--warn)} .st-na{color:var(--muted)} .st-bad{color:var(--danger)}
-dialog{background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:14px;max-width:540px}
-dialog::backdrop{background:#000a}
-ol,ul{padding-left:20px;margin:6px 0} li{margin:4px 0}
+.notice{border:1px solid #f4b94233;border-left:3px solid var(--warn);background:#f4b9420d;padding:10px 14px;border-radius:10px;font-size:14px;margin-bottom:14px}
+.notice.err{border-color:#ef535033;border-left-color:var(--danger);background:#ef53500d}
+.notice.ok{border-color:#1fc7ae33;border-left-color:var(--primary);background:#1fc7ae0d}
+.mon{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.mon:last-child{border-bottom:none}
+.st-ok{color:var(--primary)} .st-warn{color:var(--warn)} .st-na{color:var(--dim)} .st-bad{color:var(--danger)} .st-cold{color:var(--cyan)}
+dialog{background:var(--surface);color:var(--text);border:1px solid var(--line2);border-radius:16px;max-width:540px}
+dialog::backdrop{background:#000b;backdrop-filter:blur(3px)}
+ol,ul{padding-left:20px;margin:6px 0} li{margin:5px 0}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
-footer{color:#5f6b75;font-size:12px;text-align:center;padding:20px}
-.big .v{font-size:32px}
+footer{color:var(--dim);font-size:12px;text-align:center;padding:20px 20px 90px}
 table{width:100%;border-collapse:collapse;font-size:14px}
-th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line)}
-th{color:var(--muted);font-weight:500}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:1px}
 .form{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;align-items:end}
-.form label{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:13px}
+.form label{display:flex;flex-direction:column;gap:6px;color:var(--muted);font-size:12px}
 .form input,.form select{width:100%}
-input[type=date]{background:var(--surface2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14px;color-scheme:dark}
+input[type=date]{color-scheme:dark}
 input[type=range]{width:100%;accent-color:var(--primary)}
 .tablewrap{overflow-x:auto}
-@media (max-width:600px){main{padding:12px} header{padding:10px 12px} nav{padding:6px 8px} .grid{grid-template-columns:repeat(2,1fr);gap:8px} .metric{padding:11px} .metric .v{font-size:21px} .big .v{font-size:22px} .metric .t{font-size:12px}}
+
+/* ---------- PAINEL ---------- */
+.dash{display:grid;grid-template-columns:minmax(320px,1.25fr) 1fr;gap:16px;margin-bottom:16px}
+.gcard{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 18px 18px;margin:0}
+.gcard .row{justify-content:center;margin-top:4px}
+#gMain{width:100%;max-width:430px}
+#gMain svg{width:100%;display:block}
+.trk{fill:none;stroke:#ffffff0d;stroke-width:12;stroke-linecap:round}
+.redz{fill:none;stroke:#ef535059;stroke-width:12}
+.val{fill:none;stroke:url(#gGrad);stroke-width:12;stroke-linecap:round;transition:stroke-dasharray .4s ease}
+.val.hot{stroke:var(--warn)} .val.red{stroke:var(--danger)} .val.cold{stroke:var(--cyan)}
+.trk.s,.val.s{stroke-width:8}
+.val.s{stroke:var(--primary)}
+.tk{stroke:#ffffff26;stroke-width:1.2} .tk.M{stroke:#ffffff80;stroke-width:2} .tk.red{stroke:#ef5350aa}
+.tl{fill:var(--muted);font-size:12px;text-anchor:middle;font-weight:700} .tl.red{fill:var(--danger)}
+.gSpd{fill:var(--text);font-size:68px;font-weight:800;text-anchor:middle;letter-spacing:-1px}
+.gU{fill:var(--muted);font-size:11px;text-anchor:middle;letter-spacing:3px;font-weight:700}
+.gRpm{fill:var(--primary);font-size:22px;font-weight:800;text-anchor:middle}
+.side{display:grid;grid-template-rows:auto 1fr;gap:16px}
+.rings{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ring{display:flex;align-items:center;gap:10px;padding:12px;margin:0}
+.ring svg{width:82px;height:82px;flex:none}
+.ring .label{margin-bottom:4px;line-height:1.3}
+.ring .rs{font-size:13px;color:var(--muted)}
+.rV{fill:var(--text);font-size:21px;font-weight:800;text-anchor:middle}
+.rU{fill:var(--muted);font-size:10px;text-anchor:middle;font-weight:700;letter-spacing:1px}
+.health{margin:0}
+.health .mon>span{color:var(--muted)}
+.health .mon b{font-weight:600;text-align:right}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.stat{padding:14px 16px;margin:0}
+.stat .v{font-size:30px;font-weight:800;margin:6px 0 2px}
+.stat .v small{font-size:13px;color:var(--muted);font-weight:500;margin-left:4px}
+.stat .sub{font-size:12px;color:var(--dim)}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.charts .card{margin:0}
+canvas.chart{width:100%;height:170px;display:block}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:8px}
+.legend i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.legend b{color:var(--text);margin-left:4px}
+#dashCta{text-align:center;padding:28px}
+#dashCta p{color:var(--muted);margin:6px 0 16px}
+
+/* ---------- HUD ---------- */
+#hud{position:fixed;inset:0;z-index:100;background:#000;display:none;flex-direction:column;align-items:center;justify-content:center;user-select:none}
+#hud.on{display:flex}
+#hudInner{display:flex;flex-direction:column;align-items:center;gap:2vh;width:100%}
+#hudInner.mirror{transform:scaleY(-1)}
+.hSpd{font-size:min(34vw,46vh);font-weight:800;line-height:.9;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 0 30px #1fc7ae55}
+.hSpdU{font-size:3vh;letter-spacing:6px;color:var(--muted);font-weight:700}
+.hBar{width:80vw;height:2.2vh;border-radius:99px;background:#ffffff14;overflow:hidden}
+.hBar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),var(--primary) 70%,var(--warn) 85%,var(--danger));transition:width .3s}
+.hRow{display:flex;gap:8vw;margin-top:2vh}
+.hRow div{text-align:center}
+.hRow b{display:block;font-size:min(9vw,11vh);font-weight:800;color:var(--primary);font-variant-numeric:tabular-nums}
+.hRow small{font-size:2.4vh;color:var(--muted);letter-spacing:2px;text-transform:uppercase;font-weight:700}
+.hCtl{position:absolute;bottom:16px;right:16px;display:flex;gap:8px;opacity:.6}
+.hCtl:hover{opacity:1}
+
+@media (max-width:900px){.dash{grid-template-columns:1fr}.charts{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:700px){
+  header{padding:8px 12px} main{padding:12px 12px 90px}
+  nav{position:fixed;top:auto;bottom:0;left:0;right:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));border-top:1px solid var(--line);border-bottom:none;justify-content:flex-start;background:#070b10f2}
+  nav button{flex:1 1 0;min-width:0;flex-direction:column;gap:3px;font-size:10px;padding:6px 2px}
+  nav button span{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  header{flex-wrap:nowrap;gap:8px} .brand h1{font-size:15px;white-space:nowrap} .chip{white-space:nowrap} .brand svg{width:26px;height:26px}
+  .chip{padding:5px 9px;font-size:12px} .hide-m{display:none} .badge-sim{padding:3px 7px;font-size:10px}
+  nav button.active{box-shadow:none}
+  .grid{grid-template-columns:repeat(2,1fr);gap:8px}
+  .metric{padding:11px 11px 8px} .metric .v{font-size:21px} .big .v{font-size:22px}
+  .rings{grid-template-columns:1fr 1fr}
+  .ring{flex-direction:column;text-align:center;gap:4px} .ring svg{width:76px;height:76px}
+  .stat .v{font-size:24px}
+  .brand small{display:none}
+}
 </style>
 </head>
 <body>
 <header>
-  <h1>AutoScan OBD <span class="muted small">web 0.3</span></h1>
-  <span class="badge-sim" id="simBadge">MODO SIMULADO — DADOS FICTÍCIOS</span>
+  <div class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="#1c2934" stroke-width="3.5" stroke-dasharray="56.5 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><circle cx="16" cy="16" r="12" fill="none" stroke="#1FC7AE" stroke-width="3.5" stroke-dasharray="38 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><path d="M16 16l5-5" stroke="#F4B942" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="16" r="2.2" fill="#F4B942"/></svg><h1>AutoScan OBD<small>WEB 0.4</small></h1></div>
+  <span class="badge-sim" id="simBadge">SIMULADO<span class="hide-m"> — DADOS FICTÍCIOS</span></span>
   <span class="chip" id="connChip"><span class="dot"></span><span id="connText">Desconectado</span></span>
 </header>
 <nav>
-  <button data-tab="conn" class="active">Conexão</button>
-  <button data-tab="live">Sensores</button>
-  <button data-tab="trip">Viagem</button>
-  <button data-tab="dtc">Falhas</button>
-  <button data-tab="fuel">Abastecimentos</button>
-  <button data-tab="log">Log técnico</button>
+  <button data-tab="dash" class="active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.9 19a9 9 0 1 1 14.2 0"/><path d="M12 13l4-4"/><circle cx="12" cy="13" r="1.5"/></svg><span>Painel</span></button>
+  <button data-tab="live"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Sensores</span></button>
+  <button data-tab="trip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h8"/></svg><span>Viagem</span></button>
+  <button data-tab="dtc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><span>Falhas</span></button>
+  <button data-tab="fuel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M7 8h5"/><path d="M15 11h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg><span>Abastecer</span></button>
+  <button data-tab="conn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg><span>Conexão</span></button>
+  <button data-tab="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-6-6-6M12 19h8"/></svg><span>Log</span></button>
 </nav>
 <main>
+<!-- ================= PAINEL ================= -->
+<section id="tab-dash" class="active">
+  <div class="card" id="dashCta">
+    <div class="label" style="margin-bottom:8px">Adaptador desconectado</div>
+    <p>Conecte o scanner para ver os dados do Etios em tempo real.</p>
+    <button class="btn" id="dashConnect">Ir para Conexão</button>
+  </div>
+  <div class="dash">
+    <div class="card gcard">
+      <div id="gMain"></div>
+      <div class="row">
+        <button class="btn" id="dashPoll" disabled>Iniciar leitura</button>
+        <button class="btn sec" id="btnHud">Modo HUD</button>
+      </div>
+    </div>
+    <div class="side">
+      <div class="rings" id="rings"></div>
+      <div class="card health"><h2>Diagnóstico rápido</h2><div id="health"></div></div>
+    </div>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="charts">
+    <div class="card"><h2>Rotação e velocidade · últimos 2 min</h2><div class="legend" id="lg1"></div><canvas class="chart" id="ch1"></canvas></div>
+    <div class="card"><h2>Correções de combustível · últimos 2 min</h2><div class="legend" id="lg2"></div><canvas class="chart" id="ch2"></canvas></div>
+  </div>
+</section>
 <!-- ================= CONEXÃO ================= -->
-<section id="tab-conn" class="active">
+<section id="tab-conn">
   <div id="connMsg"></div>
   <div class="cols">
     <div class="card">
@@ -162,8 +290,8 @@ input[type=range]{width:100%;accent-color:var(--primary)}
     <p class="muted small" id="pollInfo" style="margin:10px 0 0">Conecte o adaptador para começar.</p>
   </div>
   <div id="voltWarn"></div>
-  <div class="grid" id="metrics"></div>
-  <p class="muted small" style="margin-top:14px">No modo “só os principais”, os outros sensores continuam sendo lidos, só que em rodízio (atualizam a cada poucos segundos). Valor em amarelo = sem atualização recente. Cartão apagado = o carro não informa esse dado. Borda vermelha = valor fora de uma faixa de atenção genérica (não é a especificação da Toyota).</p>
+  <div id="metrics"></div>
+  <p class="muted small" style="margin-top:14px">No modo “só os principais”, os outros sensores continuam sendo lidos, só que em rodízio (atualizam a cada poucos segundos). Valor apagado = sem atualização recente. Cartão apagado = o carro não informa esse dado. Borda vermelha = valor fora de uma faixa de atenção genérica (não é a especificação da Toyota).</p>
 </section>
 
 <!-- ================= VIAGEM ================= -->
@@ -255,7 +383,21 @@ input[type=range]{width:100%;accent-color:var(--primary)}
   </div>
 </section>
 </main>
-<footer>AutoScan OBD web 0.3 • A leitura de códigos não substitui o diagnóstico mecânico.</footer>
+<footer>AutoScan OBD web 0.4 • A leitura de códigos não substitui o diagnóstico mecânico.</footer>
+
+<div id="hud">
+  <div id="hudInner">
+    <div class="hSpd" id="hSpd">--</div>
+    <div class="hSpdU">KM/H</div>
+    <div class="hBar"><i id="hBar"></i></div>
+    <div class="hRow">
+      <div><b id="hRpm">--</b><small>RPM</small></div>
+      <div><b id="hTmp">--</b><small>°C motor</small></div>
+      <div><b id="hCon">--</b><small id="hConU">km/l</small></div>
+    </div>
+  </div>
+  <div class="hCtl"><button class="btn sec" id="hudMirror">Espelhar</button><button class="btn sec" id="hudClose">Sair</button></div>
+</div>
 
 <dialog id="clearDlg">
   <h3 style="margin-top:0">Apagar códigos de falha?</h3>
@@ -602,7 +744,7 @@ function parseDTCs(lines, resp, isCAN) {
 /* =================== ESTADO =================== */
 const S = {
   tr: null, elm: null, connected: false, sim: false, protoNum: null, supported: new Set(),
-  polling: false, recording: false, rec: [], values: {}, fails: 0, report: null, adapter: '', protocol: '', vin: '', link: ''
+  polling: false, recording: false, rec: [], values: {}, hist: {}, fails: 0, report: null, adapter: '', protocol: '', vin: '', link: ''
 };
 function isCAN() {
   if (!S.protoNum) return null;
@@ -611,10 +753,12 @@ function isCAN() {
 }
 
 /* =================== UI GERAL =================== */
-document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x === b));
-  document.querySelectorAll('section').forEach(s => s.classList.toggle('active', s.id === 'tab-' + b.dataset.tab));
-});
+function showTab(name) {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
+  document.querySelectorAll('main > section').forEach(s => s.classList.toggle('active', s.id === 'tab-' + name));
+  if (name === 'dash') setTimeout(drawCharts, 30);
+}
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 $('#connType').onchange = () => { $('#baudWrap').style.display = $('#connType').value === 'serial' ? '' : 'none'; };
 function setConn(state, text) {
   const chip = $('#connChip'); chip.className = 'chip' + (state === 'ok' ? ' ok' : state === 'busy' ? ' busy' : '');
@@ -687,7 +831,7 @@ async function waitForCar() {
       if (!obdError(r) && findData(r, '4100')) {
         S.waiting = false; S.fails = 0;
         log('in', 'O carro voltou a responder.');
-        setConn('ok', S.sim ? 'Conectado (simulador)' : 'Conectado'); msg('O carro voltou a responder. Leitura retomada.', 'ok');
+        setConn('ok', 'Conectado'); msg('O carro voltou a responder. Leitura retomada.', 'ok');
         if (S.wantPoll) { S.polling = true; $('#btnPoll').textContent = 'Parar leitura'; pollLoop(); }
         return;
       }
@@ -760,9 +904,10 @@ async function initElm() {
   const known = [...S.supported].filter(p => PIDS[p]).length;
   $('#iPids').textContent = `${S.supported.size} no total, ${known} exibidos no painel`;
   await readVin();
-  setConn('ok', S.sim ? 'Conectado (simulador)' : 'Conectado');
-  msg(S.sim ? 'Simulador conectado. <b>Todos os valores são fictícios</b>, servem só para conhecer a tela.' : 'Conectado ao carro. Vá para a aba <b>Sensores</b> e clique em “Iniciar leitura”, ou para a aba <b>Falhas</b>.', 'ok');
+  setConn('ok', 'Conectado');
+  msg(S.sim ? 'Simulador conectado. <b>Todos os valores são fictícios</b>, servem só para conhecer a tela.' : 'Conectado ao carro. A leitura dos sensores começou; veja o <b>Painel</b>.', 'ok');
   renderMetrics();
+  if (!S.reconnecting) { if (document.querySelector('#tab-conn.active')) showTab('dash'); if (!S.polling) $('#btnPoll').click(); }
 }
 async function readVolt() {
   try {
@@ -807,29 +952,61 @@ async function readVin() {
 }
 
 /* =================== SENSORES =================== */
+const GROUPS = [
+  ['Motor', ['0C', '0D', '05', '04', '11', '49', '0E', '5C']],
+  ['Ar e combustível', ['0B', '44', '06', '07', '0F', '10', '2F', '33', '46']],
+  ['Emissões', ['14', '15', '3C', '2E']],
+  ['Elétrica', ['42', 'RV']],
+  ['Contadores', ['1F', '30', '31', '4E', '21']]
+];
+// faixas usadas nas barras e minigráficos (escala visual, não são especificações da Toyota)
+const RANGE = { '0C': [0, 7000], '0D': [0, 160], '05': [0, 120], '04': [0, 100], '11': [0, 100], '49': [0, 100], '0E': [-10, 50], '5C': [0, 140],
+  '0B': [10, 105], '44': [0.7, 1.3], '06': [-25, 25], '07': [-25, 25], '0F': [0, 80], '10': [0, 80], '2F': [0, 100], '33': [60, 105], '46': [0, 50],
+  '14': [0, 1], '15': [0, 1], '3C': [0, 900], '2E': [0, 100], '42': [10, 16], 'RV': [10, 18] };
+const defOf = id => id === 'RV' ? RV : PIDS[id];
 function renderMetrics() {
   const box = $('#metrics'); box.innerHTML = '';
-  const ids = [...PID_ORDER, 'RV'];
-  for (const id of ids) {
-    const def = id === 'RV' ? RV : PIDS[id];
-    const supported = id === 'RV' ? S.connected : S.supported.has(id);
-    const el = document.createElement('div');
-    el.className = 'metric' + (S.connected && !supported ? ' na' : '');
-    el.id = 'm-' + id;
-    el.innerHTML = `<div class="t">${def.n}</div><div class="v"><span class="num">—</span><span class="u">${def.u}</span></div><div class="a">${S.connected && !supported ? 'não informado por este carro' : 'sem leitura'}</div>`;
-    box.appendChild(el);
-    if (S.values[id]) paint(id);
+  for (const [name, ids] of GROUPS) {
+    const h = document.createElement('div'); h.className = 'grp'; h.textContent = name; box.appendChild(h);
+    const g = document.createElement('div'); g.className = 'grid'; box.appendChild(g);
+    for (const id of ids) {
+      const def = defOf(id);
+      const supported = id === 'RV' ? S.connected : S.supported.has(id);
+      const r = RANGE[id];
+      const el = document.createElement('div');
+      el.className = 'metric' + (S.connected && !supported ? ' na' : '');
+      el.id = 'm-' + id;
+      el.innerHTML = `<div class="t">${def.n}</div><div class="v"><span class="num">—</span><span class="u">${def.u}</span></div>` +
+        (r ? `<div class="bar${r[0] < 0 ? ' c' : ''}"><i></i></div><svg class="sp" viewBox="0 0 100 26" preserveAspectRatio="none"><polyline points=""/></svg>` : '') +
+        `<div class="a">${S.connected && !supported ? 'não informado por este carro' : 'sem leitura'}</div>`;
+      g.appendChild(el);
+      if (S.values[id]) paint(id);
+    }
   }
 }
 function setValue(id, v) {
-  S.values[id] = { v, t: Date.now() };
+  const t = Date.now();
+  S.values[id] = { v, t };
+  const h = (S.hist[id] ||= []);
+  h.push({ t, v });
+  while (h.length && (h.length > 400 || t - h[0].t > 180000)) h.shift();
   paint(id);
 }
 function paint(id) {
   const el = document.getElementById('m-' + id); if (!el) return;
-  const def = id === 'RV' ? RV : PIDS[id]; const { v } = S.values[id];
+  const def = defOf(id); const { v } = S.values[id];
   el.querySelector('.num').textContent = fmtNum(v, def.dec || 0);
   el.classList.toggle('alert', !!(def.alert && def.alert(v)));
+  const r = RANGE[id]; if (!r) return;
+  const f = x => Math.min(1, Math.max(0, (x - r[0]) / (r[1] - r[0])));
+  const bar = el.querySelector('.bar i');
+  if (r[0] < 0) { const c = f(0), x = f(v); bar.style.left = (Math.min(c, x) * 100) + '%'; bar.style.width = (Math.abs(x - c) * 100) + '%'; }
+  else { bar.style.left = '0'; bar.style.width = (f(v) * 100) + '%'; }
+  const pts = (S.hist[id] || []).slice(-60);
+  if (pts.length > 1) {
+    const t0 = pts[0].t, span = Math.max(1, pts[pts.length - 1].t - t0);
+    el.querySelector('polyline').setAttribute('points', pts.map(p => `${((p.t - t0) / span * 100).toFixed(1)},${(24 - f(p.v) * 22).toFixed(1)}`).join(' '));
+  }
 }
 setInterval(() => {
   const now = Date.now();
@@ -1216,12 +1393,149 @@ $('#fileRestore').onchange = async e => {
 })();
 cfgToForm(); renderTrip(); renderTripHist(); renderFills();
 
+
+/* =================== PAINEL =================== */
+const fresh = (id, ms = 5000) => { const o = S.values[id]; return o && Date.now() - o.t < ms ? o.v : null; };
+const arc = (r, c, cls, extra = '') => `<circle cx="${c}" cy="${c}" r="${r}" pathLength="100" class="${cls}" transform="rotate(135 ${c} ${c})" ${extra}/>`;
+function buildDash() {
+  const cx = 150, r = 120; let tk = '';
+  for (let i = 0; i <= 70; i++) {
+    const a = (135 + 270 * i / 70) * Math.PI / 180, M = i % 10 === 0, r1 = r - 13, r2 = r - (M ? 26 : 19), red = i >= 60 ? ' red' : '';
+    if (i % 2 && !M) continue;
+    tk += `<line x1="${(cx + r1 * Math.cos(a)).toFixed(1)}" y1="${(cx + r1 * Math.sin(a)).toFixed(1)}" x2="${(cx + r2 * Math.cos(a)).toFixed(1)}" y2="${(cx + r2 * Math.sin(a)).toFixed(1)}" class="tk${M ? ' M' : ''}${red}"/>`;
+    if (M) tk += `<text x="${(cx + (r - 40) * Math.cos(a)).toFixed(1)}" y="${(cx + (r - 40) * Math.sin(a) + 4).toFixed(1)}" class="tl${red}">${i / 10}</text>`;
+  }
+  $('#gMain').innerHTML = `<svg viewBox="0 0 300 268"><defs><linearGradient id="gGrad" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#38BDF8"/><stop offset="1" stop-color="#1FC7AE"/></linearGradient>
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+    ${arc(r, cx, 'trk', 'stroke-dasharray="75 100"')}${arc(r, cx, 'redz', `stroke-dasharray="${(75 / 7).toFixed(2)} 100" stroke-dashoffset="${(-75 * 6 / 7).toFixed(2)}"`)}
+    ${arc(r, cx, 'val', 'id="gArc" stroke-dasharray="0 100" filter="url(#glow)"')}${tk}
+    <text x="150" y="160" class="gSpd" id="gSpd">--</text><text x="150" y="184" class="gU">KM/H</text>
+    <text x="150" y="236" class="gRpm" id="gRpm">--</text><text x="150" y="254" class="gU">RPM</text></svg>`;
+  $('#rings').innerHTML = RINGS.map(g => `<div class="card ring"><svg viewBox="0 0 100 100">${arc(40, 50, 'trk s', 'stroke-dasharray="75 100"')}${arc(40, 50, 'val s', `id="${g.id}A" stroke-dasharray="0 100"`)}<text x="50" y="57" class="rV" id="${g.id}V">--</text><text x="50" y="82" class="rU">${g.u}</text></svg><div><div class="label">${g.n}</div><div class="rs" id="${g.id}S">sem leitura</div></div></div>`).join('');
+}
+const RINGS = [
+  { id: 'rT', pid: '05', n: 'Temperatura do motor', u: '°C', min: 40, max: 120, st: v => v >= 105 ? ['red', 'Muito quente'] : v < 70 ? ['cold', 'Aquecendo'] : ['', 'Normal'] },
+  { id: 'rE', pid: '42', n: 'Tensão da central', u: 'V', min: 10, max: 16, dec: 1, st: v => { const run = (fresh('0C') || 0) > 300; if (run) return v < 13 ? ['red', 'Pouca carga'] : v > 15 ? ['red', 'Tensão alta'] : ['', 'Carregando']; return v < 12 ? ['red', 'Bateria fraca'] : v < 12.4 ? ['hot', 'Bateria média'] : ['', 'Bateria boa']; } },
+  { id: 'rA', pid: '11', n: 'Acelerador', u: '%', min: 0, max: 100, st: v => ['', v < 17 ? 'Pé fora' : 'Acelerando'] },
+  { id: 'rM', pid: '0B', n: 'Pressão do coletor', u: 'kPa', min: 15, max: 105, st: v => ['', v < 35 ? 'Carga leve' : v < 70 ? 'Carga média' : 'Carga alta'] }
+];
+function fuelNow() {
+  const rpm = fresh('0C'), map = fresh('0B'), spd = fresh('0D');
+  if (rpm === null || map === null || spd === null) return null;
+  const lps = fuelLps(rpm, map, fresh('0F') ?? 25, fresh('44') ?? 1) * CFG.k;
+  return { lps, spd, cut: lps === 0 && rpm > 300, off: rpm < 300 };
+}
+function stat(label, v, unit, sub, cls = '') { return `<div class="card stat"><div class="label">${label}</div><div class="v ${cls}">${v}<small>${unit}</small></div><div class="sub">${sub}</div></div>`; }
+function renderDash() {
+  const c = S.connected;
+  $('#dashCta').style.display = c ? 'none' : '';
+  $('#dashPoll').disabled = !c;
+  $('#dashPoll').textContent = S.polling || S.waiting ? 'Parar leitura' : 'Iniciar leitura';
+  const rpm = fresh('0C'), spd = fresh('0D');
+  $('#gSpd').textContent = spd === null ? '--' : fmtNum(spd, 0);
+  $('#gRpm').textContent = rpm === null ? '--' : fmtNum(rpm, 0);
+  const a = $('#gArc');
+  a.setAttribute('stroke-dasharray', `${rpm === null ? 0 : (Math.min(rpm, 7000) / 7000 * 75).toFixed(2)} 100`);
+  a.classList.toggle('hot', rpm >= 4500 && rpm < 6000); a.classList.toggle('red', rpm >= 6000);
+  for (const g of RINGS) {
+    const v = fresh(g.pid, 30000), arcEl = $('#' + g.id + 'A');
+    $('#' + g.id + 'V').textContent = v === null ? '--' : fmtNum(v, g.dec || 0);
+    arcEl.setAttribute('stroke-dasharray', `${v === null ? 0 : (Math.min(1, Math.max(0, (v - g.min) / (g.max - g.min))) * 75).toFixed(2)} 100`);
+    const [cls, txt] = v === null ? ['', S.connected && !S.supported.has(g.pid) ? 'não informado' : 'sem leitura'] : g.st(v);
+    arcEl.setAttribute('class', 'val s ' + cls);
+    const st = $('#' + g.id + 'S'); st.textContent = txt; st.className = 'rs ' + ({ red: 'st-bad', hot: 'st-warn', cold: 'st-cold' }[cls] || '');
+  }
+  // estatísticas
+  const fn = fuelNow();
+  let cv = '--', cu = 'km/l', cs = 'estimado';
+  if (fn) { if (fn.off) { cv = '0'; cu = 'L/h'; cs = 'motor desligado'; } else if (fn.cut) { cv = '0'; cu = 'L/h'; cs = 'injeção cortada (freio-motor)'; } else if (fn.spd >= 5) { cv = fmtNum(fn.spd / (fn.lps * 3600), 1); cs = 'em movimento'; } else { cv = fmtNum(fn.lps * 3600, 2); cu = 'L/h'; cs = 'parado'; } }
+  const L = (T.rawL || 0) * CFG.k;
+  const avg = T.active && L > 0.01 && T.km > 0.1 ? fmtNum(T.km / L, 1) : '--';
+  const lam = fresh('44'), st = fresh('06', 30000), lt = fresh('07', 30000);
+  const tot = st !== null && lt !== null ? st + lt : null;
+  $('#stats').innerHTML =
+    stat('Consumo agora', cv, cu, cs) +
+    stat('Média da viagem', avg, 'km/l', T.active ? `${fmtNum(T.km || 0, 1)} km · ${brl(L * CFG.price)}` : 'inicie uma viagem na aba Viagem') +
+    stat('Mistura pedida', lam === null ? '--' : fmtNum(lam, 2), 'λ', lam === null ? 'sem leitura' : lam > 1.5 ? 'injeção cortada' : lam < 0.97 ? 'mais rica (potência)' : 'estequiométrica (1,00)') +
+    stat('Correção total', tot === null ? '--' : (tot > 0 ? '+' : '') + fmtNum(tot, 1), '%', tot === null ? 'curta + longa' : Math.abs(tot) <= 10 ? 'mistura ajustada' : 'correção alta', tot !== null && Math.abs(tot) > 10 ? 'st-warn' : '');
+  // diagnóstico rápido
+  const tmp = fresh('05', 30000), ecu = fresh('42', 30000), R = S.report;
+  const rows = [];
+  rows.push(['Conexão', S.connected ? (S.waiting ? '<span class="st-warn">aguardando o carro</span>' : `<span class="st-ok">${S.sim ? 'simulador' : 'conectado'}</span>`) : '<span class="st-bad">desconectado</span>']);
+  rows.push(['Motor', tmp === null ? '<span class="st-na">sem leitura</span>' : tmp >= 105 ? '<span class="st-bad">muito quente</span>' : tmp < 70 ? '<span class="st-cold">aquecendo</span>' : '<span class="st-ok">temperatura normal</span>']);
+  rows.push(['Bateria / alternador', ecu === null ? '<span class="st-na">sem leitura</span>' : `<span class="${RINGS[1].st(ecu)[0] ? 'st-warn' : 'st-ok'}">${RINGS[1].st(ecu)[1].toLowerCase()} · ${fmtNum(ecu, 1)} V</span>`]);
+  rows.push(['Mistura', tot === null ? '<span class="st-na">sem leitura</span>' : Math.abs(tot) <= 10 ? '<span class="st-ok">ajustada</span>' : '<span class="st-warn">correção alta</span>']);
+  if (R && R.stored) { const n = R.stored.length + (R.pending ? R.pending.length : 0); rows.push(['Códigos de falha', n ? `<span class="st-bad">${n} encontrado(s)</span>` : '<span class="st-ok">nenhum</span>']); }
+  else rows.push(['Códigos de falha', '<span class="st-na">não lidos · aba Falhas</span>']);
+  $('#health').innerHTML = rows.map(([k, v]) => `<div class="mon"><span>${k}</span><b>${v}</b></div>`).join('');
+  if (document.querySelector('#tab-dash.active')) drawCharts();
+  if ($('#hud').classList.contains('on')) renderHud(fn);
+}
+function drawChart(cv, series, opt = {}) {
+  const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
+  if (!w) return;
+  if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+  const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
+  const now = Date.now(), win = 120000, pad = 6;
+  x.strokeStyle = '#ffffff0d'; x.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) { const y = pad + (h - 2 * pad) * i / 4; x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); }
+  if (opt.band) { const [a, b, r] = opt.band; const y1 = pad + (h - 2 * pad) * (1 - (b - r[0]) / (r[1] - r[0])), y2 = pad + (h - 2 * pad) * (1 - (a - r[0]) / (r[1] - r[0])); x.fillStyle = '#1fc7ae0d'; x.fillRect(0, y1, w, y2 - y1); }
+  if (opt.zero) { const r = opt.zero, y = pad + (h - 2 * pad) * (1 - (0 - r[0]) / (r[1] - r[0])); x.strokeStyle = '#ffffff33'; x.setLineDash([4, 4]); x.beginPath(); x.moveTo(0, y); x.lineTo(w, y); x.stroke(); x.setLineDash([]); }
+  for (const sr of series) {
+    const pts = (S.hist[sr.id] || []).filter(p => now - p.t <= win);
+    if (pts.length < 2) continue;
+    x.strokeStyle = sr.color; x.lineWidth = 2; x.shadowColor = sr.color; x.shadowBlur = 8; x.lineJoin = 'round';
+    x.beginPath();
+    pts.forEach((p, i) => { const px = w - (now - p.t) / win * w, py = pad + (h - 2 * pad) * (1 - Math.min(1, Math.max(0, (p.v - sr.r[0]) / (sr.r[1] - sr.r[0])))); i ? x.lineTo(px, py) : x.moveTo(px, py); });
+    x.stroke(); x.shadowBlur = 0;
+  }
+}
+function legend(el, series) { el.innerHTML = series.map(s => { const v = fresh(s.id, 30000); return `<span><i style="background:${s.color}"></i>${s.n}<b>${v === null ? '--' : fmtNum(v, s.dec || 0) + ' ' + s.u}</b></span>`; }).join(''); }
+const CH1 = [{ id: '0C', n: 'Rotação', u: 'RPM', color: '#1FC7AE', r: [0, 7000] }, { id: '0D', n: 'Velocidade', u: 'km/h', color: '#38BDF8', r: [0, 160] }];
+const CH2 = [{ id: '06', n: 'Curta (STFT)', u: '%', color: '#A78BFA', r: [-25, 25], dec: 1 }, { id: '07', n: 'Longa (LTFT)', u: '%', color: '#F4B942', r: [-25, 25], dec: 1 }];
+function drawCharts() {
+  drawChart($('#ch1'), CH1); legend($('#lg1'), CH1);
+  drawChart($('#ch2'), CH2, { zero: [-25, 25], band: [-10, 10, [-25, 25]] }); legend($('#lg2'), CH2);
+}
+$('#dashConnect').onclick = () => showTab('conn');
+$('#dashPoll').onclick = () => $('#btnPoll').click();
+window.addEventListener('resize', () => drawCharts());
+
+/* =================== HUD =================== */
+let wake = null;
+function renderHud(fn) {
+  const spd = fresh('0D'), rpm = fresh('0C'), tmp = fresh('05', 30000);
+  $('#hSpd').textContent = spd === null ? '--' : fmtNum(spd, 0);
+  $('#hRpm').textContent = rpm === null ? '--' : fmtNum(rpm, 0);
+  $('#hBar').style.width = rpm === null ? '0' : Math.min(100, rpm / 70) + '%';
+  $('#hTmp').textContent = tmp === null ? '--' : fmtNum(tmp, 0);
+  $('#hTmp').style.color = tmp >= 105 ? 'var(--danger)' : tmp !== null && tmp < 70 ? 'var(--cyan)' : '';
+  if (fn && !fn.off && !fn.cut && fn.spd >= 5) { $('#hCon').textContent = fmtNum(fn.spd / (fn.lps * 3600), 1); $('#hConU').textContent = 'km/l'; }
+  else if (fn) { $('#hCon').textContent = fn.cut || fn.off ? '0' : fmtNum(fn.lps * 3600, 1); $('#hConU').textContent = 'L/h'; }
+  else { $('#hCon').textContent = '--'; }
+}
+$('#btnHud').onclick = async () => {
+  $('#hud').classList.add('on'); renderHud(fuelNow());
+  try { await document.documentElement.requestFullscreen(); } catch (_) {}
+  try { wake = await navigator.wakeLock?.request('screen'); } catch (_) {}
+};
+$('#hudClose').onclick = async () => {
+  $('#hud').classList.remove('on');
+  try { if (document.fullscreenElement) await document.exitFullscreen(); } catch (_) {}
+  try { await wake?.release(); } catch (_) {} wake = null;
+};
+$('#hudMirror').onclick = () => { $('#hudInner').classList.toggle('mirror'); store.set('hudMirror', $('#hudInner').classList.contains('mirror')); };
+if (store.get('hudMirror', false)) $('#hudInner').classList.add('mirror');
+document.addEventListener('visibilitychange', async () => { if (document.visibilityState === 'visible' && $('#hud').classList.contains('on')) { try { wake = await navigator.wakeLock?.request('screen'); } catch (_) {} } });
+
+buildDash(); renderDash(); setInterval(renderDash, 500);
+
 renderMetrics(); setEnabled();
 if (location.protocol === 'https:') {
   const ln = document.createElement('link'); ln.rel = 'manifest'; ln.href = 'manifest.webmanifest'; document.head.appendChild(ln);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
-log('in', 'AutoScan OBD web 0.3 pronto. ' + ('serial' in navigator ? 'Porta serial disponível.' : 'Porta serial NÃO disponível neste navegador.') + (navigator.bluetooth ? ' Bluetooth LE disponível.' : ''));
+log('in', 'AutoScan OBD web 0.4 pronto. ' + ('serial' in navigator ? 'Porta serial disponível.' : 'Porta serial NÃO disponível neste navegador.') + (navigator.bluetooth ? ' Bluetooth LE disponível.' : ''));
 </script>
 </body>
 </html>
