@@ -1,0 +1,66 @@
+name: App Android (APK)
+
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'app/**', '.github/workflows/android.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Instalar dependências
+        working-directory: app
+        run: npm ci
+
+      - name: Copiar a página do AutoScan para dentro do app
+        working-directory: app
+        run: |
+          mkdir -p www
+          cp ../index.html www/index.html
+          npx cap sync android
+
+      - name: Montar o APK
+        working-directory: app/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Renomear
+        run: cp app/android/app/build/outputs/apk/release/app-release.apk AutoScan-OBD.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AutoScan-OBD-apk
+          path: AutoScan-OBD.apk
+
+      - name: Publicar link de download
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-teste
+          name: AutoScan OBD - app Android (versão de teste)
+          prerelease: true
+          body: |
+            Versão de teste do app Android, montada automaticamente (execução ${{ github.run_number }}).
+            Baixe o arquivo AutoScan-OBD.apk abaixo no celular e toque nele para instalar.
+            O Android vai pedir para permitir "instalar apps desconhecidos" para o navegador ou o gerenciador de arquivos.
+          files: AutoScan-OBD.apk

@@ -1,0 +1,8 @@
+{
+  "name": "autoscan-obd",
+  "version": "0.6.0",
+  "private": true,
+  "scripts": { "sync": "cap sync android" },
+  "dependencies": { "@capacitor/core": "^9.1.1", "@capacitor/android": "^9.1.1" },
+  "devDependencies": { "@capacitor/cli": "^9.1.1" }
+}

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">AutoScan OBD</string>
+    <string name="title_activity_main">AutoScan OBD</string>
+    <string name="package_name">br.com.autoscanobd.app</string>
+    <string name="custom_url_scheme">br.com.autoscanobd.app</string>
+</resources>

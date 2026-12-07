@@ -1,0 +1,6 @@
+{
+  "appId": "br.com.autoscanobd.app",
+  "appName": "AutoScan OBD",
+  "webDir": "www",
+  "android": { "allowMixedContent": false }
+}

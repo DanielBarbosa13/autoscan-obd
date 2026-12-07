@@ -1,7 +1,7 @@
 {
   "name": "AutoScan OBD",
   "short_name": "AutoScan",
-  "description": "Diagnóstico OBD2 do Etios: sensores, falhas, viagens e consumo.",
+  "description": "Diagnóstico OBD2: sensores, falhas, viagens e consumo.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
