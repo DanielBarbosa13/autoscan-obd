@@ -39,7 +39,11 @@ import java.io.OutputStream;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -360,13 +364,16 @@ public class ObdPlugin extends Plugin {
     /* ---------------- envio de dados ---------------- */
     @PluginMethod
     public void write(PluginCall call) {
-        String data = call.getString("data", "");
+        if (bg) { call.resolve(); return; } // o leitor nativo está usando o scanner
+        try {
+            if (!sendRaw(call.getString("data", ""))) { call.reject("Não conectado.", "NOT_CONNECTED"); return; }
+            call.resolve();
+        } catch (Exception e) { call.reject("Falha ao enviar: " + e.getMessage()); emitClosed("Bluetooth desconectado"); }
+    }
+
+    private boolean sendRaw(String data) throws Exception {
         byte[] b = data.getBytes(StandardCharsets.ISO_8859_1);
-        if (socket != null && out != null) {
-            try { out.write(b); out.flush(); call.resolve(); }
-            catch (Exception e) { call.reject("Falha ao enviar: " + e.getMessage()); emitClosed("Bluetooth desconectado"); }
-            return;
-        }
+        if (socket != null && out != null) { synchronized (this) { out.write(b); out.flush(); } return true; }
         if (gatt != null && wChar != null) {
             main.post(() -> {
                 for (int i = 0; i < b.length; i += 20) {
@@ -377,10 +384,9 @@ public class ObdPlugin extends Plugin {
                 }
                 pump();
             });
-            call.resolve();
-            return;
+            return true;
         }
-        call.reject("Não conectado.", "NOT_CONNECTED");
+        return false;
     }
 
     @SuppressWarnings("deprecation")
@@ -400,7 +406,7 @@ public class ObdPlugin extends Plugin {
     }
 
     @PluginMethod
-    public void disconnect(PluginCall call) { closing = true; closeInternal(); call.resolve(); }
+    public void disconnect(PluginCall call) { closing = true; if (bg) stopBg(); bgCfg = null; closeInternal(); call.resolve(); }
 
     private void closeInternal() {
         try { if (gatt != null) { gatt.disconnect(); gatt.close(); } } catch (Exception ignored) {}
@@ -410,8 +416,227 @@ public class ObdPlugin extends Plugin {
     }
 
     private void emitData(String s) {
+        if (bg) { synchronized (bgLock) { bgBuf.append(s); bgLock.notifyAll(); } return; }
         JSObject o = new JSObject(); o.put("data", s);
         notifyListeners("data", o);
+    }
+
+    /* ================= LEITURA NATIVA EM SEGUNDO PLANO =================
+       Quando o app sai da tela, o Android congela o JavaScript. Aqui o próprio
+       código nativo continua lendo os sensores principais, soma a viagem e
+       atualiza a notificação. Quando o app volta, devolve tudo ao JavaScript. */
+    private volatile boolean bg = false;
+    private final Object bgLock = new Object();
+    private final StringBuilder bgBuf = new StringBuilder();
+    private Thread bgThread;
+    private JSObject bgCfg = null;
+    private final Map<String, double[]> bgVals = new HashMap<>();   // id -> {valor, hora}
+    private final List<double[]> bgSamples = new ArrayList<>();       // {hora, índice do id, valor}
+    private final List<String> bgIds = new ArrayList<>();
+    private double tKm, tRawL, tSecs, tIdle, tCut, tMaxRpm; private long tLast;
+    private long bgSince; private int bgReads, bgFails; private boolean bgWaiting;
+    private static final String[] BG_PIDS = { "0C", "0D", "05", "0B", "10", "0F", "44", "11", "04", "06", "07", "42", "2F" };
+
+    @PluginMethod
+    public void bgConfig(PluginCall call) { bgCfg = call.getData(); call.resolve(); }
+
+    @PluginMethod
+    public void bgStart(PluginCall call) {
+        if (call.getData() != null && call.getData().has("pids")) bgCfg = call.getData();
+        startBg();
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void bgStop(PluginCall call) { call.resolve(stopBg()); }
+
+    @PluginMethod
+    public void bgStatus(PluginCall call) { JSObject r = new JSObject(); r.put("active", bg); call.resolve(r); }
+
+    @Override
+    protected void handleOnStop() {
+        super.handleOnStop();
+        // rede de segurança: se o JavaScript não passou a leitura a tempo, o nativo assume
+        main.postDelayed(() -> {
+            if (!bg && bgCfg != null && ObdService.isRunning() && (socket != null || gatt != null) && !getActivity().hasWindowFocus()) startBg();
+        }, 3000);
+    }
+
+    @Override
+    protected void handleOnStart() {
+        super.handleOnStart();
+        notifyListeners("appForeground", new JSObject());
+    }
+
+    private synchronized void startBg() {
+        if (bg || bgCfg == null || (socket == null && gatt == null)) return;
+        bgVals.clear(); bgSamples.clear(); bgIds.clear();
+        tKm = tRawL = tSecs = tIdle = tCut = tMaxRpm = 0; tLast = 0;
+        bgSince = System.currentTimeMillis(); bgReads = 0; bgFails = 0; bgWaiting = false;
+        synchronized (bgLock) { bgBuf.setLength(0); }
+        bg = true;
+        notifyListeners("bgState", new JSObject().put("on", true));
+        bgThread = new Thread(this::bgLoop, "AutoScan-bg");
+        bgThread.start();
+    }
+
+    private synchronized JSObject stopBg() {
+        JSObject r = new JSObject();
+        boolean was = bg;
+        bg = false;
+        synchronized (bgLock) { bgLock.notifyAll(); }
+        try { if (bgThread != null) bgThread.join(2500); } catch (InterruptedException ignored) {}
+        bgThread = null;
+        r.put("was", was);
+        if (!was) return r;
+        try {
+            JSONObject vals = new JSONObject();
+            for (Map.Entry<String, double[]> e : bgVals.entrySet()) vals.put(e.getKey(), new JSONArray().put(e.getValue()[0]).put((long) e.getValue()[1]));
+            r.put("vals", vals);
+            JSONArray ids = new JSONArray(); for (String id : bgIds) ids.put(id);
+            r.put("ids", ids);
+            JSONArray sm = new JSONArray();
+            for (double[] x : bgSamples) sm.put(new JSONArray().put((long) x[0]).put((int) x[1]).put(x[2]));
+            r.put("samples", sm);
+            JSONObject trip = new JSONObject();
+            trip.put("km", tKm); trip.put("rawL", tRawL); trip.put("secs", tSecs); trip.put("idle", tIdle); trip.put("cut", tCut); trip.put("maxRpm", tMaxRpm);
+            r.put("trip", trip);
+            r.put("since", bgSince); r.put("reads", bgReads); r.put("waiting", bgWaiting);
+        } catch (Exception ignored) {}
+        notifyListeners("bgState", new JSObject().put("on", false));
+        return r;
+    }
+
+    private String bgCmd(String c, long timeout) {
+        synchronized (bgLock) { bgBuf.setLength(0); }
+        try { if (!sendRaw(c + "\r")) return null; } catch (Exception e) { return null; }
+        long end = System.currentTimeMillis() + timeout;
+        synchronized (bgLock) {
+            while (bg) {
+                int i = bgBuf.indexOf(">");
+                if (i >= 0) { String raw = bgBuf.substring(0, i); bgBuf.delete(0, i + 1); return raw; }
+                long left = end - System.currentTimeMillis();
+                if (left <= 0) return null;
+                try { bgLock.wait(left); } catch (InterruptedException e) { return null; }
+            }
+        }
+        return null;
+    }
+
+    private static int[] bgFind(String raw, String prefix) {
+        for (String line : raw.split("[\r\n]+")) {
+            String h = line.replaceAll("\\s", "").toUpperCase().replaceFirst("^[0-9A-F]:", "").replace("SEARCHING...", "");
+            if (!h.matches("[0-9A-F]+") || !h.startsWith(prefix)) continue;
+            String rest = h.substring(prefix.length());
+            int[] d = new int[rest.length() / 2];
+            for (int i = 0; i < d.length; i++) d[i] = Integer.parseInt(rest.substring(2 * i, 2 * i + 2), 16);
+            return d;
+        }
+        return null;
+    }
+
+    private static Double bgDecode(String pid, int[] d) {
+        if (d == null || d.length < 1) return null;
+        switch (pid) {
+            case "0C": return d.length < 2 ? null : (256.0 * d[0] + d[1]) / 4;
+            case "0D": case "0B": return (double) d[0];
+            case "05": case "0F": return d[0] - 40.0;
+            case "10": return d.length < 2 ? null : (256.0 * d[0] + d[1]) / 100;
+            case "44": return d.length < 2 ? null : 2 * (256.0 * d[0] + d[1]) / 65536;
+            case "11": case "04": case "2F": return d[0] * 100.0 / 255;
+            case "06": case "07": return (d[0] - 128) * 100.0 / 128;
+            case "42": return d.length < 2 ? null : (256.0 * d[0] + d[1]) / 1000;
+        }
+        return null;
+    }
+
+    private void bgPut(String id, double v, long t) {
+        bgVals.put(id, new double[] { v, t });
+        int ix = bgIds.indexOf(id); if (ix < 0) { bgIds.add(id); ix = bgIds.size() - 1; }
+        if (bgSamples.size() >= 6000) bgSamples.remove(0);
+        bgSamples.add(new double[] { t, ix, v });
+    }
+
+    private Double bgFresh(String id, long now) { double[] x = bgVals.get(id); return x != null && now - (long) x[1] < 4000 ? x[0] : null; }
+
+    private void bgTick(long now) {
+        Double rpm = bgFresh("0C", now), map = bgFresh("0B", now), spd = bgFresh("0D", now), maf = bgFresh("10", now);
+        Double iat = bgFresh("0F", now), lam = bgFresh("44", now);
+        if (rpm == null || spd == null || (map == null && maf == null)) { tLast = 0; return; }
+        double l = lam == null ? 1 : lam, it = iat == null ? 25 : iat;
+        double disp = bgCfg.optDouble("disp", 1.496), ve = bgCfg.optDouble("ve", 0.75), apl = bgCfg.optDouble("apl", 9000);
+        double lps;
+        if (rpm < 300 || l > 1.5) lps = 0;
+        else {
+            double air = maf != null ? maf : map * disp * ve * (rpm / 120) / (287.05 * (it + 273.15)) * 1000;
+            lps = air / (apl * (l > 0.5 ? l : 1));
+        }
+        if (tLast > 0) {
+            double dt = (now - tLast) / 1000.0;
+            if (dt > 0 && dt < 15) {
+                tKm += spd * dt / 3600; tRawL += lps * dt; tSecs += dt;
+                if (spd < 2 && rpm > 300) tIdle += dt;
+                if (lps == 0 && rpm > 300) tCut += dt;
+            }
+        }
+        tLast = now; tMaxRpm = Math.max(tMaxRpm, rpm);
+    }
+
+    private void bgNotify(long now) {
+        Double spd = bgFresh("0D", now), tmp = bgFresh("05", now);
+        StringBuilder t = new StringBuilder();
+        java.text.NumberFormat nf = java.text.NumberFormat.getInstance(new java.util.Locale("pt", "BR"));
+        nf.setMaximumFractionDigits(1); nf.setMinimumFractionDigits(0);
+        if (spd != null) t.append(Math.round(spd)).append(" km/h");
+        if (tmp != null) t.append(t.length() > 0 ? " · " : "").append(Math.round(tmp)).append(" °C");
+        if (bgCfg.optBoolean("trip", false)) {
+            double km = bgCfg.optDouble("tripKm", 0) + tKm, L = (bgCfg.optDouble("tripL", 0) + tRawL) * bgCfg.optDouble("k", 1);
+            t.append(t.length() > 0 ? " · " : "").append("viagem ").append(nf.format(km)).append(" km");
+            if (L > 0.05) t.append(" · ").append(nf.format(km / L)).append(" km/l");
+        }
+        ObdService.update(getContext(), bgWaiting ? "AutoScan aguardando o carro" : "AutoScan lendo o carro",
+                bgWaiting ? "Ligue a ignição para continuar a leitura" : (t.length() > 0 ? t.toString() : "Lendo em segundo plano"));
+    }
+
+    private void bgLoop() {
+        List<String> pids = new ArrayList<>();
+        JSONArray want = bgCfg.optJSONArray("pids");
+        for (String p : BG_PIDS) {
+            boolean ok = want == null;
+            if (want != null) for (int i = 0; i < want.length(); i++) if (p.equals(want.optString(i))) ok = true;
+            if (ok) pids.add(p);
+        }
+        boolean tripOn = bgCfg.optBoolean("trip", false);
+        long lastNotif = 0;
+        try { Thread.sleep(300); } catch (InterruptedException ignored) {}
+        synchronized (bgLock) { bgBuf.setLength(0); }
+        while (bg) {
+            long t0 = System.currentTimeMillis();
+            if (bgWaiting) {
+                String r = bgCmd("0100", 5000);
+                if (r != null && bgFind(r, "4100") != null) { bgWaiting = false; bgFails = 0; }
+                else { if (t0 - lastNotif > 5000) { bgNotify(t0); lastNotif = t0; } sleepBg(4000); continue; }
+            }
+            for (String pid : pids) {
+                if (!bg) break;
+                String r = bgCmd("01" + pid, 2000);
+                long now = System.currentTimeMillis();
+                if (r == null) { if (++bgFails >= 5) { bgWaiting = true; break; } continue; }
+                bgFails = 0;
+                Double v = bgDecode(pid, bgFind(r, "41" + pid));
+                if (v != null) { bgPut(pid, v, now); bgReads++; }
+            }
+            long now = System.currentTimeMillis();
+            if (tripOn) bgTick(now);
+            if (now - lastNotif > 5000) { bgNotify(now); lastNotif = now; }
+            long wait = 1000 - (System.currentTimeMillis() - t0); // uma rodada por segundo poupa bateria
+            if (wait > 0) sleepBg(wait);
+        }
+    }
+
+    private void sleepBg(long ms) {
+        long end = System.currentTimeMillis() + ms;
+        while (bg && System.currentTimeMillis() < end) { try { Thread.sleep(Math.min(200, end - System.currentTimeMillis() + 1)); } catch (InterruptedException e) { return; } }
     }
 
     private void emitClosed(String why) {
@@ -461,6 +686,7 @@ public class ObdPlugin extends Plugin {
     @Override
     protected void handleOnDestroy() {
         closing = true;
+        bg = false;
         scanStopInternal();
         closeInternal();
         ObdService.stop(getContext());

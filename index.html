@@ -609,7 +609,7 @@ const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hex2 = n => n.toString(16).toUpperCase().padStart(2, '0');
 const SPP = '00001101-0000-1000-8000-00805f9b34fb';
-const APP_VER = '0.6';
+const APP_VER = '0.6.2';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const Obd = NATIVE ? window.Capacitor.Plugins.Obd : null;
 if (NATIVE) document.documentElement.classList.add('native');
@@ -728,7 +728,7 @@ class NativeTransport {
   async _listen() {
     await this._unlisten();
     this.h1 = await Obd.addListener('data', e => this.onData && this.onData(e.data));
-    this.h2 = await Obd.addListener('closed', e => { if (!this.closing) this.onClose && this.onClose(new Error(e.reason || 'Bluetooth desconectado')); });
+    this.h2 = await Obd.addListener('closed', async e => { if (this.closing) return; if (S.bgNative) await bgTakeBack(); this.onClose && this.onClose(new Error(e.reason || 'Bluetooth desconectado')); });
   }
   async _unlisten() { try { await this.h1?.remove(); await this.h2?.remove(); } catch (_) {} this.h1 = this.h2 = null; }
   async reconnect() { return this._connect(); }
@@ -1162,6 +1162,7 @@ async function waitForCar() {
   while (S.waiting && S.connected) {
     await sleep(4000);
     if (!S.waiting || !S.connected) break;
+    if (S.bgNative) continue;
     try {
       const r = await S.elm.send('0100', 5000);
       if (!obdError(r) && findData(r, '4100')) {
@@ -1387,6 +1388,7 @@ async function pollLoop() {
   let round = 0;
   S.fails = 0;
   while (S.polling && S.connected) {
+    if (S.bgNative) { await sleep(300); continue; }
     const t0 = Date.now();
     let list = PID_ORDER.filter(p => S.supported.has(p) && (!$('#onlyKey').checked || PIDS[p].key));
     if ($('#onlyKey').checked) {
@@ -1394,7 +1396,7 @@ async function pollLoop() {
       if (slow.length) for (let j = 0; j < 2; j++) list.push(slow[(round * 2 + j) % slow.length]);
     }
     for (const pid of list) {
-      if (!S.polling || !S.connected) break;
+      if (!S.polling || !S.connected || S.bgNative) break;
       try {
         const lines = await S.elm.send('01' + pid, 2000);
         S.fails = 0;
@@ -1772,6 +1774,54 @@ async function bgStart() {
   bgTimer = setInterval(() => { if (!S.connected) return; const [t, x] = bgText(); Obd.serviceUpdate({ title: t, text: x }).catch(() => {}); }, 5000);
 }
 function bgStop() { clearInterval(bgTimer); bgTimer = null; Obd.serviceStop().catch(() => {}); }
+const BG_PIDS = ['0C', '0D', '05', '0B', '10', '0F', '44', '11', '04', '06', '07', '42', '2F'];
+function bgCfg() {
+  return { pids: BG_PIDS.filter(p => S.supported.has(p)), disp: CFG.disp, ve: CFG.ve, apl: airPerLiter(), k: CFG.k,
+    trip: !!T.active, tripKm: T.km || 0, tripL: T.rawL || 0 };
+}
+// O Android congela o JavaScript quando o app sai da tela: passamos a leitura para o código nativo.
+async function bgHandOff() {
+  if (!NATIVE || !S.connected || S.bgNative || !S.supported.size) return;
+  S.bgNative = true;
+  log('in', 'App fora da tela: leitura passou para o modo de segundo plano.');
+  try { await Promise.race([S.elm.chain, sleep(2500)]); } catch (_) {}
+  try { await Obd.bgStart(bgCfg()); } catch (e) { S.bgNative = false; log('er', 'Segundo plano não iniciou: ' + e.message); }
+}
+let bgTaking = null;
+async function bgTakeBack() {
+  if (!NATIVE) return;
+  if (bgTaking) return bgTaking;
+  bgTaking = (async () => {
+    let r = null;
+    try { r = await Obd.bgStop(); } catch (_) {}
+    if (r && r.was) {
+      const ids = r.ids || [];
+      for (const [t, ix, v] of (r.samples || [])) {
+        const id = ids[ix]; if (!id) continue;
+        const h = (S.hist[id] ||= []); h.push({ t, v });
+        while (h.length > 400) h.shift();
+      }
+      for (const [id, [v, t]] of Object.entries(r.vals || {})) { S.values[id] = { v, t }; if (document.getElementById('m-' + id)) paint(id); }
+      const d = r.trip || {};
+      if (T.active && d.km !== undefined) {
+        T.km += d.km; T.rawL += d.rawL; T.secs += d.secs; T.idle += d.idle; T.cut += d.cut; T.maxRpm = Math.max(T.maxRpm, d.maxRpm || 0);
+        T.last = null; store.set('tripActive', T); renderTrip();
+      }
+      const min = (Date.now() - r.since) / 60000;
+      log('in', `Voltou para a tela: ${r.reads} leituras feitas em segundo plano em ${fmtNum(min, 1)} min` + (T.active ? `, +${fmtNum(d.km || 0, 2)} km na viagem.` : '.'));
+      if (r.waiting && S.connected && !S.waiting) waitForCar();
+    }
+    if (S.elm) S.elm.buf = '';
+    S.fails = 0; S.bgNative = false;
+  })();
+  try { await bgTaking; } finally { bgTaking = null; }
+}
+if (NATIVE) {
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') bgHandOff(); else bgTakeBack(); });
+  Obd.addListener('appForeground', () => bgTakeBack());
+  Obd.addListener('bgState', async e => { if (!e.on) return; try { const st = await Obd.bgStatus(); if (st.active) S.bgNative = true; } catch (_) {} });
+  setInterval(() => { if (S.connected && !S.bgNative && S.supported.size) Obd.bgConfig(bgCfg()).catch(() => {}); }, 5000);
+}
 
 /* =================== TESTE DE COMPATIBILIDADE =================== */
 var C = { running: false, res: null, env: null };
