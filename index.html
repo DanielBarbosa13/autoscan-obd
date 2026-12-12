@@ -159,6 +159,17 @@ footer{color:var(--dim);font-size:12px;text-align:center;padding:24px 24px 96px}
 .dtc.alta .code{color:var(--danger)}
 #log{background:#060607;border:1px solid var(--line);border-radius:var(--r);padding:12px;font-family:var(--mono);font-size:12px;height:56vh;overflow:auto;white-space:pre-wrap}
 #log .tx{color:var(--primary)} #log .rx{color:#D4D4D8} #log .er{color:var(--danger)} #log .in{color:var(--warn)}
+.lcw{position:relative}
+canvas.lchart{width:100%;height:200px;display:block;cursor:crosshair;touch-action:pan-y}
+.ltip{position:absolute;top:8px;min-width:150px;background:var(--surface3);border:1px solid var(--line2);border-radius:8px;padding:8px 12px;font-size:12px;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.ltip .tt{color:var(--muted);margin-bottom:4px}
+.ltip div{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.ltip i{width:10px;height:3px;border-radius:2px;display:inline-block}
+.ltip b{margin-left:auto;padding-left:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.lamTip{font-size:18px;font-weight:600;letter-spacing:-.01em;margin:4px 0}
+.lamLeft{font-size:40px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1}
+.chk .fix{color:var(--text);margin-top:4px}
+th.r,td.r{text-align:right}
 .tablewrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;height:48px;padding:0 12px;border-bottom:1px solid var(--line)}
@@ -277,7 +288,7 @@ canvas.chart{width:100%;height:168px;display:block}
 </head>
 <body>
 <header>
-  <div class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="#1c2934" stroke-width="3.5" stroke-dasharray="56.5 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><circle cx="16" cy="16" r="12" fill="none" stroke="#1FC7AE" stroke-width="3.5" stroke-dasharray="38 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><path d="M16 16l5-5" stroke="#F4B942" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="16" r="2.2" fill="#F4B942"/></svg><h1>AutoScan OBD<small id="verTag">WEB 0.6</small></h1></div>
+  <div class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="#1c2934" stroke-width="3.5" stroke-dasharray="56.5 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><circle cx="16" cy="16" r="12" fill="none" stroke="#1FC7AE" stroke-width="3.5" stroke-dasharray="38 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><path d="M16 16l5-5" stroke="#F4B942" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="16" r="2.2" fill="#F4B942"/></svg><h1>AutoScan OBD<small id="verTag">WEB 0.7</small></h1></div>
   <span class="badge-sim" id="simBadge">SIMULADO<span class="hide-m"> — DADOS FICTÍCIOS</span></span>
   <span class="chip" id="connChip"><span class="dot"></span><span id="connText">Desconectado</span></span>
 </header>
@@ -288,6 +299,7 @@ canvas.chart{width:100%;height:168px;display:block}
   <button data-tab="trip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h8"/></svg><span>Viagem</span></button>
   <div class="ngrp">Diagnóstico</div>
   <button data-tab="dtc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><span>Falhas</span></button>
+  <button data-tab="lambda" class="sec-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2-6 3 12 3-9 2 5 2-2h5"/></svg><span>Sonda</span></button>
   <button data-tab="compat" class="sec-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v3H9zM8 4.5H6a2 2 0 0 0-2 2V20a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6.5a2 2 0 0 0-2-2h-2"/><path d="m8.5 14 2.5 2.5 4.5-5"/></svg><span>Teste</span></button>
   <div class="ngrp">Registros</div>
   <button data-tab="fuel" class="sec-tab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M7 8h5"/><path d="M15 11h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg><span>Abastecer</span></button>
@@ -445,6 +457,47 @@ canvas.chart{width:100%;height:168px;display:block}
   <div class="card"><h2>Prévia do relatório</h2><pre class="rep" id="compatPrev"></pre></div>
 </section>
 
+<!-- ================= SONDA LAMBDA E CONSUMO ================= -->
+<section id="tab-lambda">
+  <div class="card" id="lamStart">
+    <h2>Teste da sonda lambda e do consumo</h2>
+    <p style="margin-top:0">Grava 2 min e 30 s com leitura rápida das sondas e mostra se há defeito na sonda, mistura errada ou gasto excessivo de combustível.</p>
+    <div class="steps">
+      <div>Rode uns 10 minutos antes: o motor precisa estar <b>quente</b> (acima de 80 °C).</div>
+      <div>Carro <b>parado</b>, freio de mão puxado, ponto morto, ar-condicionado e faróis desligados.</div>
+      <div>Siga as 3 fases na tela: <b>marcha lenta</b>, <b>2.500 RPM</b> e uma <b>acelerada rápida</b>.</div>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn" id="btnLam" disabled>Começar gravação</button>
+      <span class="muted small" id="lamInfo">Conecte o scanner com o motor ligado.</span>
+    </div>
+  </div>
+  <div class="card" id="lamRunBox" style="display:none">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><div class="label" id="lamPhase">Fase 1 de 3</div><div class="lamTip" id="lamTip"></div><div class="muted small" id="lamRpm"></div></div>
+      <div class="lamLeft" id="lamLeft">60 s</div>
+    </div>
+    <div class="progress"><i id="lamProgI"></i></div>
+    <div id="lamLive1" style="margin-top:16px"></div>
+    <div class="row" style="margin-top:12px"><button class="btn sec" id="lamStop">Parar e analisar</button></div>
+  </div>
+  <div id="lamResult" style="display:none">
+    <div class="cols">
+      <div class="card"><div id="lamGrade"></div><div id="lamFind" style="margin-top:8px"></div>
+        <div class="row" style="margin-top:16px"><button class="btn sec" id="lamTxt">Baixar relatório</button><button class="btn sec" id="lamCsvBtn">Baixar planilha (CSV)</button></div>
+      </div>
+      <div>
+        <div class="card"><h2>Sondas lambda</h2><p class="muted small" style="margin-top:0">A dianteira deve oscilar entre cerca de 0,1 e 0,9 V. A traseira deve ficar quase reta entre 0,5 e 0,8 V.</p><div id="lamCh1"></div></div>
+        <div class="card"><h2>Correções de combustível</h2><p class="muted small" style="margin-top:0">Positivo: a central coloca combustível a mais. Faixa normal destacada: ±10%.</p><div id="lamCh2"></div></div>
+        <div class="card"><h2>Rotação</h2><div id="lamCh3"></div></div>
+      </div>
+    </div>
+    <div class="card"><h2>Medidas por fase</h2><div id="lamTable"></div></div>
+  </div>
+  <div class="card"><h2>Testes gravados</h2><p class="muted small" style="margin-top:0">Ficam os 3 últimos, para comparar antes e depois de um conserto.</p><div id="lamHist"></div></div>
+  <p class="muted small">O teste indica onde procurar. Confirme com um mecânico antes de trocar peças.</p>
+</section>
+
 <!-- ================= SENSORES ================= -->
 <section id="tab-live">
   <div class="card">
@@ -552,7 +605,7 @@ canvas.chart{width:100%;height:168px;display:block}
   </div>
 </section>
 </main>
-<footer>AutoScan OBD 0.6 • A leitura de códigos não substitui o diagnóstico mecânico.</footer>
+<footer>AutoScan OBD 0.7 • A leitura de códigos não substitui o diagnóstico mecânico.</footer>
 
 <div id="hud">
   <div id="hudInner">
@@ -571,6 +624,7 @@ canvas.chart{width:100%;height:168px;display:block}
 <dialog id="moreDlg" aria-label="Mais seções">
   <div class="handle"></div>
   <button class="mi" data-go="fuel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M7 8h5"/><path d="M15 11h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg><span>Abastecer<small>Registrar abastecimentos e ver o consumo real</small></span></button>
+  <button class="mi" data-go="lambda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2-6 3 12 3-9 2 5 2-2h5"/></svg><span>Sonda e consumo<small>Gravar e diagnosticar a sonda lambda e o gasto de combustível</small></span></button>
   <button class="mi" data-go="compat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v3H9zM8 4.5H6a2 2 0 0 0-2 2V20a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6.5a2 2 0 0 0-2-2h-2"/><path d="m8.5 14 2.5 2.5 4.5-5"/></svg><span>Teste<small>Teste de compatibilidade e relatório</small></span></button>
   <button class="mi" data-go="conn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg><span>Conexão<small>Conectar o scanner e ver dados do carro</small></span></button>
   <button class="mi" data-go="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-6-6-6M12 19h8"/></svg><span>Log técnico<small>Comandos enviados e respostas do scanner</small></span></button>
@@ -609,7 +663,7 @@ const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hex2 = n => n.toString(16).toUpperCase().padStart(2, '0');
 const SPP = '00001101-0000-1000-8000-00805f9b34fb';
-const APP_VER = '0.6.2';
+const APP_VER = '0.7';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const Obd = NATIVE ? window.Capacitor.Plugins.Obd : null;
 if (NATIVE) document.documentElement.classList.add('native');
@@ -808,7 +862,7 @@ class SimTransport {
       '01': this.cleared ? '00076504' : '82076504',
       '04': h(25 + k * 50), '05': h(90 + 40 + Math.random()), '06': h(128 + 10 + Math.random() * 12), '07': h(128 + 9),
       '0B': h(32 + k * 55), '0C': h(rpm * 4, 4), '0D': h(k * 62), '0E': h(64 * 2 + 20 + k * 30), '0F': h(32 + 40),
-      '10': h((2.4 + k * 22) * 100, 4), '11': h(14 + k * 40), '14': h(20 + Math.random() * 150) + 'FF', '15': h(140) + 'FF',
+      '10': h((2.4 + k * 22) * 100, 4), '11': h(14 + k * 40), '14': h((0.45 + 0.38 * Math.sin(t * 5.2) + (Math.random() - 0.5) * 0.06) * 200) + 'FF', '15': h(140) + 'FF',
       '1F': h(t, 4), '2F': h(140), '31': h(1234, 4), '33': h(93), '42': h(13850 + Math.random() * 200, 4), '46': h(28 + 40),
       '21': '0000', '2E': h(40), '30': h(2), '3C': h((420 + k * 200 + 40) * 10, 4), '44': cut ? 'FFFF' : '8000', '49': h(14 + k * 40), '4E': h(t / 60 + 25, 4)
     };
@@ -1037,10 +1091,11 @@ function showTab(name) {
   if (name === 'dash') setTimeout(drawCharts, 30);
   const mb = document.querySelector('nav button[data-tab="more"]'); if (mb) mb.classList.toggle('active', SEC_TABS.includes(name));
   if (name === 'compat' && typeof compatPreview === 'function') compatPreview();
+  if (name === 'lambda') setTimeout(() => ['#lamCh1', '#lamCh2', '#lamCh3'].forEach(q => { const b = document.querySelector(q); b && b._draw && b._draw(); }), 30);
   window.scrollTo(0, 0);
 }
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
-const SEC_TABS = ['fuel', 'compat', 'conn', 'log'];
+const SEC_TABS = ['lambda', 'fuel', 'compat', 'conn', 'log'];
 $('nav button[data-tab="more"]').onclick = () => {
   document.querySelectorAll('#moreDlg .mi').forEach(m => m.classList.toggle('active', document.getElementById('tab-' + m.dataset.go).classList.contains('active')));
   $('#moreDlg').showModal();
@@ -1988,6 +2043,308 @@ $('#btnShare').onclick = async () => {
   alert('O relatório foi baixado. Envie o arquivo para quem pediu o teste (WhatsApp, e-mail…).');
 };
 
+
+/* =================== TESTE DA SONDA LAMBDA E DO CONSUMO =================== */
+// Gravação guiada (motor quente, carro parado) com leitura rápida das sondas.
+const LAM_PHASES = [
+  { n: 'Marcha lenta', s: 60, tip: 'Deixe o motor em marcha lenta, sem tocar no acelerador.', key: 'idle' },
+  { n: 'Motor a 2.500 RPM', s: 60, tip: 'Em ponto morto, segure o motor firme em cerca de 2.500 RPM.', key: 'mid', target: 2500 },
+  { n: 'Acelerada e soltar', s: 30, tip: 'Dê uma acelerada rápida até perto do fim e solte. Depois deixe em marcha lenta.', key: 'snap' }
+];
+const LAM_C1 = '#338CED', LAM_C2 = '#E76624';            // validados (dataviz) para fundo escuro
+const LAM_IDS = ['14', '15', '06', '07', '0C', '0B', '04', '44', '0F', '05', '11', '0D', '10'];
+const LAM = { running: false, stop: false, res: null, live: null };
+const lamHist = () => store.get('lamTests', []);
+
+function lamSeq() {
+  // sonda dianteira em 1 de cada 2 comandos, traseira em 1 de cada 4, o resto em rodízio
+  const O = ['0C', '06', '07', '0B', '04', '44', '0F', '05', '11', '0D', '10'].filter(p => S.supported.has(p));
+  const s1 = S.supported.has('14'), s2 = S.supported.has('15'), seq = [];
+  if (!O.length) O.push(s2 ? '15' : '14');
+  for (let i = 0; i < O.length; i++) {
+    if (s1) seq.push('14');
+    seq.push(O[i]);
+    if (s1) seq.push('14');
+    seq.push(s2 ? '15' : O[(i + 1) % O.length]);
+  }
+  return seq;
+}
+
+async function lamRun() {
+  if (LAM.running || !S.connected) return;
+  if (!S.supported.has('14') && !S.supported.has('15')) { alert('Este carro não informa as sondas lambda do tipo comum (0 a 1 V) pela tomada OBD.'); return; }
+  const tmp = fresh('05', 30000), rpm = fresh('0C', 30000);
+  if (rpm !== null && rpm < 400) { alert('Ligue o motor antes de começar o teste.'); return; }
+  if (tmp !== null && tmp < 75 && !confirm(`O motor está a ${fmtNum(tmp)} °C. A sonda só funciona direito com o motor quente (acima de 80 °C). Gravar mesmo assim?`)) return;
+  LAM.running = true; LAM.stop = false;
+  const wasPolling = S.polling; S.polling = false; $('#btnPoll').textContent = 'Iniciar leitura';
+  await sleep(400);
+  const R = { when: Date.now(), sim: S.sim, vin: S.vin, car: store.get('compatForm', {}), cfg: { disp: CFG.disp, ve: CFG.ve, apl: airPerLiter(), k: CFG.k, eth: CFG.eth }, phases: [], data: {} };
+  LAM_IDS.forEach(id => R.data[id] = []);
+  LAM.live = R;
+  lamUi('run');
+  const seq = lamSeq(); let k = 0;
+  const t0 = Date.now(); let pStart = t0, pi = 0;
+  R.phases.push({ key: LAM_PHASES[0].key, n: LAM_PHASES[0].n, start: 0 });
+  let lastDraw = 0;
+  try {
+    while (!LAM.stop && S.connected) {
+      const now = Date.now();
+      if ((now - pStart) / 1000 >= LAM_PHASES[pi].s) {
+        R.phases[pi].end = now - t0;
+        if (++pi >= LAM_PHASES.length) break;
+        pStart = now; R.phases.push({ key: LAM_PHASES[pi].key, n: LAM_PHASES[pi].n, start: now - t0 });
+        try { navigator.vibrate && navigator.vibrate(200); } catch (_) {}
+      }
+      const pid = seq[k++ % seq.length];
+      try {
+        const lines = await S.elm.send('01' + pid, 1500);
+        if (!obdError(lines)) {
+          const d = findData(lines, '41' + pid);
+          if (d && d.length >= PIDS[pid].b) { const v = PIDS[pid].f(d); R.data[pid].push([Date.now() - t0, v]); setValue(pid, v); }
+        }
+      } catch (_) {}
+      if (Date.now() - lastDraw > 250) { lastDraw = Date.now(); lamLive(R, pi, pStart); }
+    }
+  } finally {
+    if (R.phases.length && R.phases[R.phases.length - 1].end === undefined) R.phases[R.phases.length - 1].end = Date.now() - t0;
+    R.dur = Date.now() - t0; R.complete = pi >= LAM_PHASES.length;
+    LAM.running = false; LAM.live = null;
+    if (wasPolling && S.connected && !S.waiting) { S.polling = true; $('#btnPoll').textContent = 'Parar leitura'; pollLoop(); }
+  }
+  if (R.data['14'].length + R.data['15'].length < 20) { lamUi('idle'); $('#lamInfo').textContent = 'Poucas leituras das sondas. Confira a conexão e tente de novo.'; return; }
+  R.an = lamAnalyze(R);
+  LAM.res = R;
+  const H = lamHist(); H.unshift(R); store.set('lamTests', H.slice(0, 3));
+  lamUi('idle'); lamRender(R); lamHistRender();
+}
+
+/* ---------- análise ---------- */
+const lamStats = a => { if (!a.length) return null; const vs = a.map(x => x[1]); const n = vs.length, avg = vs.reduce((s, v) => s + v, 0) / n; const sd = Math.sqrt(vs.reduce((s, v) => s + (v - avg) ** 2, 0) / n); return { n, avg, min: Math.min(...vs), max: Math.max(...vs), sd }; };
+const lamSlice = (a, ph) => a.filter(x => x[0] >= ph.start && x[0] <= ph.end);
+function lamSwitch(a) {
+  // trocas pobre<->rica com histerese (0,35 / 0,55 V) e tempo de resposta (0,3 -> 0,6 V)
+  let st = null, sw = 0, lastLow = null, lastHigh = null; const up = [], down = [];
+  for (const [t, v] of a) {
+    if (v < 0.3) { if (lastHigh !== null && st === 'r') { down.push(t - lastHigh); } lastLow = t; }
+    if (v > 0.6) { if (lastLow !== null && st === 'p') { up.push(t - lastLow); } lastHigh = t; }
+    const ns = v > 0.55 ? 'r' : v < 0.35 ? 'p' : st;
+    if (st && ns !== st) sw++;
+    st = ns;
+  }
+  const dur = a.length > 1 ? (a[a.length - 1][0] - a[0][0]) / 1000 : 0;
+  const med = x => x.length ? x.slice().sort((p, q) => p - q)[Math.floor(x.length / 2)] : null;
+  const rich = a.length ? a.filter(x => x[1] > 0.45).length / a.length * 100 : null;
+  return { sw, per10: dur > 5 ? sw / dur * 10 : null, up: med(up), down: med(down), rich, dur };
+}
+function lamFuelLph(R, ph) {
+  // consumo estimado pela pressão do coletor (ou MAF), como na aba Viagem
+  const d = R.data, pts = lamSlice(d['0C'], ph); if (pts.length < 3) return null;
+  const near = (id, t) => { const a = d[id]; let best = null, bd = 4000; for (const x of a) { const dd = Math.abs(x[0] - t); if (dd < bd) { bd = dd; best = x[1]; } } return best; };
+  let sum = 0, n = 0;
+  for (const [t, rpm] of pts) {
+    const maf = near('10', t), map = near('0B', t); if (maf === null && map === null) continue;
+    const iat = near('0F', t) ?? 25, lam = near('44', t) ?? 1;
+    if (rpm < 300 || lam > 1.5) { n++; continue; }
+    const air = maf !== null ? maf : map * R.cfg.disp * R.cfg.ve * (rpm / 120) / (287.05 * (iat + 273.15)) * 1000;
+    sum += air / (R.cfg.apl * (lam > 0.5 ? lam : 1)); n++;
+  }
+  return n ? sum / n * 3600 * R.cfg.k : null;
+}
+function lamAnalyze(R) {
+  const d = R.data, A = { ph: {} };
+  for (const ph of R.phases) {
+    const P = {};
+    P.s1 = lamStats(lamSlice(d['14'], ph)); P.s1sw = lamSwitch(lamSlice(d['14'], ph));
+    P.s2 = lamStats(lamSlice(d['15'], ph)); P.s2sw = lamSwitch(lamSlice(d['15'], ph));
+    for (const id of ['06', '07', '0C', '0B', '04', '44', '05']) P[id] = lamStats(lamSlice(d[id], ph));
+    P.tot = P['06'] && P['07'] ? P['06'].avg + P['07'].avg : null;
+    P.lph = lamFuelLph(R, ph);
+    A.ph[ph.key] = P;
+  }
+  A.temp = lamStats(d['05']);
+  A.s1 = lamStats(d['14']); A.s2 = lamStats(d['15']);
+  A.f = lamFindings(R, A);
+  A.grade = A.f.some(x => x.st === 'bad') ? ['Defeito provável', 'st-bad'] : A.f.some(x => x.st === 'warn') ? ['Pede atenção', 'st-warn'] : ['Tudo normal', 'st-ok'];
+  return A;
+}
+function lamFindings(R, A) {
+  const F = [], add = (st, t, d, fix = '') => F.push({ st, t, d, fix });
+  const I = A.ph.idle || {}, M = A.ph.mid || {}, N = A.ph.snap || {};
+  const v = (x, dd = 2) => x === null || x === undefined ? '—' : fmtNum(x, dd);
+  if (!R.complete) add('warn', 'Gravação interrompida', 'O teste não chegou ao fim. Os resultados podem estar incompletos.');
+  if (A.temp && A.temp.avg < 75) add('warn', 'Motor frio', `Temperatura média ${v(A.temp.avg, 0)} °C. Abaixo de 80 °C a central não usa a sonda direito; repita com o motor quente.`);
+  if (M['0C'] && (M['0C'].avg < 1900 || M['0C'].avg > 3200)) add('warn', 'Rotação fora do alvo na fase 2', `Média de ${v(M['0C'].avg, 0)} RPM (alvo 2.500). As trocas da sonda a 2.500 RPM ficam menos confiáveis.`);
+
+  // sonda dianteira
+  if (A.s1) {
+    const sw = M.s1sw && M.s1sw.per10 !== null ? M.s1sw : I.s1sw, rng = M.s1 ? M.s1.max - M.s1.min : A.s1.max - A.s1.min;
+    if (rng < 0.3) {
+      const lvl = (M.s1 || A.s1).avg;
+      add('bad', `Sonda dianteira parada em ${v(lvl)} V`, lvl < 0.45 ? 'Ela marca mistura pobre o tempo todo e não oscila. Ou entra ar falso / falta combustível de verdade, ou a sonda está ruim (sem aquecimento, envelhecida ou com fio em curto).' : 'Ela marca mistura rica o tempo todo e não oscila. Ou o motor recebe combustível demais (bico pingando, pressão alta, cânister), ou a sonda está ruim.',
+        'Confira o aquecedor da sonda (código P0135 junto?) e faça o teste da acelerada: se nem acelerando ela passa de 0,8 V, a sonda está fraca.');
+    } else if (sw && sw.per10 !== null) {
+      const s = sw.per10 >= 5 ? 'ok' : sw.per10 >= 2 ? 'warn' : 'bad';
+      add(s, `Sonda dianteira: ${v(sw.per10, 1)} trocas a cada 10 s`, s === 'ok' ? `Oscila entre ${v((M.s1 || A.s1).min)} e ${v((M.s1 || A.s1).max)} V, como deve. A central está controlando a mistura.` : 'Oscila devagar. Sonda envelhecida ou contaminada costuma ficar lenta e faz a central errar a mistura.', s === 'ok' ? '' : 'Repita o teste a 2.500 RPM bem estável. Se continuar abaixo de 5 trocas, a sonda dianteira é forte candidata à troca.');
+      const resp = [sw.up, sw.down].filter(x => x !== null);
+      if (resp.length) { const r = Math.max(...resp); if (r > 600) add('warn', `Resposta lenta: ${v(r, 0)} ms`, 'Uma sonda boa vai de pobre a rica em menos de 300 ms. Atenção: a leitura pelo OBD tem atraso, então só valores muito altos indicam problema.'); }
+    }
+    if (N.s1) {
+      const okR = N.s1.max >= 0.8, okL = N.s1.min <= 0.15;
+      add(okR && okL ? 'ok' : 'warn', `Teste da acelerada: ${v(N.s1.min)} a ${v(N.s1.max)} V`, okR && okL ? 'Na acelerada ela foi acima de 0,8 V (rica) e, ao soltar, abaixo de 0,15 V (corte). Resposta boa.' : `${okR ? '' : 'Não passou de 0,8 V acelerando (deveria indicar rica). '}${okL ? '' : 'Não caiu abaixo de 0,15 V ao soltar. '}Sinal fraco é típico de sonda dianteira gasta.`);
+    }
+    if (A.s1.avg < 0.35 && I.tot !== null && I.tot > 10 && N.s1 && N.s1.max < 0.8) add('bad', 'Sonda dianteira pode estar "viciada em pobre"', 'Ela marca baixo, a central compensa colocando combustível a mais (correção alta) e mesmo assim a sonda não sobe direito. Isso faz o carro gastar mais do que deveria.', 'Troque primeiro a sonda dianteira ou confira com um mecânico usando gás propano/spray: se a sonda não reage a mistura rica forçada, está ruim.');
+  } else add('na', 'Sonda dianteira', 'Este carro não informou a sonda dianteira durante o teste.');
+
+  // sonda traseira
+  if (A.s2) {
+    const s1r = A.s1 ? (M.s1 || A.s1).max - (M.s1 || A.s1).min : null, s2r = (M.s2 || A.s2).max - (M.s2 || A.s2).min, s2a = (M.s2 || A.s2).avg;
+    if (s2a < 0.3 && s2r < 0.15) add('bad', `Sonda traseira parada em ${v(s2a)} V`, 'Depois do catalisador o normal é um sinal quase constante entre 0,5 e 0,8 V. Parada em sinal baixo combina com o código P0136: circuito da sonda traseira (fio, conector, aterramento), a própria sonda, ou um vazamento no escapamento antes dela.', 'Com o motor desligado, confira o conector da sonda traseira e procure fuligem/chiado no escapamento entre o catalisador e a sonda. Se estiver tudo certo, troque a sonda traseira.');
+    else if (s1r !== null && s1r > 0.4 && s2r > 0.6 * s1r && (M.s2sw && M.s2sw.per10 > 2)) add('warn', 'Sonda traseira copiando a dianteira', 'A traseira oscila quase igual à dianteira. Isso indica que o catalisador está guardando pouco oxigênio (catalisador fraco).', 'Se aparecer o código P0420, o catalisador é o suspeito.');
+    else if (s2a >= 0.45 && s2a <= 0.85) add('ok', `Sonda traseira estável em ${v(s2a)} V`, 'Sinal constante depois do catalisador: catalisador e sonda traseira funcionando.');
+    else add('warn', `Sonda traseira em ${v(s2a)} V`, 'Valor fora da faixa típica (0,5 a 0,8 V). Repita o teste com o motor bem quente para confirmar.');
+  } else add('na', 'Sonda traseira', 'Este carro não informou a sonda traseira durante o teste.');
+
+  // correção de combustível
+  if (I.tot !== null && I.tot !== undefined) {
+    const it = I.tot, mt = M.tot ?? it;
+    const st = Math.abs(it) > 15 || Math.abs(mt) > 15 ? 'bad' : Math.abs(it) > 10 || Math.abs(mt) > 10 ? 'warn' : 'ok';
+    let d = `Marcha lenta ${it > 0 ? '+' : ''}${v(it, 1)}% · 2.500 RPM ${mt > 0 ? '+' : ''}${v(mt, 1)}% (curta + longa). `;
+    let fix = '';
+    if (st === 'ok') d += 'A central quase não precisa corrigir: mistura ajustada.';
+    else if (it > 0 && it - mt > 6) { d += 'A central adiciona combustível principalmente em marcha lenta, e melhora acelerando. É o padrão típico de entrada de ar falsa.'; fix = 'Procure vazamento de vácuo: mangueiras rachadas, junta do coletor, corpo de borboleta, válvula PCV e mangueira do cânister.'; }
+    else if (it > 0) { d += 'A central adiciona combustível em todas as rotações. Pode faltar combustível (bomba, filtro, bicos sujos) ou a sonda dianteira está lendo pobre sem estar.'; fix = 'Meça a pressão de combustível e faça limpeza dos bicos. Se estiver tudo certo, suspeite da sonda dianteira.'; }
+    else { d += 'A central está tirando combustível: o motor recebe combustível demais.'; fix = 'Confira bico pingando, pressão de combustível alta, válvula do cânister travada aberta e óleo contaminado com combustível.'; }
+    if (I['07'] && Math.abs(I['07'].avg) < 2 && I['06'] && Math.abs(I['06'].avg) > 8) d += ' A correção longa está zerada, provavelmente porque a bateria foi desligada. Ela só aprende depois de alguns dias rodando.';
+    add(st, 'Correção de combustível', d, fix);
+  }
+  // consumo
+  if (I.lph !== null && I.lph !== undefined) {
+    const lo = R.cfg.disp * 0.4, hi = R.cfg.disp * 0.75;
+    const st = I.lph > hi * 1.25 ? 'warn' : 'ok';
+    add(st, `Consumo em marcha lenta: ${v(I.lph, 2)} L/h`, `Referência aproximada para motor ${fmtNum(R.cfg.disp, 1)}: ${v(lo, 1)} a ${v(hi, 1)} L/h. É uma estimativa pela pressão do coletor${CFG.k !== 1 ? ', já corrigida pela calibração dos abastecimentos' : ''}.` + (I['0B'] ? ` Pressão do coletor na lenta: ${v(I['0B'].avg, 0)} kPa${I['0B'].avg > 40 ? ' (alta: pode ser entrada de ar falsa ou ponto de ignição atrasado)' : ''}.` : ''), st === 'ok' ? '' : 'Consumo alto parado costuma vir de mistura rica, marcha lenta alta ou ar-condicionado ligado.');
+  }
+  if (I['0C'] && I['0C'].avg < 1300 && I['0C'].sd > 60) add('warn', 'Marcha lenta instável', `A rotação variou ${v(I['0C'].sd, 0)} RPM em média (média ${v(I['0C'].avg, 0)} RPM). Desligar a bateria apaga o aprendizado da lenta; também pode ser corpo de borboleta sujo ou falha de ignição.`);
+  return F;
+}
+
+/* ---------- gráficos (série principal azul, comparação laranja, um eixo por gráfico) ---------- */
+function lamChart(box, opt) {
+  box.innerHTML = `<div class="legend">${opt.series.map(s => `<span><i style="background:${s.c}"></i>${s.n}</span>`).join('')}</div><div class="lcw"><canvas class="lchart"></canvas><div class="ltip" hidden></div></div>`;
+  const cv = box.querySelector('canvas'), tip = box.querySelector('.ltip');
+  const draw = hx => {
+    const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight; if (!w) return;
+    if (cv.width !== w * dpr) { cv.width = w * dpr; cv.height = h * dpr; }
+    const x = cv.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
+    const L = 40, Rr = 8, T = 8, B = 22, pw = w - L - Rr, ph = h - T - B;
+    const [t0, t1] = opt.x, [y0, y1] = opt.y;
+    const X = t => L + (t - t0) / Math.max(1, t1 - t0) * pw, Y = v => T + ph * (1 - (Math.min(y1, Math.max(y0, v)) - y0) / (y1 - y0));
+    // fases
+    (opt.phases || []).forEach((p, i) => { if (i % 2) { x.fillStyle = 'rgba(255,255,255,.025)'; x.fillRect(X(p.start), T, X(p.end) - X(p.start), ph); } x.fillStyle = '#71717A'; x.font = '11px Inter,system-ui'; x.fillText(p.n, X(p.start) + 6, T + 12); });
+    // grade e eixo
+    x.strokeStyle = 'rgba(255,255,255,.06)'; x.lineWidth = 1; x.fillStyle = '#71717A'; x.font = '11px Inter,system-ui'; x.textAlign = 'right';
+    for (let i = 0; i <= 4; i++) { const v = y0 + (y1 - y0) * i / 4, y = Y(v); x.beginPath(); x.moveTo(L, y); x.lineTo(w - Rr, y); x.stroke(); x.fillText(fmtNum(v, opt.dec ?? 1), L - 6, y + 4); }
+    x.textAlign = 'center';
+    const span = (t1 - t0) / 1000, stepS = span > 120 ? 30 : span > 40 ? 10 : 5;
+    for (let s = Math.ceil(t0 / 1000 / stepS) * stepS; s * 1000 <= t1; s += stepS) x.fillText(s + ' s', X(s * 1000), h - 6);
+    (opt.refs || []).forEach(r => { x.strokeStyle = 'rgba(255,255,255,.28)'; x.setLineDash([4, 4]); x.beginPath(); x.moveTo(L, Y(r.v)); x.lineTo(w - Rr, Y(r.v)); x.stroke(); x.setLineDash([]); x.textAlign = 'left'; x.fillStyle = '#A1A1AA'; x.fillText(r.l, w - Rr - x.measureText(r.l).width - 2, Y(r.v) - 4); });
+    if (opt.band) { x.fillStyle = 'rgba(255,255,255,.04)'; x.fillRect(L, Y(opt.band[1]), pw, Y(opt.band[0]) - Y(opt.band[1])); }
+    for (const s of opt.series) {
+      const pts = s.d.filter(p => p[0] >= t0 && p[0] <= t1); if (pts.length < 2) continue;
+      x.strokeStyle = s.c; x.lineWidth = 2; x.lineJoin = 'round'; x.beginPath();
+      pts.forEach((p, i) => i ? x.lineTo(X(p[0]), Y(p[1])) : x.moveTo(X(p[0]), Y(p[1]))); x.stroke();
+    }
+    if (hx !== undefined && hx >= L && hx <= w - Rr) {
+      const t = t0 + (hx - L) / pw * (t1 - t0);
+      x.strokeStyle = 'rgba(255,255,255,.35)'; x.beginPath(); x.moveTo(hx, T); x.lineTo(hx, T + ph); x.stroke();
+      const rows = opt.series.map(s => { let b = null, bd = Infinity; for (const p of s.d) { const dd = Math.abs(p[0] - t); if (dd < bd) { bd = dd; b = p; } } if (b) { x.fillStyle = s.c; x.strokeStyle = '#111214'; x.lineWidth = 2; x.beginPath(); x.arc(X(b[0]), Y(b[1]), 4, 0, 7); x.fill(); x.stroke(); } return b ? `<div><i style="background:${s.c}"></i>${s.n}<b>${fmtNum(b[1], opt.dec ?? 2)} ${opt.u}</b></div>` : ''; }).join('');
+      tip.hidden = false; tip.innerHTML = `<div class="tt">${fmtNum(t / 1000, 1)} s</div>${rows}`;
+      tip.style.left = Math.min(w - tip.offsetWidth - 4, Math.max(4, hx + 12)) + 'px';
+    } else tip.hidden = true;
+  };
+  const mv = e => { const r = cv.getBoundingClientRect(); draw((e.touches ? e.touches[0].clientX : e.clientX) - r.left); };
+  cv.addEventListener('mousemove', mv); cv.addEventListener('touchmove', mv, { passive: true }); cv.addEventListener('touchstart', mv, { passive: true });
+  cv.addEventListener('mouseleave', () => draw());
+  box._draw = draw; draw();
+  return box;
+}
+function lamLive(R, pi, pStart) {
+  const P = LAM_PHASES[pi], left = Math.max(0, P.s - (Date.now() - pStart) / 1000);
+  const tot = LAM_PHASES.reduce((s, p) => s + p.s, 0), done = LAM_PHASES.slice(0, pi).reduce((s, p) => s + p.s, 0) + (P.s - left);
+  $('#lamPhase').textContent = `Fase ${pi + 1} de ${LAM_PHASES.length} · ${P.n}`;
+  $('#lamTip').textContent = P.tip;
+  $('#lamLeft').textContent = Math.ceil(left) + ' s';
+  $('#lamProgI').style.width = (done / tot * 100) + '%';
+  const rpm = fresh('0C', 3000);
+  $('#lamRpm').innerHTML = rpm === null ? '' : `${fmtNum(rpm)} RPM` + (P.target ? ` <span class="${Math.abs(rpm - P.target) < 400 ? 'st-ok' : 'st-warn'}">alvo ${fmtNum(P.target)}</span>` : '');
+  const tNow = Date.now() - R.when, win = 30000;
+  lamChart($('#lamLive1'), { x: [Math.max(0, tNow - win), Math.max(win, tNow)], y: [0, 1], u: 'V', dec: 2, refs: [{ v: 0.45, l: '0,45 V' }], series: [{ n: 'Dianteira (S1)', c: LAM_C1, d: R.data['14'] }, { n: 'Traseira (S2)', c: LAM_C2, d: R.data['15'] }] });
+}
+function lamUi(mode) {
+  $('#lamStart').style.display = mode === 'run' ? 'none' : '';
+  $('#lamRunBox').style.display = mode === 'run' ? '' : 'none';
+  $('#btnLam').disabled = !S.connected || LAM.running;
+}
+function lamRender(R) {
+  const A = R.an, icon = { ok: '✓', warn: '!', bad: '✕', na: '–' };
+  $('#lamResult').style.display = '';
+  $('#lamGrade').innerHTML = `<div class="score"><div><div class="label">Resultado</div><div class="big ${A.grade[1]}">${A.grade[0]}</div></div><div class="muted small">${R.sim ? 'DADOS SIMULADOS · ' : ''}${new Date(R.when).toLocaleString('pt-BR')} · ${fmtNum(R.dur / 1000, 0)} s · ${R.data['14'].length} leituras da sonda dianteira</div></div>`;
+  $('#lamFind').innerHTML = A.f.map(x => `<div class="chk"><i class="${x.st}">${icon[x.st]}</i><div><div>${x.t}</div><div class="d">${x.d}</div>${x.fix ? `<div class="d fix"><b>O que fazer:</b> ${x.fix}</div>` : ''}</div></div>`).join('');
+  const P = A.ph, cell = (o, k, d = 2) => o && o[k] !== undefined && o[k] !== null ? fmtNum(o[k], d) : '—';
+  const rows = [
+    ['Sonda dianteira média (V)', p => cell(p.s1, 'avg')], ['Sonda dianteira mín–máx (V)', p => p.s1 ? `${fmtNum(p.s1.min, 2)}–${fmtNum(p.s1.max, 2)}` : '—'],
+    ['Trocas a cada 10 s', p => cell(p.s1sw, 'per10', 1)], ['Tempo rica (%)', p => cell(p.s1sw, 'rich', 0)],
+    ['Sonda traseira média (V)', p => cell(p.s2, 'avg')], ['Sonda traseira mín–máx (V)', p => p.s2 ? `${fmtNum(p.s2.min, 2)}–${fmtNum(p.s2.max, 2)}` : '—'],
+    ['Correção curta (%)', p => cell(p['06'], 'avg', 1)], ['Correção longa (%)', p => cell(p['07'], 'avg', 1)], ['Correção total (%)', p => p.tot === null ? '—' : fmtNum(p.tot, 1)],
+    ['Rotação média (RPM)', p => cell(p['0C'], 'avg', 0)], ['Pressão do coletor (kPa)', p => cell(p['0B'], 'avg', 0)], ['Carga (%)', p => cell(p['04'], 'avg', 0)],
+    ['Consumo estimado (L/h)', p => p.lph === null || p.lph === undefined ? '—' : fmtNum(p.lph, 2)]
+  ];
+  $('#lamTable').innerHTML = `<div class="tablewrap"><table><tr><th>Medida</th>${R.phases.map(p => `<th class="r">${p.n}</th>`).join('')}</tr>${rows.map(([n, f]) => `<tr><td>${n}</td>${R.phases.map(p => `<td class="r">${f(P[p.key] || {})}</td>`).join('')}</tr>`).join('')}</table></div>`;
+  const x = [0, R.dur];
+  lamChart($('#lamCh1'), { x, y: [0, 1], u: 'V', dec: 2, phases: R.phases, refs: [{ v: 0.45, l: '0,45 V' }], series: [{ n: 'Dianteira (S1)', c: LAM_C1, d: R.data['14'] }, { n: 'Traseira (S2)', c: LAM_C2, d: R.data['15'] }] });
+  const tr = [...R.data['06'], ...R.data['07']].map(p => Math.abs(p[1])); const tm = Math.max(25, Math.ceil(Math.max(0, ...tr) / 5) * 5);
+  lamChart($('#lamCh2'), { x, y: [-tm, tm], u: '%', dec: 1, phases: R.phases, band: [-10, 10], refs: [{ v: 0, l: '0 %' }], series: [{ n: 'Correção curta', c: LAM_C1, d: R.data['06'] }, { n: 'Correção longa', c: LAM_C2, d: R.data['07'] }] });
+  const rm = Math.max(3000, Math.ceil(Math.max(0, ...R.data['0C'].map(p => p[1])) / 1000) * 1000);
+  lamChart($('#lamCh3'), { x, y: [0, rm], u: 'RPM', dec: 0, phases: R.phases, series: [{ n: 'Rotação', c: LAM_C1, d: R.data['0C'] }] });
+}
+function lamHistRender() {
+  const H = lamHist();
+  $('#lamHist').innerHTML = H.length ? H.map((r, i) => `<div class="mon"><span>${new Date(r.when).toLocaleString('pt-BR')}${r.sim ? ' · simulado' : ''}</span><span class="row" style="gap:8px"><span class="${r.an.grade[1]}">${r.an.grade[0]}</span><button class="btn sec" data-lh="${i}" style="height:32px">Ver</button></span></div>`).join('') : '<span class="muted">Nenhum teste gravado ainda.</span>';
+  $('#lamHist').querySelectorAll('[data-lh]').forEach(b => b.onclick = () => { LAM.res = H[+b.dataset.lh]; lamRender(LAM.res); $('#lamResult').scrollIntoView({ behavior: 'smooth' }); });
+}
+function lamReport(R) {
+  const A = R.an, L = [];
+  L.push('AUTOSCAN OBD - TESTE DA SONDA LAMBDA E DO CONSUMO', 'Data: ' + new Date(R.when).toLocaleString('pt-BR'), 'Duração: ' + fmtNum(R.dur / 1000, 0) + ' s' + (R.complete ? '' : ' (interrompido)'));
+  if (R.sim) L.push('*** DADOS SIMULADOS - NÃO SÃO LEITURAS REAIS ***');
+  const c = R.car || {}; if (c.cBrand || c.cModel) L.push(`Carro: ${c.cBrand || ''} ${c.cModel || ''} ${c.cYear || ''} ${c.cEngine || ''}`.trim());
+  L.push('', 'RESULTADO: ' + A.grade[0].toUpperCase(), '');
+  for (const f of A.f) { L.push(`[${{ ok: 'OK', warn: '!!', bad: 'XX', na: '--' }[f.st]}] ${f.t}`, '    ' + f.d); if (f.fix) L.push('    O que fazer: ' + f.fix); }
+  L.push('', 'MEDIDAS POR FASE');
+  for (const ph of R.phases) {
+    const P = A.ph[ph.key] || {}, n = (o, k, d = 2) => o && o[k] != null ? fmtNum(o[k], d) : '-';
+    L.push(`- ${ph.n} (${fmtNum((ph.end - ph.start) / 1000, 0)} s): S1 média ${n(P.s1, 'avg')} V (${n(P.s1, 'min')}-${n(P.s1, 'max')}), ${n(P.s1sw, 'per10', 1)} trocas/10 s, rica ${n(P.s1sw, 'rich', 0)}% · S2 média ${n(P.s2, 'avg')} V (${n(P.s2, 'min')}-${n(P.s2, 'max')}) · STFT ${n(P['06'], 'avg', 1)}% · LTFT ${n(P['07'], 'avg', 1)}% · ${n(P['0C'], 'avg', 0)} RPM · MAP ${n(P['0B'], 'avg', 0)} kPa · consumo ${P.lph != null ? fmtNum(P.lph, 2) : '-'} L/h`);
+  }
+  L.push('', 'Observação: o teste indica onde procurar. Confirme com um mecânico antes de trocar peças.');
+  return L.join('\n');
+}
+function lamCsv(R) {
+  const ids = LAM_IDS.filter(id => R.data[id].length);
+  const ev = []; ids.forEach(id => R.data[id].forEach(([t, v]) => ev.push([t, id, v]))); ev.sort((a, b) => a[0] - b[0]);
+  const last = {}, phaseAt = t => (R.phases.find(p => t >= p.start && t <= p.end) || {}).n || '';
+  const head = ['tempo_s', 'fase', 'sensor_lido', ...ids.map(id => `${PIDS[id].n} (${PIDS[id].u})`)];
+  const lines = [head.join(';')];
+  for (const [t, id, v] of ev) { last[id] = v; lines.push([fmtNum(t / 1000, 2), phaseAt(t), id, ...ids.map(k => last[k] === undefined ? '' : String(+last[k].toFixed(3)).replace('.', ','))].join(';')); }
+  if (R.sim) lines.unshift('# DADOS SIMULADOS');
+  return lines.join('\r\n');
+}
+$('#btnLam').onclick = lamRun;
+$('#lamStop').onclick = () => { LAM.stop = true; };
+$('#lamTxt').onclick = () => LAM.res && download(`autoscan_sonda_${stamp()}.txt`, lamReport(LAM.res).replace(/\n/g, '\r\n'));
+$('#lamCsvBtn').onclick = () => LAM.res && download(`autoscan_sonda_${stamp()}.csv`, lamCsv(LAM.res), 'text/csv');
+window.addEventListener('resize', () => ['#lamCh1', '#lamCh2', '#lamCh3'].forEach(s => { const b = $(s); b && b._draw && b._draw(); }));
+lamHistRender();
+setInterval(() => { if (LAM.running) return; $('#btnLam').disabled = !S.connected; const t = fresh('05', 30000); $('#lamInfo').textContent = !S.connected ? 'Conecte o scanner com o motor ligado.' : !S.supported.has('14') && !S.supported.has('15') ? 'Este carro não informa as sondas pela tomada OBD.' : t === null ? 'Pronto para gravar.' : t < 80 ? `Motor a ${fmtNum(t)} °C: espere passar de 80 °C.` : `Motor quente (${fmtNum(t)} °C). Pronto para gravar.`; }, 1000);
+
 /* =================== PAINEL =================== */
 const fresh = (id, ms = 5000) => { const o = S.values[id]; return o && Date.now() - o.t < ms ? o.v : null; };
 const arc = (r, c, cls, extra = '') => `<circle cx="${c}" cy="${c}" r="${r}" pathLength="100" class="${cls}" transform="rotate(135 ${c} ${c})" ${extra}/>`;
@@ -2084,8 +2441,8 @@ function drawChart(cv, series, opt = {}) {
   }
 }
 function legend(el, series) { el.innerHTML = series.map(s => { const v = fresh(s.id, 30000); return `<span><i style="background:${s.color}"></i>${s.n}<b>${v === null ? '—' : fmtNum(v, s.dec || 0) + ' ' + s.u}</b></span>`; }).join(''); }
-const CH1 = [{ id: '0C', n: 'Rotação', u: 'RPM', color: '#1FC7AE', r: [0, 7000] }, { id: '0D', n: 'Velocidade', u: 'km/h', color: '#71717A', r: [0, 160] }];
-const CH2 = [{ id: '06', n: 'Curta (STFT)', u: '%', color: '#1FC7AE', r: [-25, 25], dec: 1 }, { id: '07', n: 'Longa (LTFT)', u: '%', color: '#71717A', r: [-25, 25], dec: 1 }];
+const CH1 = [{ id: '0C', n: 'Rotação', u: 'RPM', color: '#338CED', r: [0, 7000] }, { id: '0D', n: 'Velocidade', u: 'km/h', color: '#E76624', r: [0, 160] }];
+const CH2 = [{ id: '06', n: 'Curta (STFT)', u: '%', color: '#338CED', r: [-25, 25], dec: 1 }, { id: '07', n: 'Longa (LTFT)', u: '%', color: '#E76624', r: [-25, 25], dec: 1 }];
 function drawCharts() {
   drawChart($('#ch1'), CH1); legend($('#lg1'), CH1);
   drawChart($('#ch2'), CH2, { zero: [-25, 25], band: [-10, 10, [-25, 25]] }); legend($('#lg2'), CH2);
