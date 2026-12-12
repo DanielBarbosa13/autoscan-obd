@@ -663,7 +663,7 @@ const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hex2 = n => n.toString(16).toUpperCase().padStart(2, '0');
 const SPP = '00001101-0000-1000-8000-00805f9b34fb';
-const APP_VER = '0.7';
+const APP_VER = '0.7.1';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const Obd = NATIVE ? window.Capacitor.Plugins.Obd : null;
 if (NATIVE) document.documentElement.classList.add('native');
@@ -2176,8 +2176,20 @@ function lamFindings(R, A) {
   if (A.temp && A.temp.avg < 75) add('warn', 'Motor frio', `Temperatura média ${v(A.temp.avg, 0)} °C. Abaixo de 80 °C a central não usa a sonda direito; repita com o motor quente.`);
   if (M['0C'] && (M['0C'].avg < 1900 || M['0C'].avg > 3200)) add('warn', 'Rotação fora do alvo na fase 2', `Média de ${v(M['0C'].avg, 0)} RPM (alvo 2.500). As trocas da sonda a 2.500 RPM ficam menos confiáveis.`);
 
+  // tensão acima do que uma sonda de zircônia consegue gerar (~1,0 V): defeito elétrico, não mistura
+  const over = (id, name) => {
+    const a = R.data[id] || [], hi = a.filter(x => x[1] > 1.1).length;
+    if (!a.length || hi / a.length < 0.05) return false;
+    const mx = Math.max(...a.map(x => x[1]));
+    add('bad', `Sonda ${name} acima do possível: até ${v(mx)} V`, `Uma sonda lambda comum gera no máximo cerca de 1,0 V. ${fmtNum(hi / a.length * 100, 0)}% das leituras passaram de 1,1 V${mx >= 1.27 ? ' e várias bateram no limite que a central consegue informar (1,275 V)' : ''}. Isso não é mistura: indica o fio do sinal recebendo tensão de fora (normalmente encostado no fio do aquecedor da sonda), conector com umidade ou oxidação, ou a sonda em curto por dentro.` + (id === '15' ? ' Combina com o código P0136 (circuito da sonda traseira).' : ''),
+      `Com o motor desligado e frio, desconecte a sonda ${name} e confira o chicote: fio derretido encostando no escapamento, terminais verdes ou soltos. Se a fiação estiver boa, troque a sonda ${name}.`);
+    return true;
+  };
+  const s1Over = A.s1 ? over('14', 'dianteira') : false;
+  const s2Over = A.s2 ? over('15', 'traseira') : false;
+
   // sonda dianteira
-  if (A.s1) {
+  if (A.s1 && !s1Over) {
     const sw = M.s1sw && M.s1sw.per10 !== null ? M.s1sw : I.s1sw, rng = M.s1 ? M.s1.max - M.s1.min : A.s1.max - A.s1.min;
     if (rng < 0.3) {
       const lvl = (M.s1 || A.s1).avg;
@@ -2194,16 +2206,16 @@ function lamFindings(R, A) {
       add(okR && okL ? 'ok' : 'warn', `Teste da acelerada: ${v(N.s1.min)} a ${v(N.s1.max)} V`, okR && okL ? 'Na acelerada ela foi acima de 0,8 V (rica) e, ao soltar, abaixo de 0,15 V (corte). Resposta boa.' : `${okR ? '' : 'Não passou de 0,8 V acelerando (deveria indicar rica). '}${okL ? '' : 'Não caiu abaixo de 0,15 V ao soltar. '}Sinal fraco é típico de sonda dianteira gasta.`);
     }
     if (A.s1.avg < 0.35 && I.tot !== null && I.tot > 10 && N.s1 && N.s1.max < 0.8) add('bad', 'Sonda dianteira pode estar "viciada em pobre"', 'Ela marca baixo, a central compensa colocando combustível a mais (correção alta) e mesmo assim a sonda não sobe direito. Isso faz o carro gastar mais do que deveria.', 'Troque primeiro a sonda dianteira ou confira com um mecânico usando gás propano/spray: se a sonda não reage a mistura rica forçada, está ruim.');
-  } else add('na', 'Sonda dianteira', 'Este carro não informou a sonda dianteira durante o teste.');
+  } else if (!A.s1) add('na', 'Sonda dianteira', 'Este carro não informou a sonda dianteira durante o teste.');
 
   // sonda traseira
-  if (A.s2) {
+  if (A.s2 && !s2Over) {
     const s1r = A.s1 ? (M.s1 || A.s1).max - (M.s1 || A.s1).min : null, s2r = (M.s2 || A.s2).max - (M.s2 || A.s2).min, s2a = (M.s2 || A.s2).avg;
     if (s2a < 0.3 && s2r < 0.15) add('bad', `Sonda traseira parada em ${v(s2a)} V`, 'Depois do catalisador o normal é um sinal quase constante entre 0,5 e 0,8 V. Parada em sinal baixo combina com o código P0136: circuito da sonda traseira (fio, conector, aterramento), a própria sonda, ou um vazamento no escapamento antes dela.', 'Com o motor desligado, confira o conector da sonda traseira e procure fuligem/chiado no escapamento entre o catalisador e a sonda. Se estiver tudo certo, troque a sonda traseira.');
     else if (s1r !== null && s1r > 0.4 && s2r > 0.6 * s1r && (M.s2sw && M.s2sw.per10 > 2)) add('warn', 'Sonda traseira copiando a dianteira', 'A traseira oscila quase igual à dianteira. Isso indica que o catalisador está guardando pouco oxigênio (catalisador fraco).', 'Se aparecer o código P0420, o catalisador é o suspeito.');
     else if (s2a >= 0.45 && s2a <= 0.85) add('ok', `Sonda traseira estável em ${v(s2a)} V`, 'Sinal constante depois do catalisador: catalisador e sonda traseira funcionando.');
-    else add('warn', `Sonda traseira em ${v(s2a)} V`, 'Valor fora da faixa típica (0,5 a 0,8 V). Repita o teste com o motor bem quente para confirmar.');
-  } else add('na', 'Sonda traseira', 'Este carro não informou a sonda traseira durante o teste.');
+    else add('warn', `Sonda traseira em ${v(s2a)} V`, s2a < 0.45 ? 'Abaixo da faixa típica (0,5 a 0,8 V) depois do catalisador. Pode ser mistura pobre real, vazamento no escapamento antes da sonda ou sonda fraca.' : 'Acima da faixa típica (0,5 a 0,8 V): a traseira está indicando mistura rica depois do catalisador.', 'Repita o teste com o motor bem quente (depois de 15 minutos rodando) para confirmar.');
+  } else if (!A.s2) add('na', 'Sonda traseira', 'Este carro não informou a sonda traseira durante o teste.');
 
   // correção de combustível
   if (I.tot !== null && I.tot !== undefined) {
@@ -2278,7 +2290,7 @@ function lamLive(R, pi, pStart) {
   const rpm = fresh('0C', 3000);
   $('#lamRpm').innerHTML = rpm === null ? '' : `${fmtNum(rpm)} RPM` + (P.target ? ` <span class="${Math.abs(rpm - P.target) < 400 ? 'st-ok' : 'st-warn'}">alvo ${fmtNum(P.target)}</span>` : '');
   const tNow = Date.now() - R.when, win = 30000;
-  lamChart($('#lamLive1'), { x: [Math.max(0, tNow - win), Math.max(win, tNow)], y: [0, 1], u: 'V', dec: 2, refs: [{ v: 0.45, l: '0,45 V' }], series: [{ n: 'Dianteira (S1)', c: LAM_C1, d: R.data['14'] }, { n: 'Traseira (S2)', c: LAM_C2, d: R.data['15'] }] });
+  lamChart($('#lamLive1'), { x: [Math.max(0, tNow - win), Math.max(win, tNow)], y: [0, R.data['15'].some(p => p[1] > 1) || R.data['14'].some(p => p[1] > 1) ? 1.3 : 1], u: 'V', dec: 2, refs: [{ v: 0.45, l: '0,45 V' }], series: [{ n: 'Dianteira (S1)', c: LAM_C1, d: R.data['14'] }, { n: 'Traseira (S2)', c: LAM_C2, d: R.data['15'] }] });
 }
 function lamUi(mode) {
   $('#lamStart').style.display = mode === 'run' ? 'none' : '';
@@ -2301,7 +2313,7 @@ function lamRender(R) {
   ];
   $('#lamTable').innerHTML = `<div class="tablewrap"><table><tr><th>Medida</th>${R.phases.map(p => `<th class="r">${p.n}</th>`).join('')}</tr>${rows.map(([n, f]) => `<tr><td>${n}</td>${R.phases.map(p => `<td class="r">${f(P[p.key] || {})}</td>`).join('')}</tr>`).join('')}</table></div>`;
   const x = [0, R.dur];
-  lamChart($('#lamCh1'), { x, y: [0, 1], u: 'V', dec: 2, phases: R.phases, refs: [{ v: 0.45, l: '0,45 V' }], series: [{ n: 'Dianteira (S1)', c: LAM_C1, d: R.data['14'] }, { n: 'Traseira (S2)', c: LAM_C2, d: R.data['15'] }] });
+  const vmax = Math.max(1, ...R.data['14'].map(p => p[1]), ...R.data['15'].map(p => p[1])); lamChart($('#lamCh1'), { x, y: [0, vmax > 1 ? 1.3 : 1], u: 'V', dec: 2, phases: R.phases, refs: [{ v: 0.45, l: '0,45 V' }, ...(vmax > 1 ? [{ v: 1.0, l: 'máx. de uma sonda (1,0 V)' }] : [])], series: [{ n: 'Dianteira (S1)', c: LAM_C1, d: R.data['14'] }, { n: 'Traseira (S2)', c: LAM_C2, d: R.data['15'] }] });
   const tr = [...R.data['06'], ...R.data['07']].map(p => Math.abs(p[1])); const tm = Math.max(25, Math.ceil(Math.max(0, ...tr) / 5) * 5);
   lamChart($('#lamCh2'), { x, y: [-tm, tm], u: '%', dec: 1, phases: R.phases, band: [-10, 10], refs: [{ v: 0, l: '0 %' }], series: [{ n: 'Correção curta', c: LAM_C1, d: R.data['06'] }, { n: 'Correção longa', c: LAM_C2, d: R.data['07'] }] });
   const rm = Math.max(3000, Math.ceil(Math.max(0, ...R.data['0C'].map(p => p[1])) / 1000) * 1000);
@@ -2310,7 +2322,7 @@ function lamRender(R) {
 function lamHistRender() {
   const H = lamHist();
   $('#lamHist').innerHTML = H.length ? H.map((r, i) => `<div class="mon"><span>${new Date(r.when).toLocaleString('pt-BR')}${r.sim ? ' · simulado' : ''}</span><span class="row" style="gap:8px"><span class="${r.an.grade[1]}">${r.an.grade[0]}</span><button class="btn sec" data-lh="${i}" style="height:32px">Ver</button></span></div>`).join('') : '<span class="muted">Nenhum teste gravado ainda.</span>';
-  $('#lamHist').querySelectorAll('[data-lh]').forEach(b => b.onclick = () => { LAM.res = H[+b.dataset.lh]; lamRender(LAM.res); $('#lamResult').scrollIntoView({ behavior: 'smooth' }); });
+  $('#lamHist').querySelectorAll('[data-lh]').forEach(b => b.onclick = () => { LAM.res = H[+b.dataset.lh]; LAM.res.an = lamAnalyze(LAM.res); lamRender(LAM.res); $('#lamResult').scrollIntoView({ behavior: 'smooth' }); });
 }
 function lamReport(R) {
   const A = R.an, L = [];
