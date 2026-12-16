@@ -505,7 +505,10 @@ public class ObdPlugin extends Plugin {
     private double tKm, tRawL, tSecs, tIdle, tCut, tMaxRpm; private long tLast;
     private long bgSince; private int bgReads, bgFails; private boolean bgWaiting;
     private AlertEngine bgAl;
-    private static final String[] BG_PIDS = { "0C", "0D", "05", "0B", "10", "0F", "44", "11", "04", "06", "07", "42", "2F" };
+    private static final String[] BG_PIDS = { "0C", "0D", "05", "0B", "10", "0F", "44", "11", "04", "06", "07", "42", "2F", "49", "0E", "14", "15", "3C", "2E" };
+    // gravação (botão Gravar) continua em segundo plano: uma linha por rodada
+    private final List<Object[]> bgRows = new ArrayList<>();
+    private List<String> bgRowIds = new ArrayList<>();
 
     @PluginMethod
     public void bgConfig(PluginCall call) { bgCfg = call.getData(); call.resolve(); }
@@ -540,7 +543,7 @@ public class ObdPlugin extends Plugin {
 
     private synchronized void startBg() {
         if (bg || bgCfg == null || (socket == null && gatt == null)) return;
-        bgVals.clear(); bgSamples.clear(); bgIds.clear();
+        bgVals.clear(); bgSamples.clear(); bgIds.clear(); bgRows.clear();
         tKm = tRawL = tSecs = tIdle = tCut = tMaxRpm = 0; tLast = 0;
         bgSince = System.currentTimeMillis(); bgReads = 0; bgFails = 0; bgWaiting = false;
         bgAl = new AlertEngine(bgCfg.optJSONObject("alerts"), bgCfg.optJSONObject("alState"));
@@ -574,6 +577,12 @@ public class ObdPlugin extends Plugin {
             r.put("trip", trip);
             r.put("since", bgSince); r.put("reads", bgReads); r.put("waiting", bgWaiting);
             if (bgAl != null) { r.put("alerts", bgAl.fired); r.put("alState", bgAl.state()); }
+            if (!bgRows.isEmpty()) {
+                JSONArray ri = new JSONArray(); for (String id : bgRowIds) ri.put(id);
+                JSONArray rows = new JSONArray();
+                for (Object[] row : bgRows) { JSONArray a = new JSONArray(); for (Object o : row) a.put(o == null ? JSONObject.NULL : o); rows.put(a); }
+                r.put("rowIds", ri); r.put("rows", rows);
+            }
         } catch (Exception ignored) {}
         notifyListeners("bgState", new JSObject().put("on", false));
         return r;
@@ -615,7 +624,10 @@ public class ObdPlugin extends Plugin {
             case "05": case "0F": return d[0] - 40.0;
             case "10": return d.length < 2 ? null : (256.0 * d[0] + d[1]) / 100;
             case "44": return d.length < 2 ? null : 2 * (256.0 * d[0] + d[1]) / 65536;
-            case "11": case "04": case "2F": return d[0] * 100.0 / 255;
+            case "11": case "04": case "2F": case "49": case "2E": return d[0] * 100.0 / 255;
+            case "0E": return d[0] / 2.0 - 64;
+            case "14": case "15": return d[0] / 200.0;
+            case "3C": return d.length < 2 ? null : (256.0 * d[0] + d[1]) / 10 - 40;
             case "06": case "07": return (d[0] - 128) * 100.0 / 128;
             case "42": return d.length < 2 ? null : (256.0 * d[0] + d[1]) / 1000;
         }
@@ -680,6 +692,8 @@ public class ObdPlugin extends Plugin {
             if (ok) pids.add(p);
         }
         boolean milOk = bgCfg.optBoolean("mil", false);
+        boolean rec = bgCfg.optBoolean("rec", false);
+        bgRowIds = new ArrayList<>(pids);
         JSONObject alCfg = bgCfg.optJSONObject("alerts");
         boolean voice = alCfg == null || alCfg.optBoolean("voice", true);
         AlertEngine.Out alOut = (id, lvl, title, text) -> {
@@ -713,6 +727,13 @@ public class ObdPlugin extends Plugin {
                 if (v != null) { bgPut(pid, v, now); bgReads++; }
             }
             long now = System.currentTimeMillis();
+            if (rec && !bgWaiting && bgRows.size() < 30000) {
+                Object[] row = new Object[pids.size() + 1];
+                row[0] = now;
+                boolean any = false;
+                for (int i = 0; i < pids.size(); i++) { Double v = bgFresh(pids.get(i), now, 8000); row[i + 1] = v == null ? null : Math.round(v * 1000) / 1000.0; any |= v != null; }
+                if (any) bgRows.add(row);
+            }
             bgTick(now); // soma sempre: alimenta a viagem (se aberta) e o trajeto do dia
             if (bgAl != null && !bgWaiting) {
                 bgAl.tick(now, bgFresh("05", now, 10000), bgFresh("0C", now), bgFresh("0D", now), bgFresh("42", now, 15000),
