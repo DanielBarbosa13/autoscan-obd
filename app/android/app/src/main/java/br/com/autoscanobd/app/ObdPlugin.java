@@ -18,7 +18,13 @@ import android.bluetooth.le.ScanResult;
 import android.bluetooth.le.ScanSettings;
 import android.content.Context;
 import android.content.Intent;
+import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
 import android.net.Uri;
+import android.os.Bundle;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
@@ -86,6 +92,69 @@ public class ObdPlugin extends Plugin {
     public void load() {
         BluetoothManager bm = (BluetoothManager) getContext().getSystemService(Context.BLUETOOTH_SERVICE);
         adapter = bm != null ? bm.getAdapter() : null;
+        ttsInit();
+    }
+
+    /* ---------------- voz dos alertas ---------------- */
+    private TextToSpeech tts;
+    private volatile boolean ttsReady = false;
+    private AudioFocusRequest focusReq;
+    private int ttsSeq = 0;
+
+    private void ttsInit() {
+        try {
+            tts = new TextToSpeech(getContext().getApplicationContext(), st -> {
+                if (st != TextToSpeech.SUCCESS) return;
+                int r = tts.setLanguage(new java.util.Locale("pt", "BR"));
+                if (r < 0) tts.setLanguage(java.util.Locale.getDefault());
+                tts.setAudioAttributes(new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
+                tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                    @Override public void onStart(String id) {}
+                    @Override public void onDone(String id) { releaseFocus(); }
+                    @Override public void onError(String id) { releaseFocus(); }
+                });
+                ttsReady = true;
+            });
+        } catch (Exception ignored) {}
+    }
+
+    private void releaseFocus() {
+        if (tts != null && tts.isSpeaking()) return;
+        AudioManager am = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+        if (am == null) return;
+        if (Build.VERSION.SDK_INT >= 26) { if (focusReq != null) am.abandonAudioFocusRequest(focusReq); }
+        else am.abandonAudioFocus(null);
+    }
+
+    /** Fala o texto por cima do que estiver tocando (a música abaixa enquanto fala). */
+    boolean speak(String text) {
+        if (tts == null || !ttsReady || text == null || text.isEmpty()) return false;
+        AudioManager am = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+        if (am != null) {
+            if (Build.VERSION.SDK_INT >= 26) {
+                focusReq = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                        .setAudioAttributes(new AudioAttributes.Builder()
+                                .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+                                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()).build();
+                am.requestAudioFocus(focusReq);
+            } else am.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK);
+        }
+        Bundle b = new Bundle();
+        b.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1f);
+        return tts.speak(text, TextToSpeech.QUEUE_ADD, b, "autoscan-" + (ttsSeq++)) == TextToSpeech.SUCCESS;
+    }
+
+    @PluginMethod
+    public void say(PluginCall call) {
+        String text = call.getString("text", "");
+        if (!ttsReady) {
+            // a voz do Android pode demorar alguns segundos para ficar pronta na primeira vez
+            main.postDelayed(() -> { if (speak(text)) call.resolve(); else call.reject("A voz do Android não está disponível. Confira em Configurações > Sistema > Idiomas > Saída de texto para fala."); }, 2500);
+            return;
+        }
+        if (speak(text)) call.resolve(); else call.reject("Não consegui falar o alerta.");
     }
 
     /* ---------------- permissões ---------------- */
@@ -435,6 +504,7 @@ public class ObdPlugin extends Plugin {
     private final List<String> bgIds = new ArrayList<>();
     private double tKm, tRawL, tSecs, tIdle, tCut, tMaxRpm; private long tLast;
     private long bgSince; private int bgReads, bgFails; private boolean bgWaiting;
+    private AlertEngine bgAl;
     private static final String[] BG_PIDS = { "0C", "0D", "05", "0B", "10", "0F", "44", "11", "04", "06", "07", "42", "2F" };
 
     @PluginMethod
@@ -473,6 +543,7 @@ public class ObdPlugin extends Plugin {
         bgVals.clear(); bgSamples.clear(); bgIds.clear();
         tKm = tRawL = tSecs = tIdle = tCut = tMaxRpm = 0; tLast = 0;
         bgSince = System.currentTimeMillis(); bgReads = 0; bgFails = 0; bgWaiting = false;
+        bgAl = new AlertEngine(bgCfg.optJSONObject("alerts"), bgCfg.optJSONObject("alState"));
         synchronized (bgLock) { bgBuf.setLength(0); }
         bg = true;
         notifyListeners("bgState", new JSObject().put("on", true));
@@ -502,6 +573,7 @@ public class ObdPlugin extends Plugin {
             trip.put("km", tKm); trip.put("rawL", tRawL); trip.put("secs", tSecs); trip.put("idle", tIdle); trip.put("cut", tCut); trip.put("maxRpm", tMaxRpm);
             r.put("trip", trip);
             r.put("since", bgSince); r.put("reads", bgReads); r.put("waiting", bgWaiting);
+            if (bgAl != null) { r.put("alerts", bgAl.fired); r.put("alState", bgAl.state()); }
         } catch (Exception ignored) {}
         notifyListeners("bgState", new JSObject().put("on", false));
         return r;
@@ -557,7 +629,8 @@ public class ObdPlugin extends Plugin {
         bgSamples.add(new double[] { t, ix, v });
     }
 
-    private Double bgFresh(String id, long now) { double[] x = bgVals.get(id); return x != null && now - (long) x[1] < 4000 ? x[0] : null; }
+    private Double bgFresh(String id, long now) { return bgFresh(id, now, 4000); }
+    private Double bgFresh(String id, long now, long maxAge) { double[] x = bgVals.get(id); return x != null && now - (long) x[1] < maxAge ? x[0] : null; }
 
     private void bgTick(long now) {
         Double rpm = bgFresh("0C", now), map = bgFresh("0B", now), spd = bgFresh("0D", now), maf = bgFresh("10", now);
@@ -606,8 +679,14 @@ public class ObdPlugin extends Plugin {
             if (want != null) for (int i = 0; i < want.length(); i++) if (p.equals(want.optString(i))) ok = true;
             if (ok) pids.add(p);
         }
-        boolean tripOn = bgCfg.optBoolean("trip", false);
-        long lastNotif = 0;
+        boolean milOk = bgCfg.optBoolean("mil", false);
+        JSONObject alCfg = bgCfg.optJSONObject("alerts");
+        boolean voice = alCfg == null || alCfg.optBoolean("voice", true);
+        AlertEngine.Out alOut = (id, lvl, title, text) -> {
+            if (voice) main.post(() -> speak(text));
+            ObdService.alert(getContext(), id, lvl, title, text);
+        };
+        long lastNotif = 0; int loops = 0;
         try { Thread.sleep(300); } catch (InterruptedException ignored) {}
         synchronized (bgLock) { bgBuf.setLength(0); }
         while (bg) {
@@ -621,13 +700,30 @@ public class ObdPlugin extends Plugin {
                 if (!bg) break;
                 String r = bgCmd("01" + pid, 2000);
                 long now = System.currentTimeMillis();
-                if (r == null) { if (++bgFails >= 5) { bgWaiting = true; break; } continue; }
+                if (r == null) {
+                    if (++bgFails >= 5) {
+                        double[] sp = bgVals.get("0D");
+                        if (bgAl != null) bgAl.lost(now, sp != null && now - (long) sp[1] < 15000 ? sp[0] : null, alOut);
+                        bgWaiting = true; break;
+                    }
+                    continue;
+                }
                 bgFails = 0;
                 Double v = bgDecode(pid, bgFind(r, "41" + pid));
                 if (v != null) { bgPut(pid, v, now); bgReads++; }
             }
             long now = System.currentTimeMillis();
-            if (tripOn) bgTick(now);
+            bgTick(now); // soma sempre: alimenta a viagem (se aberta) e o trajeto do dia
+            if (bgAl != null && !bgWaiting) {
+                bgAl.tick(now, bgFresh("05", now, 10000), bgFresh("0C", now), bgFresh("0D", now), bgFresh("42", now, 15000),
+                        bgFresh("06", now, 15000), bgFresh("07", now, 15000), bgFresh("2F", now, 60000), bgFresh("11", now), alOut);
+                if (milOk && bgAl.on() && loops % 30 == 1) {
+                    String mr = bgCmd("0101", 2000);
+                    int[] d = mr == null ? null : bgFind(mr, "4101");
+                    if (d != null && d.length > 0) bgAl.mil(now, (d[0] & 0x80) != 0, d[0] & 0x7f, alOut);
+                }
+            }
+            loops++;
             if (now - lastNotif > 5000) { bgNotify(now); lastNotif = now; }
             long wait = 1000 - (System.currentTimeMillis() - t0); // uma rodada por segundo poupa bateria
             if (wait > 0) sleepBg(wait);
@@ -690,5 +786,7 @@ public class ObdPlugin extends Plugin {
         scanStopInternal();
         closeInternal();
         ObdService.stop(getContext());
+        try { if (tts != null) tts.shutdown(); } catch (Exception ignored) {}
+        tts = null; ttsReady = false;
     }
 }

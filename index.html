@@ -262,6 +262,53 @@ canvas.chart{width:100%;height:168px;display:block}
 .hCtl{position:absolute;bottom:16px;right:16px;display:flex;gap:8px;opacity:.6}
 .hCtl:hover{opacity:1}
 
+/* ---------- visão do carro (cockpit) ---------- */
+.cockpit{padding:16px 20px 20px;background:radial-gradient(120% 90% at 50% 40%,#10232A 0%,var(--surface) 60%);overflow:hidden}
+.ck-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.ck-name{font-size:16px;font-weight:700;font-style:italic;letter-spacing:-.01em;background:none;border:none;color:var(--text);font-family:inherit;padding:0;cursor:pointer}
+.ck-status{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-right:auto}
+.ck-status i{width:8px;height:8px;border-radius:50%;background:var(--danger)}
+.ck-status.ok i{background:var(--ok);box-shadow:0 0 0 4px rgba(34,197,94,.15)} .ck-status.busy i{background:var(--warn)}
+.ck-clock{font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}
+.ck-grid{display:grid;grid-template-columns:minmax(150px,1fr) 2.2fr minmax(150px,1fr);gap:12px;align-items:stretch}
+.ck-col{display:grid;gap:8px}
+.ck-t{background:rgba(10,10,10,.55);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px;display:flex;flex-direction:column;justify-content:center;min-height:84px;transition:border-color .2s var(--ease),background .2s var(--ease)}
+.ck-t .label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.ck-t .v{display:flex;align-items:baseline;gap:6px;margin-top:2px}
+.ck-t .v b{font-size:30px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.15}
+.ck-t .v small{font-size:13px;color:var(--primary);font-weight:600}
+.ck-t .sub{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ck-t.warn{border-color:rgba(245,158,11,.5);background:rgba(245,158,11,.08)} .ck-t.warn .sub{color:var(--warn)}
+.ck-t.bad{border-color:rgba(239,68,68,.6);background:rgba(239,68,68,.1);animation:ckPulse 1.2s infinite alternate} .ck-t.bad .sub{color:var(--danger)}
+.ck-t.cold .sub{color:var(--cyan)}
+@keyframes ckPulse{to{background:rgba(239,68,68,.2)}}
+.ck-art{position:relative;display:flex;align-items:center;justify-content:center;min-height:220px}
+.ck-art svg{width:100%;max-width:560px;display:block}
+.ck-full{position:fixed;inset:0;z-index:100;margin:0;border-radius:0;border:none;display:flex;flex-direction:column;justify-content:center;padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+.ck-full .ck-grid{flex:1;max-height:640px}
+.ck-full .ck-t .v b{font-size:min(6vw,8vh)}
+#ckFullBtn .exit{display:none} .ck-full #ckFullBtn .exit{display:inline} .ck-full #ckFullBtn .enter{display:none}
+@media (max-width:767px){
+  .ck-grid{grid-template-columns:1fr 1fr}
+  .ck-art{grid-column:1/-1;order:-1;min-height:0}
+  .ck-t{min-height:72px;padding:8px 12px} .ck-t .v b{font-size:24px}
+  .ck-full .ck-grid{grid-template-columns:1fr 1.6fr 1fr} .ck-full .ck-art{grid-column:auto;order:0}
+}
+@media (max-width:767px){.ck-clock{display:none}.ck-top .btn{height:32px;padding:0 12px;font-size:13px}.cockpit{padding:12px}}
+@media (max-width:767px) and (orientation:portrait){.ck-full .ck-grid{grid-template-columns:1fr 1fr}.ck-full .ck-art{grid-column:1/-1;order:-1}}
+
+/* ---------- alertas ---------- */
+#alertBar{position:fixed;left:50%;top:calc(var(--header) + 12px);transform:translate(-50%,-16px);z-index:200;width:min(560px,calc(100% - 24px));display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:var(--r);background:#1A1406;border:1px solid rgba(245,158,11,.55);box-shadow:0 12px 32px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s var(--ease),transform .2s var(--ease)}
+#alertBar.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#alertBar.bad{background:#200A0A;border-color:rgba(239,68,68,.7)}
+#alertBar svg{width:24px;height:24px;flex:none;color:var(--warn);margin-top:2px} #alertBar.bad svg{color:var(--danger)}
+#alertBar b{display:block;font-size:15px} #alertBar p{margin:2px 0 0;color:var(--muted);font-size:14px}
+#alertBar button{margin-left:auto;flex:none;background:none;border:none;color:var(--muted);font-size:22px;line-height:1;cursor:pointer;padding:0 4px}
+.al-form{margin-top:16px}
+.al-list .mon b{font-weight:500;text-align:right}
+.al-list .mon small{color:var(--dim);display:block;font-weight:400}
+details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margin-top:12px}
+
 /* ---------- responsivo ---------- */
 @media (max-width:1023px){.dash{grid-template-columns:1fr}.charts{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:767px){
@@ -288,7 +335,7 @@ canvas.chart{width:100%;height:168px;display:block}
 </head>
 <body>
 <header>
-  <div class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="#1c2934" stroke-width="3.5" stroke-dasharray="56.5 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><circle cx="16" cy="16" r="12" fill="none" stroke="#1FC7AE" stroke-width="3.5" stroke-dasharray="38 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><path d="M16 16l5-5" stroke="#F4B942" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="16" r="2.2" fill="#F4B942"/></svg><h1>AutoScan OBD<small id="verTag">WEB 0.7</small></h1></div>
+  <div class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="#1c2934" stroke-width="3.5" stroke-dasharray="56.5 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><circle cx="16" cy="16" r="12" fill="none" stroke="#1FC7AE" stroke-width="3.5" stroke-dasharray="38 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><path d="M16 16l5-5" stroke="#F4B942" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="16" r="2.2" fill="#F4B942"/></svg><h1>AutoScan OBD<small id="verTag">WEB 0.8</small></h1></div>
   <span class="badge-sim" id="simBadge">SIMULADO<span class="hide-m"> — DADOS FICTÍCIOS</span></span>
   <span class="chip" id="connChip"><span class="dot"></span><span id="connText">Desconectado</span></span>
 </header>
@@ -317,6 +364,57 @@ canvas.chart{width:100%;height:168px;display:block}
     <p>Conecte o scanner para ver os dados do carro em tempo real.</p>
     <button class="btn" id="dashConnect">Conectar scanner</button>
   </div>
+  <div class="card cockpit" id="cockpit">
+    <div class="ck-top">
+      <button class="ck-name" id="ckName" title="Tocar para mudar o nome do carro">Meu carro</button>
+      <span class="ck-status" id="ckStatus"><i></i><span>OBD2 desconectado</span></span>
+      <span class="ck-clock" id="ckClock"></span>
+      <button class="btn sec" id="ckFullBtn"><span class="enter">Modo carro</span><span class="exit">Sair</span></button>
+    </div>
+    <div class="ck-grid">
+      <div class="ck-col">
+        <div class="ck-t" id="ckT"><div class="label">Motor</div><div class="v"><b>—</b><small>°C</small></div><div class="sub">sem leitura</div></div>
+        <div class="ck-t" id="ckR"><div class="label">Giro</div><div class="v"><b>—</b><small>rpm</small></div><div class="sub">sem leitura</div></div>
+        <div class="ck-t" id="ckS"><div class="label">Velocidade</div><div class="v"><b>—</b><small>km/h</small></div><div class="sub">sem leitura</div></div>
+      </div>
+      <div class="ck-art" aria-hidden="true">
+        <svg viewBox="0 0 420 200">
+          <defs>
+            <linearGradient id="ckBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#454B55"/><stop offset=".45" stop-color="#23262C"/><stop offset="1" stop-color="#121316"/></linearGradient>
+            <linearGradient id="ckGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2B4A57"/><stop offset="1" stop-color="#0C1418"/></linearGradient>
+            <radialGradient id="ckRim"><stop offset="0" stop-color="#9AA3AE"/><stop offset="1" stop-color="#4A5059"/></radialGradient>
+            <radialGradient id="ckFloor"><stop offset="0" stop-color="#1FC7AE" stop-opacity=".22"/><stop offset="1" stop-color="#1FC7AE" stop-opacity="0"/></radialGradient>
+          </defs>
+          <path d="M40 178 A170 150 0 0 1 380 178" fill="none" stroke="#1FC7AE" stroke-opacity=".28" stroke-width="5" stroke-dasharray="10 9"/>
+          <ellipse cx="212" cy="178" rx="190" ry="18" fill="url(#ckFloor)"/>
+          <ellipse cx="214" cy="176" rx="170" ry="7" fill="#000" opacity=".6"/>
+          <path d="M46 146 L44 118 Q44 100 54 90 L80 64 Q90 56 104 55 L236 54 Q252 54 264 64 L300 94 Q358 100 380 110 Q394 116 394 130 L392 142 Q390 148 382 148 L352 148 A34 34 0 0 0 284 148 L144 148 A34 34 0 0 0 76 148 L54 148 Q46 148 46 146 Z" fill="url(#ckBody)" stroke="#5A616C" stroke-width="1"/>
+          <path d="M88 68 L104 60 L234 59 Q246 59 256 67 L286 92 L96 94 Q84 94 84 84 Z" fill="url(#ckGlass)"/>
+          <path d="M176 58 h7 v37 h-7z M112 58 h10 l-4 37 h-10z" fill="#1E2126"/>
+          <path d="M92 98 L300 98" stroke="#fff" stroke-opacity=".14"/>
+          <path d="M120 98 L122 140 M182 98 L184 146 M268 98 Q274 120 272 146" stroke="#000" stroke-opacity=".55" fill="none"/>
+          <rect x="194" y="104" width="14" height="3" rx="1.5" fill="#6B7280"/><rect x="132" y="104" width="14" height="3" rx="1.5" fill="#6B7280"/>
+          <path d="M272 92 l10 -2 l4 7 l-12 1z" fill="#1A1C20"/>
+          <path d="M366 108 Q384 112 391 121 L377 123 Q368 119 362 112 Z" fill="#D8F1FF"/>
+          <path d="M366 108 Q384 112 391 121" stroke="#1FC7AE" stroke-width="1.5" fill="none" opacity=".8"/>
+          <path d="M45 100 L56 96 L56 118 L45 118 Z" fill="#E5484D"/>
+          <path d="M150 156 L280 156" stroke="#000" stroke-opacity=".4" stroke-width="3"/>
+          <g id="ckWheels">
+            <g transform="translate(110 150)"><circle r="27" fill="#0B0C0E" stroke="#2A2D33" stroke-width="2"/><circle r="17" fill="url(#ckRim)"/><path d="M0 -15V15M-14 -5L14 5M-14 5L14 -5" stroke="#2A2D33" stroke-width="3"/><circle r="4" fill="#1A1C20"/></g>
+            <g transform="translate(318 150)"><circle r="27" fill="#0B0C0E" stroke="#2A2D33" stroke-width="2"/><circle r="17" fill="url(#ckRim)"/><path d="M0 -15V15M-14 -5L14 5M-14 5L14 -5" stroke="#2A2D33" stroke-width="3"/><circle r="4" fill="#1A1C20"/></g>
+          </g>
+          <circle cx="352" cy="118" r="4" fill="#1FC7AE"/><circle cx="352" cy="118" r="9" fill="none" stroke="#1FC7AE" stroke-opacity=".4"/>
+          <circle cx="318" cy="150" r="4" fill="#1FC7AE"/>
+          <circle cx="66" cy="108" r="4" fill="#1FC7AE"/>
+        </svg>
+      </div>
+      <div class="ck-col">
+        <div class="ck-t" id="ckB"><div class="label">Bateria</div><div class="v"><b>—</b><small>V</small></div><div class="sub">sem leitura</div></div>
+        <div class="ck-t" id="ckD"><div class="label">Trajeto hoje</div><div class="v"><b>—</b><small>km</small></div><div class="sub">soma automática do dia</div></div>
+        <div class="ck-t" id="ckC"><div class="label">Consumo</div><div class="v"><b>—</b><small>km/L</small></div><div class="sub">média do dia</div></div>
+      </div>
+    </div>
+  </div>
   <div class="dash">
     <div class="card gcard">
       <div id="gMain"></div>
@@ -334,6 +432,22 @@ canvas.chart{width:100%;height:168px;display:block}
   <div class="charts">
     <div class="card"><h2>Rotação e velocidade · últimos 2 min</h2><div class="legend" id="lg1"></div><canvas class="chart" id="ch1"></canvas></div>
     <div class="card"><h2>Correções de combustível · últimos 2 min</h2><div class="legend" id="lg2"></div><canvas class="chart" id="ch2"></canvas></div>
+  </div>
+  <div class="card" id="alertCard">
+    <h2>Alertas de anomalia<span class="tag" id="alState">ligados</span></h2>
+    <p class="muted small" style="margin-top:0">O AutoScan avisa na tela e por voz quando algo foge do normal, também com o app em segundo plano (por exemplo com o Uber aberto). A voz abaixa a música enquanto fala.</p>
+    <div class="row">
+      <label><input type="checkbox" id="alOn"> Alertas ligados</label>
+      <label style="margin-left:12px"><input type="checkbox" id="alVoice"> Falar em voz alta</label>
+      <button class="btn sec" id="alTest" style="margin-left:auto">Testar alerta</button>
+    </div>
+    <details class="al-adv">
+      <summary>Ajustar limites</summary>
+      <div class="form al-form" id="alForm"></div>
+      <p class="muted small">Coloque 0 para desligar um alerta. Os valores de fábrica servem para a maioria dos carros a gasolina e flex.</p>
+    </details>
+    <h2 style="margin-top:20px">Últimos alertas</h2>
+    <div class="al-list" id="alList"></div>
   </div>
 </section>
 <!-- ================= CONEXÃO ================= -->
@@ -605,8 +719,9 @@ canvas.chart{width:100%;height:168px;display:block}
   </div>
 </section>
 </main>
-<footer>AutoScan OBD 0.7 • A leitura de códigos não substitui o diagnóstico mecânico.</footer>
+<footer>AutoScan OBD 0.8 • A leitura de códigos não substitui o diagnóstico mecânico.</footer>
 
+<div id="alertBar" role="alert" aria-live="assertive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><b id="alTitle"></b><p id="alText"></p></div><button id="alClose" aria-label="Fechar aviso">×</button></div>
 <div id="hud">
   <div id="hudInner">
     <div class="hSpd" id="hSpd">--</div>
@@ -663,7 +778,7 @@ const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hex2 = n => n.toString(16).toUpperCase().padStart(2, '0');
 const SPP = '00001101-0000-1000-8000-00805f9b34fb';
-const APP_VER = '0.7.1';
+const APP_VER = '0.8.0';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const Obd = NATIVE ? window.Capacitor.Plugins.Obd : null;
 if (NATIVE) document.documentElement.classList.add('native');
@@ -1209,6 +1324,7 @@ function onLost(e) {
 // O carro parou de responder (normalmente: ignição desligada). A conexão continua; testamos de tempos em tempos.
 async function waitForCar() {
   if (S.waiting || !S.connected) return;
+  alertLost();
   S.waiting = true; S.wantPoll = S.polling || S.wantPoll; S.polling = false;
   log('in', 'O carro parou de responder. Provavelmente a ignição foi desligada. Aguardando…');
   setConn('busy', 'Aguardando o carro…');
@@ -1463,8 +1579,9 @@ async function pollLoop() {
       }
     }
     if (round % 5 === 0) { await readVolt(); checkVolt(); }
+    if (round % 30 === 1) await readMil();
     round++;
-    tripTick();
+    tripTick(); dayTick(); alertTick();
     const ms = Date.now() - t0;
     $('#pollInfo').textContent = `Rodada ${round}: ${list.length} sensores em ${fmtNum(ms / 1000, 1)} s` + (S.recording ? ` • gravando (${S.rec.length} linhas)` : '') + (S.sim ? ' • DADOS SIMULADOS' : '');
     if (S.recording) {
@@ -1830,9 +1947,26 @@ async function bgStart() {
 }
 function bgStop() { clearInterval(bgTimer); bgTimer = null; Obd.serviceStop().catch(() => {}); }
 const BG_PIDS = ['0C', '0D', '05', '0B', '10', '0F', '44', '11', '04', '06', '07', '42', '2F'];
+// estado dos alertas passa do JavaScript para o nativo e volta, para não repetir avisos na troca
+function alStateOut() { const st = {}; for (const [k, o] of Object.entries(AS.st)) st[k] = { active: o.active, last: o.last }; return { st, runSince: AS.runSince, milOn: AS.milOn }; }
+function alStateIn(x, fired) {
+  if (x) {
+    for (const [k, o] of Object.entries(x.st || {})) { const s = (AS.st[k] ||= { since: 0, active: false, last: 0 }); s.active = !!o.active; s.last = Math.max(s.last, o.last || 0); s.since = 0; }
+    if (x.runSince !== undefined) AS.runSince = x.runSince;
+    if (x.milOn !== undefined && x.milOn !== null) AS.milOn = x.milOn;
+  }
+  const list = fired || [];
+  for (const a of list) { AS.log.unshift({ t: a.t, id: a.id, lvl: a.lvl, title: a.title, text: a.text, bg: true }); }
+  if (list.length) {
+    if (AS.log.length > 40) AS.log.length = 40; store.set('alertLog', AS.log); renderAlertList();
+    const last = list[list.length - 1];
+    if (Date.now() - last.t < 10 * 60000) alertShow(last.lvl, last.title + (list.length > 1 ? ` (+${list.length - 1} em segundo plano)` : ''), last.text);
+    log('in', `${list.length} alerta(s) disparado(s) em segundo plano.`);
+  }
+}
 function bgCfg() {
   return { pids: BG_PIDS.filter(p => S.supported.has(p)), disp: CFG.disp, ve: CFG.ve, apl: airPerLiter(), k: CFG.k,
-    trip: !!T.active, tripKm: T.km || 0, tripL: T.rawL || 0 };
+    trip: !!T.active, tripKm: T.km || 0, tripL: T.rawL || 0, alerts: { ...AL }, alState: alStateOut(), mil: S.supported.has('01') };
 }
 // O Android congela o JavaScript quando o app sai da tela: passamos a leitura para o código nativo.
 async function bgHandOff() {
@@ -1862,6 +1996,8 @@ async function bgTakeBack() {
         T.km += d.km; T.rawL += d.rawL; T.secs += d.secs; T.idle += d.idle; T.cut += d.cut; T.maxRpm = Math.max(T.maxRpm, d.maxRpm || 0);
         T.last = null; store.set('tripActive', T); renderTrip();
       }
+      if (d.km !== undefined) { const D = dayGet(); D.km += d.km; D.rawL += d.rawL; D.secs += d.secs; daySave(); dayLast = null; }
+      alStateIn(r.alState, r.alerts);
       const min = (Date.now() - r.since) / 60000;
       log('in', `Voltou para a tela: ${r.reads} leituras feitas em segundo plano em ${fmtNum(min, 1)} min` + (T.active ? `, +${fmtNum(d.km || 0, 2)} km na viagem.` : '.'));
       if (r.waiting && S.connected && !S.waiting) waitForCar();
@@ -2432,6 +2568,7 @@ function renderDash() {
   $('#health').innerHTML = rows.map(([k, v]) => `<div class="mon"><span>${k}</span><b>${v}</b></div>`).join('');
   if (document.querySelector('#tab-dash.active')) drawCharts();
   if ($('#hud').classList.contains('on')) renderHud(fn);
+  renderCockpit(fn);
 }
 function drawChart(cv, series, opt = {}) {
   const dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
@@ -2489,6 +2626,194 @@ $('#hudClose').onclick = async () => {
 $('#hudMirror').onclick = () => { $('#hudInner').classList.toggle('mirror'); store.set('hudMirror', $('#hudInner').classList.contains('mirror')); };
 if (store.get('hudMirror', false)) $('#hudInner').classList.add('mirror');
 document.addEventListener('visibilitychange', async () => { if (document.visibilityState === 'visible' && $('#hud').classList.contains('on')) { try { wake = await navigator.wakeLock?.request('screen'); } catch (_) {} } });
+
+/* =================== TRAJETO DO DIA =================== */
+// Soma automática de km e combustível de tudo que o AutoScan leu hoje (com ou sem viagem aberta).
+const todayKey = () => new Date().toLocaleDateString('pt-BR');
+let DAY = store.get('day', null), DAY_SIM = null, dayLast = null;
+function dayGet() {
+  if (S.sim) return (DAY_SIM && DAY_SIM.date === todayKey()) ? DAY_SIM : (DAY_SIM = { date: todayKey(), km: 0, rawL: 0, secs: 0 });
+  if (!DAY || DAY.date !== todayKey()) DAY = { date: todayKey(), km: 0, rawL: 0, secs: 0 };
+  return DAY;
+}
+function daySave() { if (!S.sim) store.set('day', DAY); }
+function dayTick() {
+  const now = Date.now(), f = id => fresh(id, 4000);
+  const rpm = f('0C'), spd = f('0D'), map = f('0B'), maf = f('10');
+  if (rpm === null || spd === null || (map === null && maf === null)) { dayLast = null; return; }
+  const lps = fuelLps(rpm, map, f('0F') ?? 25, f('44') ?? 1, maf), D = dayGet();
+  if (dayLast) { const dt = (now - dayLast) / 1000; if (dt > 0 && dt < 15) { D.km += spd * dt / 3600; D.rawL += lps * dt; D.secs += dt; } }
+  dayLast = now; daySave();
+}
+
+/* =================== VISÃO DO CARRO (COCKPIT) =================== */
+const carName = () => store.get('carName', '') || [($('#cBrand') || {}).value, ($('#cModel') || {}).value].filter(Boolean).join(' ').trim() || 'Meu carro';
+$('#ckName').textContent = carName();
+$('#ckName').onclick = () => { const n = prompt('Nome do carro para mostrar no painel:', carName()); if (n !== null) { store.set('carName', n.trim()); $('#ckName').textContent = carName(); } };
+function ckTile(id, val, sub, cls = '') { const el = $('#' + id); el.querySelector('b').textContent = val; el.querySelector('.sub').textContent = sub; el.className = 'ck-t' + (cls ? ' ' + cls : ''); }
+function renderCockpit(fn) {
+  const tmp = fresh('05', 30000), rpm = fresh('0C'), spd = fresh('0D'), ecu = fresh('42', 30000) ?? fresh('RV', 30000);
+  const st = $('#ckStatus');
+  let stCls = '', stTxt = 'OBD2 desconectado';
+  if (S.connected) {
+    if (S.waiting) { stCls = 'busy'; stTxt = 'OBD2 conectado · aguardando o carro'; }
+    else { stCls = 'ok'; stTxt = (S.sim ? 'Simulador · dados fictícios' : 'OBD2 conectado') + (rpm === null ? (S.polling ? ' · lendo…' : ' · leitura parada') : rpm < 300 ? ' · motor desligado' : ' · motor ao vivo'); }
+  }
+  st.className = 'ck-status ' + stCls; st.lastElementChild.textContent = stTxt;
+  const now = new Date();
+  $('#ckClock').textContent = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + ' · ' + now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  // motor
+  if (tmp === null) ckTile('ckT', '—', S.connected && S.supported.size && !S.supported.has('05') ? 'não informado' : 'sem leitura');
+  else ckTile('ckT', fmtNum(tmp), AL.tempCrit > 0 && tmp >= AL.tempCrit ? 'superaquecido' : AL.tempWarn > 0 && tmp >= AL.tempWarn ? 'acima do normal' : tmp < 70 ? 'aquecendo' : 'normal',
+    AL.tempCrit > 0 && tmp >= AL.tempCrit ? 'bad' : AL.tempWarn > 0 && tmp >= AL.tempWarn ? 'warn' : tmp < 70 ? 'cold' : '');
+  // giro
+  if (rpm === null) ckTile('ckR', '—', 'sem leitura');
+  else ckTile('ckR', fmtNum(rpm), rpm < 300 ? 'motor desligado' : spd === 0 ? (AL.idleMax > 0 && rpm > AL.idleMax ? 'marcha lenta alta' : 'marcha lenta') : 'em movimento',
+    AL.rpmMax > 0 && rpm > AL.rpmMax ? 'warn' : spd === 0 && AL.idleMax > 0 && rpm > AL.idleMax ? 'warn' : '');
+  // velocidade
+  if (spd === null) ckTile('ckS', '—', 'sem leitura');
+  else ckTile('ckS', fmtNum(spd), spd < 2 ? 'parado' : AL.spdMax > 0 && spd > AL.spdMax ? 'acima do limite' : 'em movimento', AL.spdMax > 0 && spd > AL.spdMax ? 'warn' : '');
+  // bateria
+  if (ecu === null) ckTile('ckB', '—', 'sem leitura');
+  else { const [c, t] = RINGS[1].st(ecu); ckTile('ckB', fmtNum(ecu, 1), t.toLowerCase(), c === 'red' ? 'bad' : c === 'hot' ? 'warn' : ''); }
+  // trajeto do dia
+  const D = dayGet(), L = D.rawL * CFG.k;
+  ckTile('ckD', fmtNum(D.km, 1), D.secs > 30 ? hms(D.secs) + ' rodando hoje' : 'soma automática do dia');
+  // consumo
+  let cv = '—', cs = 'média do dia';
+  if (D.km > 0.5 && L > 0.05) { cv = fmtNum(D.km / L, 1); cs = 'média do dia · ' + fmtNum(L, 1) + ' L'; }
+  else if (fn && !fn.off && !fn.cut && fn.spd >= 5) { cv = fmtNum(fn.spd / (fn.lps * 3600), 1); cs = 'agora (instantâneo)'; }
+  else if (fn && fn.cut) { cs = 'freio-motor: injeção cortada'; }
+  $('#ckC .v small').textContent = 'km/L';
+  ckTile('ckC', cv, cs);
+}
+let ckWake = null;
+async function ckFull(on) {
+  $('#cockpit').classList.toggle('ck-full', on);
+  try {
+    if (on) { await document.documentElement.requestFullscreen?.(); try { await screen.orientation?.lock?.('landscape'); } catch (_) {} ckWake = await navigator.wakeLock?.request('screen'); }
+    else { try { screen.orientation?.unlock?.(); } catch (_) {} if (document.fullscreenElement) await document.exitFullscreen(); await ckWake?.release(); ckWake = null; }
+  } catch (_) {}
+}
+$('#ckFullBtn').onclick = () => ckFull(!$('#cockpit').classList.contains('ck-full'));
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && $('#cockpit').classList.contains('ck-full')) ckFull(false); });
+document.addEventListener('visibilitychange', async () => { if (document.visibilityState === 'visible' && $('#cockpit').classList.contains('ck-full')) { try { ckWake = await navigator.wakeLock?.request('screen'); } catch (_) {} } });
+
+/* =================== ALERTAS DE ANOMALIA =================== */
+// As mesmas regras existem no código nativo (AlertEngine.java) para quando o app está em segundo plano.
+const AL_DEF = { on: true, voice: true, tempWarn: 105, tempCrit: 110, voltLow: 12.8, voltHigh: 15.2, rpmMax: 5500, spdMax: 0, trimMax: 25, idleMax: 1300, fuelLow: 10, coldMin: 15 };
+const AL = Object.assign({}, AL_DEF, store.get('alerts', {}));
+const AL_FIELDS = [['tempWarn', 'Motor quente a partir de', '°C'], ['tempCrit', 'Motor superaquecido a partir de', '°C'], ['voltLow', 'Bateria mínima com motor ligado', 'V'], ['voltHigh', 'Tensão elétrica máxima', 'V'],
+  ['rpmMax', 'Rotação máxima', 'rpm'], ['spdMax', 'Velocidade máxima (0 = sem aviso)', 'km/h'], ['trimMax', 'Correção máxima da mistura', '%'], ['idleMax', 'Marcha lenta máxima (parado)', 'rpm'],
+  ['fuelLow', 'Reserva de combustível', '%'], ['coldMin', 'Motor deve aquecer em até', 'min']];
+const AS = { st: {}, runSince: 0, offAt: 0, milOn: null, log: store.get('alertLog', []) };
+const plural = (n, a, b) => n === 1 ? a : b;
+const RULES = [
+  { id: 'tempCrit', lvl: 'bad', hold: 3, every: 60, title: 'Motor superaquecido',
+    cond: v => AL.tempCrit > 0 && v.t !== null && v.t >= AL.tempCrit,
+    say: v => `Perigo! Motor superaquecido, ${fmtNum(v.t)} graus. Encoste em local seguro e desligue o motor.` },
+  { id: 'tempWarn', lvl: 'warn', hold: 5, every: 300, title: 'Motor esquentando',
+    cond: v => AL.tempWarn > 0 && v.t !== null && v.t >= AL.tempWarn && !(AL.tempCrit > 0 && v.t >= AL.tempCrit),
+    say: v => `Atenção: temperatura do motor em ${fmtNum(v.t)} graus, acima do normal.` },
+  { id: 'voltLow', lvl: 'warn', hold: 20, every: 600, title: 'Bateria não está carregando',
+    cond: v => AL.voltLow > 0 && v.e !== null && v.rpm > 600 && v.run > 30 && v.e < AL.voltLow,
+    say: v => `Atenção: bateria em ${fmtNum(v.e, 1)} volts com o motor ligado. O alternador pode não estar carregando.` },
+  { id: 'voltHigh', lvl: 'warn', hold: 10, every: 600, title: 'Tensão elétrica alta',
+    cond: v => AL.voltHigh > 0 && v.e !== null && v.e > AL.voltHigh,
+    say: v => `Atenção: tensão elétrica em ${fmtNum(v.e, 1)} volts, acima do normal. Verifique o regulador do alternador.` },
+  { id: 'rpm', lvl: 'warn', hold: 2, every: 60, title: 'Rotação alta',
+    cond: v => AL.rpmMax > 0 && v.rpm !== null && v.rpm > AL.rpmMax,
+    say: v => `Rotação alta: ${fmtNum(Math.round(v.rpm / 100) * 100)} giros.` },
+  { id: 'spd', lvl: 'warn', hold: 3, every: 120, title: 'Velocidade alta',
+    cond: v => AL.spdMax > 0 && v.spd !== null && v.spd > AL.spdMax,
+    say: () => `Velocidade acima de ${fmtNum(AL.spdMax)} quilômetros por hora.` },
+  { id: 'trim', lvl: 'warn', hold: 60, every: 1800, title: 'Mistura fora do normal',
+    cond: v => AL.trimMax > 0 && v.st !== null && v.lt !== null && v.rpm > 600 && v.t > 70 && Math.abs(v.st + v.lt) > AL.trimMax,
+    say: v => { const x = v.st + v.lt; return x > 0 ? `Atenção: mistura pobre. A central está colocando ${fmtNum(x)} por cento a mais de combustível. Verifique entrada falsa de ar, bicos e pressão de combustível.` : `Atenção: mistura rica. A central está tirando ${fmtNum(-x)} por cento de combustível. Verifique bicos vazando, sonda lambda e cânister.`; } },
+  { id: 'idle', lvl: 'warn', hold: 20, every: 900, title: 'Marcha lenta alta',
+    cond: v => AL.idleMax > 0 && v.spd === 0 && v.t > 80 && v.rpm > AL.idleMax && (v.tps === null || v.tps < 20) && v.run > 120,
+    say: v => `Marcha lenta alta: ${fmtNum(Math.round(v.rpm / 10) * 10)} giros com o carro parado. Pode ser entrada falsa de ar ou corpo de borboleta sujo.` },
+  { id: 'fuel', lvl: 'warn', hold: 30, every: 1800, title: 'Combustível na reserva',
+    cond: v => AL.fuelLow > 0 && v.fuel !== null && v.rpm > 300 && v.fuel < AL.fuelLow,
+    say: v => `Combustível na reserva: ${fmtNum(v.fuel)} por cento no tanque.` },
+  { id: 'cold', lvl: 'warn', hold: 30, every: 0, gap: 3600, title: 'Motor não aquece',
+    cond: v => AL.coldMin > 0 && v.t !== null && v.run > AL.coldMin * 60 && v.t < 70,
+    say: v => `O motor está ligado há mais de ${fmtNum(AL.coldMin)} minutos e continua frio, em ${fmtNum(v.t)} graus. Pode ser a válvula termostática.` }
+];
+function alertVals() { return { t: fresh('05', 10000), rpm: fresh('0C'), spd: fresh('0D'), e: fresh('42', 15000), st: fresh('06', 15000), lt: fresh('07', 15000), fuel: fresh('2F', 60000), tps: fresh('11') }; }
+function alertTick() {
+  if (!AL.on || !S.connected || S.waiting) return;
+  const now = Date.now(), v = alertVals();
+  if (v.rpm !== null && v.rpm > 500) { if (!AS.runSince) AS.runSince = now; AS.offAt = 0; }
+  else if (v.rpm !== null) { if (!AS.offAt) AS.offAt = now; else if (now - AS.offAt > 60000) AS.runSince = 0; }
+  v.run = AS.runSince ? (now - AS.runSince) / 1000 : 0;
+  for (const r of RULES) {
+    const s = (AS.st[r.id] ||= { since: 0, active: false, last: 0 });
+    let c = false; try { c = !!r.cond(v); } catch (_) {}
+    if (!c) { s.since = 0; s.active = false; continue; }
+    if (!s.since) s.since = now;
+    if ((now - s.since) / 1000 < r.hold) continue;
+    const due = s.active ? (r.every > 0 && now - s.last >= r.every * 1000) : now - s.last >= (r.gap || 120) * 1000;
+    if (due) { s.active = true; s.last = now; alertFire(r.id, r.lvl, r.title, r.say(v)); }
+  }
+}
+function milUpdate(on, n) {
+  if (AS.milOn === false && on && AL.on) alertFire('mil', 'bad', 'Luz de injeção acesa', `A luz de injeção acendeu. A central registrou ${n} ${plural(n, 'falha', 'falhas')}. Veja a aba Falhas.`);
+  AS.milOn = on;
+}
+async function readMil() {
+  if (!S.supported.has('01')) return;
+  try { const lines = await S.elm.send('0101', 2000); if (obdError(lines)) return; const d = findData(lines, '4101'); if (d && d.length) milUpdate(!!(d[0] & 0x80), d[0] & 0x7f); } catch (_) {}
+}
+function alertLost() {
+  const s = S.values['0D'];
+  if (AL.on && s && Date.now() - s.t < 15000 && s.v > 5) alertFire('lost', 'warn', 'Carro parou de responder', 'Atenção: o scanner parou de receber dados do carro em movimento. Confira o encaixe do adaptador.');
+}
+let alTimer = null;
+function alertShow(lvl, title, text) {
+  const b = $('#alertBar');
+  $('#alTitle').textContent = title; $('#alText').textContent = text;
+  b.className = 'on ' + (lvl === 'bad' ? 'bad' : '');
+  clearTimeout(alTimer);
+  if (lvl !== 'bad') alTimer = setTimeout(() => b.classList.remove('on'), 15000);
+}
+$('#alClose').onclick = () => $('#alertBar').classList.remove('on');
+function alertSpeak(text) {
+  if (!AL.voice) return;
+  if (NATIVE) { Obd.say({ text }).catch(() => {}); return; }
+  try { const u = new SpeechSynthesisUtterance(text); u.lang = 'pt-BR'; speechSynthesis.speak(u); } catch (_) {}
+}
+function alertLogAdd(a) {
+  AS.log.unshift(a); if (AS.log.length > 40) AS.log.length = 40;
+  store.set('alertLog', AS.log); renderAlertList();
+}
+function alertFire(id, lvl, title, text) {
+  log(lvl === 'bad' ? 'er' : 'in', 'ALERTA: ' + text);
+  alertShow(lvl, title, text); alertSpeak(text);
+  alertLogAdd({ t: Date.now(), id, lvl, title, text, sim: !!S.sim });
+}
+function renderAlertList() {
+  $('#alList').innerHTML = AS.log.length ? AS.log.slice(0, 12).map(a => `<div class="mon"><span>${new Date(a.t).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}${a.bg ? ' <span class="tag">2º plano</span>' : ''}${a.sim ? ' <span class="tag">simulado</span>' : ''}<small>${escHtml(a.text)}</small></span><b><span class="${a.lvl === 'bad' ? 'st-bad' : 'st-warn'}">${escHtml(a.title)}</span></b></div>`).join('')
+    : '<p class="muted small">Nenhum alerta até agora.</p>';
+}
+const escHtml = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function alertForm() {
+  $('#alOn').checked = AL.on; $('#alVoice').checked = AL.voice;
+  $('#alState').textContent = AL.on ? (AL.voice ? 'tela e voz' : 'só na tela') : 'desligados';
+  $('#alForm').innerHTML = AL_FIELDS.map(([k, n, u]) => `<label>${n} (${u})<input type="number" step="any" min="0" data-al="${k}" value="${AL[k]}"></label>`).join('') +
+    '<label><span>&nbsp;</span><button class="btn sec" id="alReset" type="button">Voltar ao padrão</button></label>';
+  document.querySelectorAll('[data-al]').forEach(inp => inp.addEventListener('input', () => { const v = parseFloat(inp.value); if (!isNaN(v) && v >= 0) { AL[inp.dataset.al] = v; store.set('alerts', AL); } }));
+  $('#alReset').onclick = () => { Object.assign(AL, AL_DEF, { on: AL.on, voice: AL.voice }); store.set('alerts', AL); alertForm(); };
+}
+$('#alOn').onchange = () => { AL.on = $('#alOn').checked; store.set('alerts', AL); alertForm(); };
+$('#alVoice').onchange = () => { AL.voice = $('#alVoice').checked; store.set('alerts', AL); alertForm(); };
+$('#alTest').onclick = () => {
+  const t = 'Teste de alerta do AutoScan. Se você ouviu esta mensagem, os avisos por voz estão funcionando.';
+  alertShow('warn', 'Teste de alerta', t);
+  if (NATIVE) Obd.say({ text: t }).catch(e => log('er', 'Voz não funcionou: ' + e.message));
+  else try { const u = new SpeechSynthesisUtterance(t); u.lang = 'pt-BR'; speechSynthesis.speak(u); } catch (_) { alert('Este navegador não fala em voz alta.'); }
+};
+alertForm(); renderAlertList();
 
 buildDash(); renderDash(); setInterval(renderDash, 500);
 
