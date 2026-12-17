@@ -778,7 +778,7 @@ const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hex2 = n => n.toString(16).toUpperCase().padStart(2, '0');
 const SPP = '00001101-0000-1000-8000-00805f9b34fb';
-const APP_VER = '0.8.1';
+const APP_VER = '0.8.2';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const Obd = NATIVE ? window.Capacitor.Plugins.Obd : null;
 if (NATIVE) document.documentElement.classList.add('native');
@@ -948,6 +948,7 @@ class SimTransport {
   async write(s) {
     const cmd = s.trim().toUpperCase().replace(/\s/g, '');
     if (this.off && !cmd.startsWith('AT')) return; // simula carro desligado: sem resposta
+    if (this.noData && !cmd.startsWith('AT')) { setTimeout(() => this.onData && this.onData('NO DATA\r\r>'), 60); return; } // carro desligado, adaptador responde
     setTimeout(() => {
       const r = this.reply(cmd);
       this.onData && this.onData((this.echo ? cmd + '\r' : '') + r + '\r\r>');
@@ -1322,25 +1323,41 @@ function onLost(e) {
   disconnect(true);
 }
 // O carro parou de responder (normalmente: ignição desligada). A conexão continua; testamos de tempos em tempos.
-async function waitForCar() {
+// Reinicia o adaptador: alguns ELM327 travam ou reiniciam na partida (queda de tensão) e só voltam com ATZ.
+async function elmReinit() {
+  const E = S.elm; if (!E) return;
+  log('in', 'Reiniciando o adaptador para procurar o carro de novo…');
+  try { await E.send('ATZ', 6000); } catch (_) {}
+  await sleep(500);
+  for (const c of ['ATE0', 'ATL0', 'ATS0', 'ATH0', 'ATAT1', 'ATSP0']) { try { await E.send(c, 2500); } catch (_) {} }
+}
+async function waitForCar(fromInit) {
   if (S.waiting || !S.connected) return;
-  alertLost();
-  S.waiting = true; S.wantPoll = S.polling || S.wantPoll; S.polling = false;
-  log('in', 'O carro parou de responder. Provavelmente a ignição foi desligada. Aguardando…');
+  if (!fromInit) alertLost();
+  S.waiting = true; S.wantPoll = true; S.polling = false; S.deadRounds = 0;
+  if (!fromInit) {
+    log('in', 'O carro parou de responder. Provavelmente a ignição foi desligada. Aguardando…');
+    msg('O carro parou de responder. Se você <b>desligou a ignição</b>, é normal. Pode deixar o app aberto ou em segundo plano: quando ligar o carro de novo, a leitura volta sozinha. A viagem em andamento continua aberta.', '');
+  }
   setConn('busy', 'Aguardando o carro…');
-  msg('O carro parou de responder. Se você <b>desligou a ignição</b>, é normal. Pode deixar esta página aberta: quando ligar o carro de novo, a leitura volta sozinha. A viagem em andamento continua aberta.', '');
   $('#pollInfo').textContent = 'Aguardando o carro responder…';
+  let tries = 0;
   while (S.waiting && S.connected) {
     await sleep(4000);
     if (!S.waiting || !S.connected) break;
-    if (S.bgNative) continue;
+    if (S.bgNative) { tries = 0; continue; }
+    tries++;
+    if (tries % 3 === 0) await elmReinit();
+    if (!S.waiting || !S.connected || S.bgNative) continue;
     try {
-      const r = await S.elm.send('0100', 5000);
+      // tempo longo: com protocolo automático o adaptador pode levar até ~10 s procurando o carro
+      const r = await S.elm.send('0100', 12000);
       if (!obdError(r) && findData(r, '4100')) {
-        S.waiting = false; S.fails = 0;
+        S.waiting = false; S.fails = 0; S.deadRounds = 0;
         log('in', 'O carro voltou a responder.');
+        if (!S.supported.size) { S.supported = await readSupported(); if (S.supported.size) { await finishDetect(); return; } S.waiting = false; waitForCar(true); return; }
         setConn('ok', 'Conectado'); msg('O carro voltou a responder. Leitura retomada.', 'ok');
-        if (S.wantPoll) { S.polling = true; $('#btnPoll').textContent = 'Parar leitura'; pollLoop(); }
+        if (S.wantPoll && !S.polling) { S.polling = true; $('#btnPoll').textContent = 'Parar leitura'; pollLoop(); }
         return;
       }
     } catch (_) {}
@@ -1424,8 +1441,15 @@ async function initElm() {
       (explain(code) && !['NO DATA', 'UNABLE TO CONNECT', 'SEM RESPOSTA'].includes(code) ? explain(code) + ' ' : 'Confira se a <b>ignição está ligada</b> (melhor com o motor funcionando) e se o scanner está bem encaixado na tomada OBD (a luz dele acende?). ') +
       'Carros anteriores a 2010 podem não ter OBD2 completo. ' +
       'Se nada resolver, vá na aba <b>Teste</b> e envie o relatório: ele mostra o que o adaptador respondeu.', 'err');
-    renderMetrics(); setEnabled(); return;
+    renderMetrics(); setEnabled();
+    // fica tentando sozinho: quando o carro for ligado, a leitura começa sem precisar reconectar
+    if (!S.sim) waitForCar(true);
+    return;
   }
+  await finishDetect();
+}
+async function finishDetect() {
+  const E = S.elm;
   try { const r = await E.send('ATDP', 2500); S.protocol = (r[0] || '').replace(/^AUTO,\s*/i, ''); } catch (_) {}
   try { const r = await E.send('ATDPN', 2500); S.protoNum = (r[0] || '').toUpperCase(); } catch (_) {}
   $('#iProto').textContent = S.protocol || '—';
@@ -1566,6 +1590,7 @@ async function pollLoop() {
       const slow = PID_ORDER.filter(p => S.supported.has(p) && !PIDS[p].key);
       if (slow.length) for (let j = 0; j < 2; j++) list.push(slow[(round * 2 + j) % slow.length]);
     }
+    let okRound = 0;
     for (const pid of list) {
       if (!S.polling || !S.connected || S.bgNative) break;
       try {
@@ -1573,12 +1598,17 @@ async function pollLoop() {
         S.fails = 0;
         if (obdError(lines)) continue;
         const d = findData(lines, '41' + pid);
-        if (d && d.length >= PIDS[pid].b) setValue(pid, PIDS[pid].f(d));
+        if (d && d.length >= PIDS[pid].b) { setValue(pid, PIDS[pid].f(d)); okRound++; }
       } catch (e) {
         if (++S.fails >= 5) { waitForCar(); return; }
       }
     }
     if (round % 5 === 0) { await readVolt(); checkVolt(); }
+    // nenhum sensor respondeu na rodada inteira (NO DATA, CAN ERROR…): carro desligado
+    if (S.polling && !S.bgNative && list.length) {
+      S.deadRounds = okRound ? 0 : (S.deadRounds || 0) + 1;
+      if (S.deadRounds >= 2) { waitForCar(); return; }
+    }
     if (round % 30 === 1) await readMil();
     round++;
     tripTick(); dayTick(); alertTick();
@@ -1967,12 +1997,12 @@ function alStateIn(x, fired) {
   }
 }
 function bgCfg() {
-  return { pids: [...BG_PIDS, ...(S.recording ? BG_REC_PIDS : [])].filter(p => S.supported.has(p)), rec: !!S.recording, disp: CFG.disp, ve: CFG.ve, apl: airPerLiter(), k: CFG.k,
-    trip: !!T.active, tripKm: T.km || 0, tripL: T.rawL || 0, alerts: { ...AL }, alState: alStateOut(), mil: S.supported.has('01') };
+  return { pids: [...BG_PIDS, ...(S.recording ? BG_REC_PIDS : [])].filter(p => !S.supported.size || S.supported.has(p)), rec: !!S.recording, disp: CFG.disp, ve: CFG.ve, apl: airPerLiter(), k: CFG.k,
+    trip: !!T.active, tripKm: T.km || 0, tripL: T.rawL || 0, alerts: { ...AL }, alState: alStateOut(), mil: S.supported.has('01'), waiting: !!S.waiting };
 }
 // O Android congela o JavaScript quando o app sai da tela: passamos a leitura para o código nativo.
 async function bgHandOff() {
-  if (!NATIVE || !S.connected || S.bgNative || !S.supported.size) return;
+  if (!NATIVE || !S.connected || S.bgNative || (!S.supported.size && !S.waiting)) return;
   S.bgNative = true;
   log('in', 'App fora da tela: leitura passou para o modo de segundo plano.');
   try { await Promise.race([S.elm.chain, sleep(2500)]); } catch (_) {}
@@ -2023,7 +2053,7 @@ if (NATIVE) {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') bgHandOff(); else bgTakeBack(); });
   Obd.addListener('appForeground', () => bgTakeBack());
   Obd.addListener('bgState', async e => { if (!e.on) return; try { const st = await Obd.bgStatus(); if (st.active) S.bgNative = true; } catch (_) {} });
-  setInterval(() => { if (S.connected && !S.bgNative && S.supported.size) Obd.bgConfig(bgCfg()).catch(() => {}); }, 5000);
+  setInterval(() => { if (S.connected && !S.bgNative && (S.supported.size || S.waiting)) Obd.bgConfig(bgCfg()).catch(() => {}); }, 5000);
 }
 
 /* =================== TESTE DE COMPATIBILIDADE =================== */

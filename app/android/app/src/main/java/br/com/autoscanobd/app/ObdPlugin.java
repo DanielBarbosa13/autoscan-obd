@@ -546,6 +546,7 @@ public class ObdPlugin extends Plugin {
         bgVals.clear(); bgSamples.clear(); bgIds.clear(); bgRows.clear();
         tKm = tRawL = tSecs = tIdle = tCut = tMaxRpm = 0; tLast = 0;
         bgSince = System.currentTimeMillis(); bgReads = 0; bgFails = 0; bgWaiting = false;
+        bgWaiting = bgCfg.optBoolean("waiting", false);
         bgAl = new AlertEngine(bgCfg.optJSONObject("alerts"), bgCfg.optJSONObject("alState"));
         synchronized (bgLock) { bgBuf.setLength(0); }
         bg = true;
@@ -700,16 +701,20 @@ public class ObdPlugin extends Plugin {
             if (voice) main.post(() -> speak(text));
             ObdService.alert(getContext(), id, lvl, title, text);
         };
-        long lastNotif = 0; int loops = 0;
+        long lastNotif = 0; int loops = 0, waitTries = 0, deadRounds = 0;
         try { Thread.sleep(300); } catch (InterruptedException ignored) {}
         synchronized (bgLock) { bgBuf.setLength(0); }
         while (bg) {
             long t0 = System.currentTimeMillis();
             if (bgWaiting) {
-                String r = bgCmd("0100", 5000);
-                if (r != null && bgFind(r, "4100") != null) { bgWaiting = false; bgFails = 0; }
+                // a cada 3 tentativas reinicia o adaptador (alguns travam ou reiniciam na partida do motor)
+                if (++waitTries % 3 == 0) bgReinit();
+                // tempo longo: no protocolo automático o adaptador pode levar ~10 s procurando o carro
+                String r = bgCmd("0100", 12000);
+                if (r != null && bgFind(r, "4100") != null) { bgWaiting = false; bgFails = 0; waitTries = 0; deadRounds = 0; }
                 else { if (t0 - lastNotif > 5000) { bgNotify(t0); lastNotif = t0; } sleepBg(4000); continue; }
             }
+            int okRound = 0;
             for (String pid : pids) {
                 if (!bg) break;
                 String r = bgCmd("01" + pid, 2000);
@@ -718,13 +723,22 @@ public class ObdPlugin extends Plugin {
                     if (++bgFails >= 5) {
                         double[] sp = bgVals.get("0D");
                         if (bgAl != null) bgAl.lost(now, sp != null && now - (long) sp[1] < 15000 ? sp[0] : null, alOut);
-                        bgWaiting = true; break;
+                        bgWaiting = true; waitTries = 0; break;
                     }
                     continue;
                 }
                 bgFails = 0;
                 Double v = bgDecode(pid, bgFind(r, "41" + pid));
-                if (v != null) { bgPut(pid, v, now); bgReads++; }
+                if (v != null) { bgPut(pid, v, now); bgReads++; okRound++; }
+            }
+            // rodada inteira sem nenhum sensor (NO DATA, CAN ERROR…): carro desligado
+            if (!bgWaiting && !pids.isEmpty()) {
+                deadRounds = okRound > 0 ? 0 : deadRounds + 1;
+                if (deadRounds >= 2) {
+                    long n2 = System.currentTimeMillis(); double[] sp = bgVals.get("0D");
+                    if (bgAl != null) bgAl.lost(n2, sp != null && n2 - (long) sp[1] < 15000 ? sp[0] : null, alOut);
+                    bgWaiting = true; deadRounds = 0; waitTries = 0;
+                }
             }
             long now = System.currentTimeMillis();
             if (rec && !bgWaiting && bgRows.size() < 30000) {
@@ -749,6 +763,12 @@ public class ObdPlugin extends Plugin {
             long wait = 1000 - (System.currentTimeMillis() - t0); // uma rodada por segundo poupa bateria
             if (wait > 0) sleepBg(wait);
         }
+    }
+
+    private void bgReinit() {
+        bgCmd("ATZ", 6000);
+        sleepBg(500);
+        for (String c : new String[] { "ATE0", "ATL0", "ATS0", "ATH0", "ATAT1", "ATSP0" }) { if (!bg) return; bgCmd(c, 2500); }
     }
 
     private void sleepBg(long ms) {
