@@ -1,0 +1,922 @@
+# termo inglês|português|tipo (m/f = substantivo masc/fem, a = adjetivo masc/fem, k = manter, p = ligação)
+# frases (mais de uma palavra) entram como substantivo inteiro
+Mass or Volume Air Flow|fluxo de ar (MAF)|m
+Mass Air Flow|fluxo de ar (MAF)|m
+Manifold Absolute Pressure|pressão absoluta do coletor (MAP)|f
+Throttle/Pedal Position|posição da borboleta/pedal|f
+Accelerator Pedal Position|posição do pedal do acelerador|f
+Throttle Position|posição da borboleta|f
+Throttle Actuator|atuador da borboleta|m
+Throttle Body|corpo de borboleta|m
+Engine Coolant Temperature|temperatura do motor (líquido de arrefecimento)|f
+Engine Coolant|líquido de arrefecimento do motor|m
+Intake Air Temperature|temperatura do ar de admissão|f
+Ambient Air Temperature|temperatura do ar ambiente|f
+Intake Air|ar de admissão|m
+Charge Air Cooler|intercooler|m
+Charge Air|ar de sobrealimentação|m
+Air-Fuel Ratio|relação ar-combustível|f
+Air Fuel Ratio|relação ar-combustível|f
+Fuel Rail|galeria de combustível|f
+Fuel Injector|bico injetor|m
+Fuel Injectors|bicos injetores|m
+Fuel Pump|bomba de combustível|f
+Fuel Trim|correção de combustível|f
+Fuel Level|nível de combustível|m
+Fuel Tank|tanque de combustível|m
+Fuel Pressure|pressão de combustível|f
+Fuel Volume Regulator|regulador de volume de combustível|m
+Fuel Pressure Regulator|regulador de pressão de combustível|m
+Fuel Shutoff|corte de combustível|m
+Alternative Fuel|combustível alternativo (GNV/GLP)|m
+O2 Sensor|sonda lambda|f
+HO2S|sonda lambda|f
+Oxygen Sensor|sonda lambda|f
+A/F Sensor|sonda de relação ar-combustível|f
+Knock Sensor|sensor de detonação|m
+Glow Plug|vela aquecedora|f
+Spark Plug|vela de ignição|f
+Ignition Coil|bobina de ignição|f
+Camshaft Position|posição do comando de válvulas|f
+Crankshaft Position|posição do virabrequim|f
+Camshaft|comando de válvulas|m
+Crankshaft|virabrequim|m
+Vehicle Speed|velocidade do veículo|f
+Wheel Speed|velocidade da roda|f
+Idle Air Control|controle de ar da marcha lenta|m
+Idle Control System|sistema de controle da marcha lenta|m
+Exhaust Gas Recirculation|recirculação de gases de escape (EGR)|f
+Exhaust Gas Temperature|temperatura dos gases de escape|f
+Exhaust Gas|gases de escape|m
+Evaporative Emission|emissões evaporativas (cânister)|f
+Evaporative Emission System|sistema de emissões evaporativas (cânister)|m
+Purge Control Valve|válvula de purga do cânister|f
+Purge Valve|válvula de purga do cânister|f
+Catalyst System|sistema do catalisador|m
+Diesel Particulate Filter|filtro de partículas diesel (DPF)|m
+Particulate Matter|material particulado|m
+Particulate Filter|filtro de partículas|m
+Selective Catalytic Reduction|redução catalítica seletiva (SCR)|f
+Malfunction Indicator Lamp|luz de injeção (MIL)|f
+Check Engine|luz de injeção|f
+Engine Control Module|central do motor (ECU)|f
+Powertrain Control Module|central do motor (PCM)|f
+Transmission Control Module|central do câmbio (TCM)|f
+Body Control Module|módulo da carroceria (BCM)|m
+Battery Energy Control Module|módulo de energia da bateria|m
+Hybrid/EV|híbrido/elétrico|k
+Hybrid/EV Battery|bateria de alta tensão|f
+Hybrid/EV Battery Pack|pacote da bateria de alta tensão|m
+Wheel Drive|tração|f
+Four Wheel Drive|tração 4x4|f
+Torque Converter Clutch|embreagem do conversor de torque|f
+Torque Converter|conversor de torque|m
+Cylinder Head|cabeçote|m
+Timing Chain|corrente de distribuição|f
+Timing Belt|correia dentada|f
+Oil Control Valve|válvula de controle de óleo|f
+Variable Valve Timing|comando variável de válvulas|m
+Cruise Control|piloto automático|m
+Air Conditioning|ar-condicionado|m
+A/C|ar-condicionado|k
+Wiring Harness|chicote|m
+Reference Voltage|tensão de referência|f
+Supply Voltage|tensão de alimentação|f
+System Voltage|tensão do sistema|f
+Brake Pedal|pedal do freio|m
+Brake Switch|interruptor do freio|m
+Clutch Pedal|pedal da embreagem|m
+Shift Solenoid|solenoide de troca de marcha|m
+Park/Neutral Position|posição P/N|f
+Range Sensor|sensor de faixa do câmbio|m
+Ion Sense|sensor de ionização|m
+Electronic Throttle|borboleta eletrônica|f
+Random/Multiple Cylinder|vários cilindros|m
+Lost Communication|perda de comunicação|f
+Invalid Data|dados inválidos|m
+Control Module|central|f
+Fuel Rail/System Pressure|pressão da galeria/sistema de combustível|f
+Post Catalyst|pós-catalisador|m
+Regulating Temperature|temperatura de regulagem|f
+Seat Belt|cinto de segurança|m
+ECM/PCM|central do motor (ECM/PCM)|f
+Power Steering|direção assistida|f
+Cold Start|partida a frio|f
+Circuit|circuito|m
+/|/|k
+Sensor|sensor|m
+Sensors|sensores|m
+Control|controle|m
+High|alto/alta|a
+Performance|desempenho|m
+Low|baixo/baixa|a
+Bank|banco|m
+Module|módulo|m
+Temperature|temperatura|f
+Battery|bateria|f
+Position|posição|f
+Pressure|pressão|f
+Range|faixa|f
+Cylinder|cilindro|m
+Fuel|combustível|m
+Hybrid|híbrido/híbrida|a
+EV|elétrico/elétrica|a
+Voltage|tensão|f
+Open|aberto/aberta|a
+Valve|válvula|f
+Valves|válvulas|f
+Communication|comunicação|f
+System|sistema|m
+Motor|motor elétrico|m
+Coolant|líquido de arrefecimento|m
+Intermittent|intermitente|a
+Actuator|atuador|m
+Stuck|travado/travada|a
+Switch|interruptor|m
+Pump|bomba|f
+Air|ar|m
+Current|corrente|f
+Data|dados|m
+Invalid|inválido/inválida|a
+Solenoid|solenoide|m
+Received|recebido/recebida|a
+Exhaust|escape|m
+Erratic|irregular|a
+Drive|tração|f
+Engine|motor|m
+Injector|bico injetor|m
+Transmission|câmbio|m
+Intake|admissão|f
+Shift|troca de marcha|f
+Brake|freio|m
+Heater|aquecedor|m
+Reductant|ARLA 32|k
+Speed|velocidade|f
+Turbocharger|turbo|m
+Supply|alimentação|f
+Pack|pacote|m
+O2|sonda lambda|f
+Clutch|embreagem|f
+Charger|carregador|m
+Phase|fase|f
+Signal|sinal|m
+Signals|sinais|m
+Injection|injeção|f
+DC|CC|k
+Power|potência|f
+Flow|fluxo|m
+Bypass|desvio|m
+Fluid|fluido|m
+Input|entrada|f
+Off|desligado/desligada|a
+On|ligado/ligada|a
+Supercharger|compressor (blower)|m
+Gear|marcha|f
+Generator|gerador|m
+EGR|EGR|k
+Throttle|borboleta|f
+Correlation|correlação|f
+Rear|traseiro/traseira|a
+NOx|NOx|k
+Limit|limite|m
+Seat|banco do ocupante|m
+Bus|rede|f
+Ignition|ignição|f
+Start|partida|f
+Converter|conversor|m
+Right|direito/direita|a
+Door|porta|f
+Charge|carga|f
+Driver|motorista|m
+Wheel|roda|f
+Vehicle|veículo|m
+Charging|recarga|f
+Left|esquerdo/esquerda|a
+Pedal|pedal|m
+Cooler|resfriador|m
+Front|dianteiro/dianteira|a
+Tank|tanque|m
+Inverter|inversor|m
+Glow|incandescência|f
+Plug|vela|f
+EVAP|cânister|m
+Cold|frio/fria|a
+Timing|ponto/sincronismo|m
+Deployment|acionamento|m
+Level|nível|m
+Closed|fechado/fechada|a
+Contactor|contator|m
+Over|excesso|m
+Particulate|particulado|m
+Internal|interno/interna|a
+Output|saída|f
+Electronics|eletrônica|f
+Gas|gás|m
+Catalyst|catalisador|m
+Active|ativo/ativa|a
+Fan|ventoinha|f
+Steering|direção|f
+Compressor|compressor|m
+Deactivation|desativação|f
+Learning|aprendizado|m
+Boost|pressão do turbo|f
+Detected|detectado/detectada|a
+Incompatibility|incompatibilidade|f
+Software|software|m
+Relay|relé|m
+Relays|relés|m
+Auxiliary|auxiliar|a
+Profile|perfil|m
+Booster|servo-freio|m
+Manifold|coletor|m
+Interlock|intertravamento|m
+Park|estacionamento|m
+Electric|elétrico/elétrica|a
+Filter|filtro|m
+WD|tração|f
+Cell|célula|f
+Regulator|regulador|m
+Outlet|saída|f
+Reference|referência|f
+Incorrect|incorreto/incorreta|a
+Belt|correia|f
+Leak|vazamento|m
+Lock|trava|f
+Interface|interface|f
+Cooling|arrefecimento|m
+Inlet|entrada|f
+Oil|óleo|m
+Negative|negativo/negativa|a
+Ratio|relação|f
+Unit|unidade|f
+Select|seleção|f
+Offset|desvio|m
+Mode|modo|m
+Torque|torque|m
+Restraints|retenção (airbag)|f
+Balancing|balanceamento|m
+Starter|motor de partida|m
+AWD|tração integral|f
+Ion|íon|m
+Row|fileira|f
+Shaft|eixo|m
+Fork|garfo|m
+Hydraulic|hidráulico/hidráulica|a
+Detection|detecção|f
+Coil|bobina|f
+Trim|correção|f
+Grille|grade|f
+Shutter|veneziana|f
+ABS|ABS|k
+Exceeded|excedido/excedida|a
+Rich|rico/rica|a
+Lean|pobre|a
+Diesel|diesel|a
+Positive|positivo/positiva|a
+Coupler|acoplador|m
+Combustion|combustão|f
+Aftertreatment|pós-tratamento|m
+Request|solicitação|f
+Side|lateral|a
+Response|resposta|f
+Rocker|balancim|m
+Arm|braço|m
+Passenger|passageiro|m
+Learned|aprendido/aprendida|a
+AIR|ar secundário|m
+Purge|purga|f
+Rail|galeria|f
+Cruise|piloto automático|m
+Time|tempo|m
+Element|elemento|m
+Lever|alavanca|f
+Primary|primário/primária|a
+Refrigerant|gás refrigerante|m
+Disconnect|desconexão|f
+Air-Fuel|ar-combustível|k
+Imbalance|desequilíbrio|m
+Threshold|limite|m
+U-V-W|U-V-W|k
+Vacuum|vácuo|m
+Friction|atrito|m
+Metering|dosagem|f
+Vibration|vibração|f
+Indicator|indicador|m
+Idle|marcha lenta|f
+Malfunction|mau funcionamento|m
+Overspeed|sobrevelocidade|f
+Knock|detonação|f
+Runner|duto|m
+Turbine|turbina|f
+Pulse|pulso|m
+Pulses|pulsos|m
+Slow|lento/lenta|a
+Loop|malha|f
+Error|erro|m
+PCM|central do motor (PCM)|f
+ECM|central do motor (ECM)|f
+TCM|central do câmbio (TCM)|f
+Pilot|piloto|m
+Max|máximo/máxima|a
+Min|mínimo/mínima|a
+Maximum|máximo/máxima|a
+Minimum|mínimo/mínima|a
+Lamp|lâmpada|f
+Electrical|elétrico/elétrica|a
+Volume|volume|m
+Shutoff|corte|m
+Barometric|barométrico/barométrica|a
+Processing|processamento|m
+Calibration|calibração|f
+Port|porta|f
+Acceleration|aceleração|f
+Pretensioner|pré-tensionador do cinto|m
+Image|imagem|f
+PTO|tomada de força|f
+Pumping|bombeamento|m
+Washer|lavador|m
+Forced|forçado/forçada|a
+Wastegate|wastegate|m
+Stop|parada|f
+AC|CA|k
+Incompatible|incompatível|a
+Volt|V|k
+Frontal|frontal|a
+Enable|habilitação|f
+Below|abaixo de|p
+Misfire|falha de combustão|f
+Variation|variação|f
+Switching|comutação|f
+Regeneration|regeneração|f
+Group|grupo|m
+Center|central|a
+CAN|CAN|k
+Cam|comando|m
+Rotor|rotor|m
+Fill|enchimento|m
+Neutral|ponto morto|m
+Matter|material|m
+HVAC|climatização|f
+Stage|estágio|m
+Second|segundo/segunda|a
+Third|terceiro/terceira|a
+First|primeiro/primeira|a
+Balance|equilíbrio|m
+Crankcase|cárter|m
+Intermediate|intermediário/intermediária|a
+Feedback|realimentação|f
+Differential|diferencial|m
+Tuning|sintonia|f
+Occupant|ocupante|m
+Disable|desabilitação|f
+Efficiency|eficiência|f
+Shorted|em curto|a
+Underspeed|subvelocidade|f
+Load|carga|f
+Management|gerenciamento|m
+Gate|portão|m
+Precharge|pré-carga|f
+Mass|massa|f
+MIL|luz de injeção|f
+Expected|esperado/esperada|a
+Status|estado|m
+Transfer|transferência|f
+Effort|esforço|m
+Window|vidro|m
+Camera|câmera|f
+Shutdown|desligamento|m
+Body|carroceria|f
+Higher|maior|a
+Processor|processador|m
+Variable|variável|a
+Accessory|acessório|m
+Heat|calor|m
+Exchanger|trocador|m
+Biased|enviesado/enviesada|a
+Lighting|iluminação|f
+Mechanical|mecânico/mecânica|a
+Excessive|excessivo/excessiva|a
+Deterioration|deterioração|f
+Isolation|isolamento|m
+Hydrogen|hidrogênio|m
+Secondary|secundário/secundária|a
+Quantity|quantidade|f
+Unlock|destravamento|m
+SCR|SCR|k
+Fault|falha|f
+Stalled|travado/travada|a
+Vaporizer|vaporizador|m
+Missing|ausente|a
+Absolute|absoluto/absoluta|a
+Vent|respiro|m
+Case|caixa|f
+Pawl|lingueta|f
+Quality|qualidade|f
+Ventilation|ventilação|f
+Multi-Function|multifunção|a
+Multifunction|multifunção|a
+Display|tela|f
+Overtemperature|sobretemperatura|f
+NH3|amônia|f
+Piston|pistão|m
+Digital|digital|a
+Ambient|ambiente|m
+Restricted|restrito/restrita|a
+Requested|solicitado/solicitada|a
+Delayed|atrasado/atrasada|a
+Monitoring|monitoramento|m
+Monitor|monitor|m
+Auto|automático/automática|a
+Automatic|automático/automática|a
+Short|curto|m
+Selector|seletor|m
+Multi-axis|multieixo|a
+Angle|ângulo|m
+Classification|classificação|f
+Headlamp|farol|m
+Insufficient|insuficiente|a
+Multiple|múltiplo/múltipla|a
+Illumination|iluminação|f
+Memory|memória|f
+Engage|engate|m
+Down|baixo|a
+Distribution|distribuição|f
+IMT|IMT|k
+Limits|limites|m
+Adjustment|ajuste|m
+Reservoir|reservatório|m
+Suspension|suspensão|f
+Audio|áudio|m
+Wake-up|despertar|m
+Wake-Up|despertar|m
+Resistance|resistência|f
+Radiator|radiador|m
+Head|cabeçote|m
+Condition|condição|f
+PCV|PCV (respiro do cárter)|k
+Reverse|ré|f
+Long|longo/longa|a
+Energy|energia|f
+Water|água|f
+Direct|direto/direta|a
+Ozone|ozônio|m
+Reduction|redução|f
+Stroke|curso|m
+Ground|massa (terra)|f
+Vapor|vapor|m
+Retarded|atrasado/atrasada|a
+Advanced|adiantado/adiantada|a
+Contribution|contribuição|f
+Leaking|vazando|a
+Four|quatro|a
+Traction|tração|f
+Manual|manual|a
+Compression|compressão|f
+Tire|pneu|m
+Master|mestre|a
+Radar|radar|m
+Line|linha|f
+Thermostat|válvula termostática|f
+Direction|direção|f
+Assist|assistência|f
+Restriction|restrição|f
+Distance|distância|f
+Cap|tampa|f
+Programmed|programado/programada|a
+Inhibit|inibição|f
+Disengagement|desengate|m
+Engagement|engate|m
+Inductive|indutivo/indutiva|a
+Rate|taxa|f
+Anode|ânodo|m
+Cathode|cátodo|m
+Lower|inferior|a
+Upper|superior|a
+Resolution|resolução|f
+Unstable|instável|a
+Serial|serial|a
+Upshift|subida de marcha|f
+Downshift|redução de marcha|f
+Component|componente|m
+Proximity|proximidade|f
+Sound|som|m
+Selection|seleção|f
+Driving|condução|f
+Gateway|gateway|m
+Blower|ventilador|m
+Single|único/única|a
+Heated|aquecido/aquecida|a
+Discharge|descarga|f
+Alert|alerta|m
+Apply|aplicação|f
+Excitation|excitação|f
+Lift|levante|m
+Yaw|guinada|f
+Installed|instalado/instalada|a
+Medium|médio/média|a
+Airbag|airbag|m
+Limiter|limitador|m
+Over-Advanced|adiantado demais|a
+Over-Retarded|atrasado demais|a
+Swapped|trocado/trocada|a
+Limited|limitado/limitada|a
+Measurement|medição|f
+Activity|atividade|f
+RPM|rotação|f
+Stop-Start|start-stop|m
+Slip|patinação|f
+Service|serviço|m
+Frequency|frequência|f
+Run|funcionamento|m
+Locked|travado/travada|a
+Exceedence|excesso|m
+Exceedance|excesso|m
+Thickness|espessura|f
+TCS|controle de tração|m
+Dam|defletor|m
+Trailer|reboque|m
+TPMS|monitor de pressão dos pneus|m
+Automated|automatizado/automatizada|a
+Disc|disco|m
+Player|reprodutor|m
+Changer|trocador|m
+Entertainment|entretenimento|m
+Obstacle|obstáculo|m
+Special|especial|a
+Purpose|finalidade|f
+Inflatable|inflável|a
+Relief|alívio|m
+Small|pequeno/pequena|a
+Large|grande|a
+Hose|mangueira|f
+Restraint|retenção|f
+Deteriorated|deteriorado/deteriorada|a
+Engaged|engatado/engatada|a
+Forward|à frente|a
+Adaptive|adaptativo/adaptativa|a
+Powertrain|trem de força|m
+Fuse|fusível|m
+Pedestrian|pedestre|m
+Adsorber|adsorvedor|m
+Deceleration|desaceleração|f
+Sample|amostra|f
+Indicated|indicado/indicada|a
+Stabilization|estabilização|f
+Stabilisation|estabilização|f
+Lateral|lateral|a
+Mirror|retrovisor|m
+Parking|estacionamento|m
+Remote|remoto/remota|a
+Drain|dreno|m
+Humidity|umidade|f
+Immobilizer|imobilizador|m
+Evaporator|evaporador|m
+Driveline|transmissão|f
+Mount|coxim|m
+Leakage|vazamento|m
+Accumulation|acúmulo|m
+Chassis|chassi|m
+Longitudinal|longitudinal|a
+Roll|rolagem|f
+Safety|segurança|f
+Recirculation|recirculação|f
+Information|informação|f
+Column|coluna|f
+Convenience|conveniência|f
+Interior|interno/interna|a
+Controls|comandos|m
+Curtain|cortina|f
+Cleaning|limpeza|f
+Wiper|limpador|m
+MAP|MAP|k
+MAF|MAF|k
+Composition|composição|f
+Present|presente|a
+Loss|perda|f
+Refueling|abastecimento|m
+Connection|conexão|f
+Set|ajuste|m
+Economy|economia|f
+Skip|salto|m
+Consumption|consumo|m
+Sensing|detecção|f
+Sense|medição|f
+Hood|capô|m
+Warning|aviso|m
+Electronic|eletrônico/eletrônica|a
+Kick|kickdown|m
+Unrequested|não solicitado/não solicitada|a
+Movement|movimento|m
+Disengaged|desengatado/desengatada|a
+Return|retorno|m
+Interstage|entre estágios|a
+Release|liberação|f
+Tone|roda fônica|f
+Height|altura|f
+Blending|mistura|f
+Anti-Lock|antitravamento|a
+Radio|rádio|m
+Amplifier|amplificador|m
+Knee|joelho|m
+Timer|temporizador|m
+Security|segurança|f
+Stack|pilha|f
+Assisted|assistido/assistida|a
+State|estado|m
+Random|aleatório/aleatória|a
+Rough|irregular|a
+Distributor|distribuidor|m
+Disabled|desabilitado/desabilitada|a
+Servo|servo|m
+Accelerator|acelerador|m
+Terminal|terminal|m
+VIN|chassi (VIN)|m
+De-Energized|desenergizado/desenergizada|a
+Failure|falha|f
+Accumulator|acumulador|m
+Step|passo|m
+Delivered|entregue|a
+Post|pós|a
+Pre-Catalyst|pré-catalisador|a
+Duplicate|duplicado/duplicada|a
+Listing|lista|f
+Soot|fuligem|f
+Additive|aditivo|m
+Fast|rápido/rápida|a
+Presence|presença|f
+Reagent|reagente|m
+Sequence|sequência|f
+Channel|canal|m
+Axle|eixo|m
+Dynamics|dinâmica|f
+Damping|amortecimento|m
+All|todos/todas|a
+Navigation|navegação|f
+Sunroof|teto solar|m
+Leveling|nivelamento|m
+Moveable|móvel|a
+Roof|teto|m
+Wireless|sem fio|a
+Object|objeto|m
+Maintenance|manutenção|f
+Entrapment|esmagamento|m
+Running|funcionando|a
+Board|placa|f
+Aerodynamic|aerodinâmico/aerodinâmica|a
+Feature|função|f
+Function|função|f
+Comfort|conforto|m
+Night|noturno/noturna|a
+Vision|visão|f
+Tension|tensão|f
+LIDAR|LIDAR|k
+Beam|facho|m
+Turn|seta|f
+Authentication|autenticação|f
+Key|chave|f
+Header|cabeçalho|m
+Mixing|mistura|f
+Cranking|partida|f
+Activation|ativação|f
+Overboost|sobrepressão do turbo|f
+Underboost|pressão do turbo baixa|f
+Road|estrada|f
+Disconnected|desconectado/desconectada|a
+Fresh|fresco/fresca|a
+Checksum|soma de verificação|f
+Field|campo|m
+Configuration|configuração|f
+Slippage|patinação|f
+Planetary|planetário/planetária|a
+Incomplete|incompleto/incompleta|a
+Event|evento|m
+Recorder|gravador|m
+Cleaner|filtro|m
+Degassing|desgaseificação|f
+Unexpected|inesperado/inesperada|a
+Dry|seco/seca|a
+External|externo/externa|a
+Integrated|integrado/integrada|a
+Tensioner|tensor|m
+Travel|curso|m
+Stability|estabilidade|f
+Mismatch|divergência|f
+Chamber|câmara|f
+Device|dispositivo|m
+Receiver|receptor|m
+Instrument|instrumentos|m
+Panel|painel|m
+Audible|sonoro/sonora|a
+Antenna|antena|f
+Actuation|acionamento|m
+Rain|chuva|f
+Protocol|protocolo|m
+Evaporative|evaporativo/evaporativa|a
+Emission|emissão|f
+Emissions|emissões|f
+Thermal|térmico/térmica|a
+Backup|reserva|f
+Recline|reclinação|f
+Buckle|fivela|f
+Sun|sol|m
+Mix|mistura|f
+Back|traseiro/traseira|a
+Improper|inadequado/inadequada|a
+Number|número|m
+Blocked|bloqueado/bloqueada|a
+Delivery|fornecimento|m
+Propulsion|propulsão|f
+Hardware|hardware|m
+Synchronization|sincronização|f
+Many|muitos/muitas|a
+Few|poucos/poucas|a
+Orifice|orifício|m
+KAM|memória KAM|f
+Access|acesso|m
+RAM|RAM|k
+ROM|ROM|k
+Early|cedo|a
+Late|tarde|a
+Complete|completo/completa|a
+Failed|com falha|a
+Conversion|conversão|f
+Discharging|descarga|f
+Fired|disparado/disparada|a
+Blockage|obstrução|f
+Sudden|súbito/súbita|a
+Substrate|substrato|m
+Ash|cinza|f
+Duration|duração|f
+Conditions|condições|f
+Feedgas|gás de entrada|m
+Empty|vazio/vazia|a
+Pre-Ignition|pré-ignição|f
+PWM|PWM|k
+Separation|separação|f
+Conditioning|condicionamento|m
+Critical|crítico/crítica|a
+Cluster|painel de instrumentos|m
+Light|luz|f
+Defrost|desembaçador|m
+Defroster|desembaçador|m
+Defogger|desembaçador|m
+Bluetooth|Bluetooth|k
+Ajar|entreaberto/entreaberta|a
+Oxygen|oxigênio|m
+Speaker|alto-falante|m
+Bag|bolsa|f
+Clock|relógio|m
+Operation|operação|f
+Diagnostic|diagnóstico|m
+Startup|partida|f
+Main|principal|a
+Controller|controlador|m
+Odometer|hodômetro|m
+Hot|quente|a
+Normal|normal|a
+Slipping|patinando|a
+Learn|aprendizado|m
+Crank|partida|f
+Connector|conector|m
+Fog|neblina|f
+Trunk|porta-malas|m
+Lid|tampa|f
+Windshield|para-brisa|m
+Command|comando|m
+Coast|desaceleração|f
+Resume|retomar|m
+Cancel|cancelar|m
+Increase|aumento|m
+Decrease|redução|f
+Wiring|fiação|f
+Harness|chicote|m
+Wire|fio|m
+Wires|fios|m
+Pin|pino|m
+Pins|pinos|m
+Terminals|terminais|m
+Cable|cabo|m
+Splice|emenda|f
+Seal|vedação|f
+Gasket|junta|f
+Housing|carcaça|f
+Assembly|conjunto|m
+Spring|mola|f
+Bearing|rolamento|m
+Chain|corrente|f
+Alternator|alternador|m
+Thermistor|termistor|m
+Resistor|resistor|m
+Lifter|tucho|m
+Phaser|variador de fase|m
+Canister|cânister|m
+Catalytic|catalítico/catalítica|a
+Harnesses|chicotes|m
+Bulb|lâmpada|f
+Tube|tubo|m
+Pipe|cano|m
+Nozzle|bico|m
+Diaphragm|diafragma|m
+Pulley|polia|f
+Bracket|suporte|m
+Clamp|abraçadeira|f
+Impeller|rotor|m
+Firmware|firmware|m
+Ring|anel|m
+Gap|folga|f
+Spool|carretel|m
+Drum|tambor|m
+Damper|amortecedor|m
+Capacitor|capacitor|m
+Contact|contato|m
+Contacts|contatos|m
+Corrosion|corrosão|f
+Moisture|umidade|f
+Damage|dano|m
+Deposits|depósitos|m
+Contamination|contaminação|f
+Debris|detritos|m
+Interference|interferência|f
+Noise|ruído|m
+Winding|enrolamento|m
+Linkage|articulação|f
+Mechanism|mecanismo|m
+Carbon|carvão|m
+Probe|sonda|f
+Overvoltage|sobretensão|f
+Overcurrent|sobrecorrente|f
+Overheating|superaquecimento|m
+Wiring Fault|defeito na fiação|m
+Upstream|antes do catalisador|a
+Downstream|depois do catalisador|a
+With|com|p
+From|de|p
+to|para|p
+To|para|p
+at|em|p
+At|em|p
+of|de|p
+Of|de|p
+in|em|p
+In|em|p
+for|para|p
+For|para|p
+During|durante|p
+Between|entre|p
+and|e|p
+or|ou|p
+Than|que|p
+Not|não|p
+No|sem|p
+Out|fora de|p
+Above|acima de|p
+Too|muito|p
+Unable|incapaz de|p
+Very|muito|p
+very|muito|p
+Up|para cima|a
+by|por|p
+Desired|desejado/desejada|a
+Actual|real|a
+Value|valor|m
+Values|valores|m
+Raw|bruto/bruta|a
+Used|usado/usada|a
+Average|média|f
+Correction|correção|f
+Change|troca|f
+Press|toque|m
+Button|botão|m
+Limitation|limitação|f
+Protection|proteção|f
+Consistency|consistência|f
+Adaptation|adaptação|f
+HV|alta tensão|f
+Block|bloco|m
+Actual Value|valor real|m
+Target|alvo|m
+Specified|especificado/especificada|a
+Setpoint|valor alvo|m
+Counter|contador|m
+Count|contagem|f
+Total|total|a
+Average Value|valor médio|m
+Igniter|ignitor|m
+Cylinders|cilindros|m
+Injectors|bicos injetores|m
+Injected|injetado/injetada|a
+Learned Value|valor aprendido|m
+Duty|ciclo de trabalho|m
+Duty Ratio|ciclo de trabalho|m
+Distance Since|distância desde|f
+Since|desde|p
+Odometer Reading|hodômetro|m
+Trip|viagem|f
+Previous|anterior|a
+Dark|repouso|m
+Sleep|repouso|m
+Initial|inicial|a
+Cluster's|painel|m
+Cluster|painel|m
+Unit's|unidade|f
+Main Relay|relé principal|m
