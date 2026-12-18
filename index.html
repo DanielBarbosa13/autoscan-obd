@@ -411,7 +411,7 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
 </head>
 <body>
 <header>
-  <div class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="#1c2934" stroke-width="3.5" stroke-dasharray="56.5 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><circle cx="16" cy="16" r="12" fill="none" stroke="#1FC7AE" stroke-width="3.5" stroke-dasharray="38 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><path d="M16 16l5-5" stroke="#F4B942" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="16" r="2.2" fill="#F4B942"/></svg><h1>AutoScan OBD<small id="verTag">WEB 0.9</small></h1></div>
+  <div class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="#1c2934" stroke-width="3.5" stroke-dasharray="56.5 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><circle cx="16" cy="16" r="12" fill="none" stroke="#1FC7AE" stroke-width="3.5" stroke-dasharray="38 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><path d="M16 16l5-5" stroke="#F4B942" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="16" r="2.2" fill="#F4B942"/></svg><h1>AutoScan OBD<small id="verTag">WEB 0.10</small></h1></div>
   <span class="badge-sim" id="simBadge">SIMULADO<span class="hide-m"> — DADOS FICTÍCIOS</span></span>
   <span class="chip" id="connChip"><span class="dot"></span><span id="connText">Desconectado</span></span>
 </header>
@@ -784,7 +784,7 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
   </div>
 </section>
 </main>
-<footer>AutoScan OBD 0.9 • A leitura de códigos não substitui o diagnóstico mecânico.</footer>
+<footer>AutoScan OBD 0.10 • A leitura de códigos não substitui o diagnóstico mecânico.</footer>
 
 <div id="alertBar" role="alert" aria-live="assertive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><b id="alTitle"></b><p id="alText"></p></div><button id="alClose" aria-label="Fechar aviso">×</button></div>
 <div id="hud">
@@ -808,6 +808,23 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
   <button class="mi" data-go="compat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v3H9zM8 4.5H6a2 2 0 0 0-2 2V20a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6.5a2 2 0 0 0-2-2h-2"/><path d="m8.5 14 2.5 2.5 4.5-5"/></svg><span>Teste<small>Teste de compatibilidade e relatório</small></span></button>
   <button class="mi" data-go="conn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg><span>Conexão<small>Conectar o scanner e ver dados do carro</small></span></button>
   <button class="mi" data-go="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-6-6-6M12 19h8"/></svg><span>Log técnico<small>Comandos enviados e respostas do scanner</small></span></button>
+</dialog>
+
+<dialog id="carDlg" aria-label="Escolha seu carro">
+  <h3 style="margin-top:0">Escolha seu carro</h3>
+  <p class="muted small" id="carMsg" style="margin-top:0"></p>
+  <div class="form" style="grid-template-columns:1fr 1fr">
+    <label>Marca<select id="carMk"></select></label>
+    <label>Modelo<select id="carMd"></select></label>
+    <label class="wide">Versão (tabela FIPE)<select id="carVr"></select></label>
+    <label>Ano<input type="number" id="carYr" min="1980" max="2030" placeholder="ex.: 2015"></label>
+  </div>
+  <p class="small" id="carPrev" style="color:var(--primary);min-height:20px"></p>
+  <p class="muted small">Catálogo: tabela FIPE e <a href="https://github.com/gor3a/vehicle-makes-models" target="_blank" rel="noopener">vehicle-makes-models</a> (dados de autoevolution.com, licença ODbL). Medidas de modelos vendidos fora do Brasil podem variar.</p>
+  <div class="row" style="justify-content:space-between">
+    <button class="btn sec" id="carFree">Digitar o nome</button>
+    <div class="row"><button class="btn sec" id="carCancel">Cancelar</button><button class="btn" id="carSave" disabled>Salvar</button></div>
+  </div>
 </dialog>
 
 <dialog id="devDlg">
@@ -843,7 +860,7 @@ const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hex2 = n => n.toString(16).toUpperCase().padStart(2, '0');
 const SPP = '00001101-0000-1000-8000-00805f9b34fb';
-const APP_VER = '0.9.0';
+const APP_VER = '0.10.0';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const Obd = NATIVE ? window.Capacitor.Plugins.Obd : null;
 if (NATIVE) document.documentElement.classList.add('native');
@@ -2760,8 +2777,149 @@ function dayTick() {
 }
 
 /* =================== NOME DO CARRO =================== */
-const carName = () => store.get('carName', '') || [($('#cBrand') || {}).value, ($('#cModel') || {}).value].filter(Boolean).join(' ').trim() || 'Meu carro';
-$('#ckName').onclick = () => { const n = prompt('Modelo do carro (ex.: Toyota Etios Hatch 2015):', carName()); if (n !== null) { store.set('carName', n.trim()); renderVxSpec(); buildVx(); renderDx(); } };
+/* =================== CATÁLOGO DE CARROS (FIPE + medidas) =================== */
+// catalogo.json: marcas e versões da FIPE; medidas e potência do vehicle-makes-models (autoevolution.com, ODbL).
+let CAT = null, catLoading = null;
+function loadCat() {
+  if (CAT) return Promise.resolve(CAT);
+  return catLoading ||= fetch('catalogo.json').then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(j => (CAT = j)).catch(e => { catLoading = null; throw e; });
+}
+const nrm = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const titleCase = s => s === s.toUpperCase() && /[A-Z]{3}/.test(s) && !/\d/.test(s) ? s.charAt(0) + s.slice(1).toLowerCase() : s;
+const brandName = s => String(s).replace(/^GM - /i, '').replace(/^VW - VolksWagen/i, 'Volkswagen').replace(/^Kia Motors$/i, 'Kia').replace(/^Caoa /i, '');
+const PICAPES = ['strada', 'toro', 'hilux', 's10', 'saveiro', 'montana', 'ranger', 'amarok', 'frontier', 'l200', 'oroch', 'maverick', 'rampage', 'courier', 'f-250', 'f250', 'f-1000', 'd-20', 'tacoma', 'titano', 'ram', 'colorado', 'triton', 'navara'];
+const SUVS = ['renegade', 'compass', 'commander', 'creta', 'kicks', 't-cross', 'tcross', 'hr-v', 'hrv', 'wr-v', 'ecosport', 'duster', 'tracker', 'tucson', 'rav4', 'pulse', 'fastback', 'taos', 'tiguan', 'sportage', 'captur', 'ix35', 'sw4', 'pajero', 'outlander', 'asx', '2008', '3008', 'c4 cactus', 'tiggo', 'haval', 'territory', 'bronco', 'equinox', 'trailblazer', 'kona', 'santa', 'sorento', 'evoque', 'xc60', 'x1', 'q3', 'nivus', 'aircross', 'c3 aircross', 'yaris cross', 'corolla cross', 'song', 'yuan'];
+// lê o que o nome da versão FIPE diz: "ETIOS XS 1.5 Flex 16V 5p Mec."
+function parseVersion(n) {
+  const s = ' ' + n + ' ', u = s.toUpperCase();
+  const disp = (s.match(/(\d\.\d)(?!\d)/) || [])[1];
+  const doors = +((s.match(/\b(\d)p\b/i) || [])[1] || 0);
+  const fuel = /FLEX|TOTALFLEX|FLEXONE|FLEXSTART/.test(u) ? 'flex' : /DIESEL|TDI|CRDI|TURBO DIES|\bTD\b|HDI|D-4D/.test(u) ? 'diesel' : /EL[EÉ]TRIC|\bEV\b|E-TRON|BEV/.test(u) ? 'elétrico' : /HYBRID|H[IÍ]BRID/.test(u) ? 'híbrido' : /\bALC|ÁLCOOL|ALCOOL/.test(u) ? 'álcool' : 'gasolina';
+  const trans = /\bAUT|\bAT\b|CVT|TIPTRONIC|DSG|AUTOM/.test(u) ? 'automático' : /\bMEC|\bMT\b/.test(u) ? 'manual' : '';
+  const valves = (s.match(/(\d{1,2})V\b/) || [])[1] || '';
+  let body = /\bSED|SEDAN/.test(u) ? 'sedan' : /\bC\.?D\.?\b|\bC\.?S\.?\b|CAB\.|PICK-?UP|PICAPE|CABINE/.test(u) ? 'picape' : /\bSW\b|WEEKEND|PERUA|VARIANT|SPORTWAGON|TOURING|AVANT/.test(u) ? 'perua' : doors === 4 ? 'sedan' : 'hatch';
+  const first = nrm(n.split(' ')[0]);
+  if (/\bCE\b/.test(u) || PICAPES.includes(first) && !/BLAZER|SW4/.test(u)) body = 'picape';
+  else if (SUVS.includes(first) || /CROSS\b/.test(u) && /COROLLA/.test(u) || /SW4|T-CROSS|HR-V|WR-V/.test(u)) body = 'SUV';
+  return { disp: disp ? +disp : null, doors, fuel, trans, valves, turbo: /TURBO|\bTSI|\bTFSI|\bT\d{3}\b|GTI|\bTB\b/.test(u), body };
+}
+// procura medidas e potência no catálogo internacional, pelo nome do modelo e pela cilindrada
+function matchSpec(makeKey, base, p, year) {
+  const sp = CAT && CAT.specs[makeKey]; if (!sp) return null;
+  const b = nrm(base).replace(/[^a-z0-9 ]/g, ''), cands = [];
+  for (const [model, rows] of Object.entries(sp)) {
+    const m = model.replace(/[^a-z0-9 ]/g, '');
+    if (!(m === b || m.startsWith(b + ' ') || b.startsWith(m + ' '))) continue;
+    for (const r of rows) {
+      const [ys, ye, cc, hp, nm, L, W, H, WB, kg] = r;
+      let sc = m === b ? 0 : 1;
+      if (p.disp) sc += Math.abs(cc - p.disp * 1000) / 100;
+      if (year) sc += year < ys || (ye && year > ye + 1) ? 2 : 0;
+      if (p.body === 'hatch' && L > 4150) sc += 5; if (p.body === 'sedan' && L < 4000) sc += 5;
+      cands.push({ sc, r, model });
+    }
+  }
+  if (!cands.length) return null;
+  cands.sort((a, b) => a.sc - b.sc);
+  const [ys, ye, cc, hp, nm, L, W, H, WB, kg] = cands[0].r;
+  // motor diferente do escolhido: aproveita só as medidas da carroceria
+  const sameEng = !p.disp || Math.abs(cc - p.disp * 1000) <= 120;
+  return { hp: sameEng ? hp : 0, nm: sameEng ? nm : 0, L, W, H, WB, kg: sameEng ? kg : 0, cc, src: cands[0].model, exact: sameEng && cands[0].sc < 1.5 };
+}
+// ficha conferida do Etios hatch 1.5 (fichacompleta.com.br), mais precisa que a internacional
+const ETIOS_HATCH = { hp: 96.5, hpG: 92, kgfm: 13.9, L: 3777, W: 1695, H: 1510, WB: 2460, kg: 965, eng: '2NR-FBE', vvt: 'Dual VVT-i', src: 'ficha de fábrica', exact: true };
+function getCar() {
+  const c = store.get('car', null); if (c) return c;
+  const n = store.get('carName', '');
+  if (/etios/i.test(n) && !/sedan/i.test(n)) { const y = +(n.match(/(19|20)\d\d/) || [])[0] || null; return { marca: 'Toyota', makeKey: 'toyota', modelo: 'Etios', versao: 'Etios 1.5 Flex 16V 5p', ano: y, disp: 1.5, fuel: 'flex', doors: 5, trans: 'manual', valves: '16', body: 'hatch', spec: ETIOS_HATCH, legacy: true }; }
+  return null;
+}
+function carSpec(c) {
+  if (!c) return null;
+  if (c.makeKey === 'toyota' && /etios/i.test(c.modelo) && c.body === 'hatch' && (c.disp || 1.5) >= 1.45) return ETIOS_HATCH;
+  return c.spec || null;
+}
+function carDims() {
+  const c = getCar(), s = carSpec(c); if (s && s.L && s.H) return s;
+  // sem medidas no catálogo: proporções típicas do tipo de carroceria
+  const g = { hatch: [3900, 1500], sedan: [4350, 1480], SUV: [4250, 1650], picape: [4450, 1560], perua: [4300, 1520] }[c ? c.body : 'hatch'] || [3777, 1510];
+  return { L: g[0], H: g[1], generic: true };
+}
+const carBody = () => { const c = getCar(); return !c ? 'hatch' : c.body === 'sedan' || c.body === 'picape' ? 'sedan' : 'hatch'; };
+const carName = () => {
+  const c = getCar();
+  if (c && !c.legacy) { const trim = c.versao.replace(new RegExp('^' + c.modelo.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*', 'i'), '').replace(/\b\d\.\d\b.*$/, '').trim(); return [brandName(c.marca), titleCase(c.modelo), trim, c.ano].filter(Boolean).join(' '); }
+  return store.get('carName', '') || [($('#cBrand') || {}).value, ($('#cModel') || {}).value].filter(Boolean).join(' ').trim() || 'Meu carro';
+};
+// VIN: fabricante pelas 3 primeiras letras (WMI) e ano pela 10ª
+const WMI = { '9BW': ['volkswagen', 'Volkswagen do Brasil'], '9BG': ['chevrolet', 'GM do Brasil'], '9BD': ['fiat', 'Fiat do Brasil'], '9BF': ['ford', 'Ford do Brasil'], '9BR': ['toyota', 'Toyota do Brasil'],
+  '93H': ['honda', 'Honda do Brasil'], '9BH': ['hyundai', 'Hyundai (HMB)'], '935': ['citroen', 'Citroën do Brasil'], '936': ['peugeot', 'Peugeot do Brasil'], '93Y': ['renault', 'Renault do Brasil'], '94D': ['nissan', 'Nissan do Brasil'],
+  '93X': ['mitsubishi', 'Mitsubishi (HPE)'], '988': ['jeep', 'Jeep (Goiana)'], '98R': ['jeep', 'Jeep (Goiana)'], '9BM': ['mercedes-benz', 'Mercedes-Benz do Brasil'], '98M': ['bmw', 'BMW do Brasil'], '93U': ['audi', 'Audi do Brasil'], '95P': ['chery', 'CAOA Chery'], '9UJ': ['chery', 'CAOA'], '93W': ['fiat', 'Fiat (Iveco)'], '99A': ['audi', 'Audi'],
+  '8AP': ['fiat', 'Fiat Argentina'], '8AJ': ['toyota', 'Toyota Argentina'], '8AF': ['ford', 'Ford Argentina'], '8AG': ['chevrolet', 'GM Argentina'], '8AD': ['peugeot', 'Peugeot Argentina'], '8A1': ['renault', 'Renault Argentina'], '8AW': ['volkswagen', 'VW Argentina'], '8AC': ['mercedes-benz', 'Mercedes Argentina'],
+  '3VW': ['volkswagen', 'VW México'], '3N1': ['nissan', 'Nissan México'], '3HG': ['honda', 'Honda México'], '3FA': ['ford', 'Ford México'], '3G1': ['chevrolet', 'GM México'], 'KMH': ['hyundai', 'Hyundai Coreia'], 'KNA': ['kia', 'Kia Coreia'], 'KND': ['kia', 'Kia Coreia'],
+  'WVW': ['volkswagen', 'Volkswagen Alemanha'], 'WAU': ['audi', 'Audi Alemanha'], 'WBA': ['bmw', 'BMW Alemanha'], 'WDD': ['mercedes-benz', 'Mercedes Alemanha'], 'VF1': ['renault', 'Renault França'], 'VF3': ['peugeot', 'Peugeot França'], 'VF7': ['citroen', 'Citroën França'], 'ZFA': ['fiat', 'Fiat Itália'], 'JTD': ['toyota', 'Toyota Japão'], 'JT2': ['toyota', 'Toyota Japão'], 'JHM': ['honda', 'Honda Japão'], 'JN1': ['nissan', 'Nissan Japão'], 'LSG': ['chevrolet', 'SAIC-GM China'], 'LGX': ['byd', 'BYD China'] };
+const vinWmi = v => (v && WMI[v.slice(0, 3)]) || (v && v[0] === 'J' && v[1] === 'T' ? ['toyota', 'Toyota Japão'] : null);
+function vinMaker(v) { const w = vinWmi(v); return w ? w[1] : ''; }
+function vinYear(v) {
+  if (!v || v.length < 17) return '';
+  const c = 'ABCDEFGHJKLMNPRSTVWXY123456789'.indexOf(v[9]); if (c < 0) return '';
+  const max = new Date().getFullYear() + 1; let y = 1980 + c; while (y + 30 <= max) y += 30; return String(y);
+}
+
+// tela de escolha do carro
+async function openCarDlg() {
+  const d = $('#carDlg'); d.showModal();
+  $('#carMsg').textContent = 'Carregando catálogo…';
+  try { await loadCat(); } catch (e) { $('#carMsg').textContent = 'Não consegui abrir o catálogo (' + e.message + '). Você pode digitar o nome do carro.'; return; }
+  const c = getCar(), w = vinWmi(S.vin), vy = vinYear(S.vin);
+  $('#carMk').innerHTML = '<option value="">Escolha a marca</option>' + CAT.marcas.map((m, i) => `<option value="${i}">${escHtml(brandName(m[0]))}</option>`).join('');
+  let mi = -1;
+  if (c && !c.legacy) mi = CAT.marcas.findIndex(m => m[0] === c.marca);
+  if (mi < 0 && (c || w)) mi = CAT.marcas.findIndex(m => m[1] === (c ? c.makeKey : w[0]));
+  $('#carMk').value = mi >= 0 ? mi : '';
+  carMkChange(c && !c.legacy ? c.modelo : c ? 'Etios' : null, c && !c.legacy ? c.versao : null);
+  $('#carYr').value = (c && c.ano) || vy || '';
+  $('#carMsg').textContent = S.vin ? `VIN ${S.vin}${w ? ' · ' + w[1] : ''}${vy ? ' · ano ' + vy : ''}` + (w || vy ? ' (sugestão pelo VIN)' : '') : 'Conecte ao carro para o app sugerir a marca e o ano pelo VIN.';
+}
+function carMkChange(model, ver) {
+  const m = CAT.marcas[$('#carMk').value];
+  $('#carMd').innerHTML = m ? '<option value="">Escolha o modelo</option>' + m[2].map((g, i) => `<option value="${i}">${escHtml(titleCase(g[0]))}</option>`).join('') : '<option value="">—</option>';
+  if (m && model) { const i = m[2].findIndex(g => nrm(g[0]) === nrm(model)); if (i >= 0) $('#carMd').value = i; }
+  carMdChange(ver);
+}
+function carMdChange(ver) {
+  const m = CAT.marcas[$('#carMk').value], g = m && m[2][$('#carMd').value];
+  $('#carVr').innerHTML = g ? '<option value="">Escolha a versão</option>' + g[1].map((v, i) => `<option value="${i}">${escHtml(v)}</option>`).join('') : '<option value="">—</option>';
+  if (g && ver) { const i = g[1].indexOf(ver); if (i >= 0) $('#carVr').value = i; }
+  carPreview();
+}
+function carPreview() {
+  const m = CAT && CAT.marcas[$('#carMk').value], g = m && m[2][$('#carMd').value], v = g && g[1][$('#carVr').value];
+  $('#carSave').disabled = !v;
+  if (!v) { $('#carPrev').textContent = ''; return null; }
+  const p = parseVersion(v), y = +$('#carYr').value || null;
+  const c = { marca: m[0], makeKey: m[1], modelo: g[0], versao: v, ano: y, ...p };
+  c.spec = matchSpec(m[1], g[0], p, y);
+  const s = carSpec(c);
+  $('#carPrev').textContent = [p.disp ? p.disp.toFixed(1) + ' L' : '', p.valves ? p.valves + 'V' : '', p.fuel, p.trans, p.body + (p.doors ? ' ' + p.doors + ' portas' : ''),
+    s ? `${fmtNum(s.L)} mm de comprimento` + (s.exact ? '' : ' (aprox.)') : 'medidas não encontradas: desenho padrão'].filter(Boolean).join(' · ');
+  return c;
+}
+function carSave() {
+  const c = carPreview(); if (!c) return;
+  store.set('car', c);
+  if (c.disp) { CFG.disp = c.disp; saveAll(); cfgToForm(); }
+  if (c.fuel === 'gasolina' && CFG.eth > 27) { CFG.eth = 27; saveAll(); cfgToForm(); }
+  $('#carDlg').close(); carChanged();
+  log('in', 'Carro escolhido: ' + carName() + (c.disp ? ` (cilindrada ${fmtNum(c.disp, 1)} L ajustada no consumo)` : ''));
+}
+function carChanged() { renderVxSpec(); buildVx(); buildDx(); renderDx(); }
+
+$('#ckName').onclick = openCarDlg;
+$('#carMk').onchange = () => carMkChange(); $('#carMd').onchange = () => carMdChange(); $('#carVr').onchange = carPreview; $('#carYr').oninput = carPreview;
+$('#carCancel').onclick = () => $('#carDlg').close(); $('#carSave').onclick = carSave;
+$('#carFree').onclick = () => { $('#carDlg').close(); const n = prompt('Nome do carro (ex.: Toyota Etios Hatch 2015):', carName()); if (n !== null) { store.set('car', null); store.set('carName', n.trim()); carChanged(); } };
+
 function renderCockpit(fn) {
   const rpm = fresh('0C'), st = $('#ckStatus');
   let stCls = '', stTxt = 'OBD2 desconectado';
@@ -2788,25 +2946,31 @@ function wheelSvg(cx, cy) {
   for (let i = 0; i < 5; i++) { const a = (i * 72 - 90) * Math.PI / 180; sp += `M${(cx + 6 * Math.cos(a)).toFixed(1)} ${(cy + 6 * Math.sin(a)).toFixed(1)}L${(cx + 18 * Math.cos(a)).toFixed(1)} ${(cy + 18 * Math.sin(a)).toFixed(1)}`; }
   return `<circle class="cw tire" cx="${cx}" cy="${cy}" r="30"/><circle class="cw thin" cx="${cx}" cy="${cy}" r="26"/><circle class="cw rim" cx="${cx}" cy="${cy}" r="19"/><path class="cw rim" d="${sp}"/><circle class="cw rim" cx="${cx}" cy="${cy}" r="4.5"/><circle class="cw xr solid" cx="${cx}" cy="${cy}" r="13"/>`;
 }
-function carSideSvg() {
-  return `
-  <!-- carroceria -->
-  <path class="cw body" d="M74 197L70 172Q68 154 74 144L84 114L102 75Q106 66 118 65Q190 55 268 59Q284 60 294 68L362 124L370 128Q412 134 438 146Q447 151 448 162L450 181Q450 195 441 198L414 198A38 38 0 0 0 338 198L168 198A38 38 0 0 0 92 198Z"/>
+const CAR_HATCH = `  <path class="cw body" d="M74 197L70 172Q68 154 74 144L84 114L102 75Q106 66 118 65Q190 55 268 59Q284 60 294 68L362 124L370 128Q412 134 438 146Q447 151 448 162L450 181Q450 195 441 198L414 198A38 38 0 0 0 338 198L168 198A38 38 0 0 0 92 198Z"/>
   <!-- vidros -->
   <path class="cw glass" d="M107 112L118 78Q121 71 129 70L143 69L148 113Z"/>
   <path class="cw glass" d="M157 68Q190 64 222 64L226 116L161 114Z"/>
   <path class="cw glass" d="M235 64L266 64Q278 65 286 72L346 120L238 118Z"/>
   <path class="cw glass" d="M293 68L358 122"/>
   <path class="cw glass" d="M88 113L104 77L111 76L96 113Z" opacity=".8"/>
-  <!-- portas, maçanetas, retrovisor -->
-  <path class="cw thin" d="M352 125Q357 160 350 196M233 118L236 196M160 114Q164 150 170 192"/>
+  <path class="cw" d="M78 114L90 114L87 140L74 140Z" style="stroke:#F87171"/>
+`;
+const CAR_SEDAN = `  <path class="cw body" d="M72 197L70 170Q69 152 72 140L74 112Q75 106 83 105L114 102Q128 100 140 92L160 72Q166 64 178 63Q220 57 268 59Q284 60 294 68L362 124L370 128Q412 134 438 146Q447 151 448 162L450 181Q450 195 441 198L414 198A38 38 0 0 0 338 198L168 198A38 38 0 0 0 92 198Z"/>
+  <path class="cw glass" d="M124 99L153 70L163 68L141 99Z" opacity=".8"/>
+  <path class="cw glass" d="M160 112L172 74Q176 67 186 66L224 65L226 116Z"/>
+  <path class="cw glass" d="M235 64L266 64Q278 65 286 72L346 120L238 118Z"/>
+  <path class="cw glass" d="M293 68L358 122"/>
+  <path class="cw" d="M72 111L90 109L88 127L71 127Z" style="stroke:#F87171"/>
+  <path class="cw thin" d="M76 104L112 101"/>
+`;
+const CAR_COMMON = `  <!-- portas, maçanetas, retrovisor -->
+  <path class="cw thin" d="M352 125Q357 160 350 196M233 118L236 196M162 114Q165 150 170 192"/>
   <path class="cw" d="M296 133h14M190 131h13"/>
   <path class="cw" d="M330 112L344 114L346 123L332 122Z"/>
   <!-- vincos e frisos -->
   <path class="cw thin" d="M86 146Q250 150 441 159M168 186L338 186"/>
   <!-- farol, lanterna, grade, para-choques -->
   <path class="cw" d="M411 139Q434 143 445 153L441 160Q420 155 405 150Z" style="stroke:#E0F2FE"/>
-  <path class="cw" d="M78 114L90 114L87 140L74 140Z" style="stroke:#F87171"/>
   <path class="cw thin" d="M448 172L428 170M449 184L424 184M72 178L92 178"/>
   <!-- raio-x: interior -->
   <path class="cw xr" d="M268 120L262 160L292 162L296 150M276 120Q284 96 270 86M180 120L176 158L206 160M188 120Q194 98 182 88"/>
@@ -2827,8 +2991,13 @@ function carSideSvg() {
   <path class="cw xr solid" d="M86 202H70"/>
   <rect class="cw xr solid" x="176" y="182" width="46" height="14" rx="3"/>
   <path class="cw xr" d="M222 186L248 186"/>
-  <!-- rodas -->
-  ${wheelSvg(130, 182)}${wheelSvg(376, 182)}`;
+`;
+// escala pelo comprimento e altura do carro escolhido (o desenho base tem as medidas do Etios hatch)
+function carScale() { const d = carDims(); const cl = (v, a, b) => Math.min(b, Math.max(a, v)); return { sx: cl(d.L / 3777, .82, 1.38), sy: cl(d.H / 1510, .85, 1.3), d }; }
+function carXY(x, y) { const { sx, sy } = carScale(); return [70 + (x - 70) * sx, 212 - (212 - y) * sy]; }
+function carSideSvg() {
+  const { sx, sy } = carScale();
+  return `<g transform="translate(70 212) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(-70 -212)">${carBody() === 'sedan' ? CAR_SEDAN : CAR_HATCH}${CAR_COMMON}</g>${wheelSvg(+(70 + 60 * sx).toFixed(1), 182)}${wheelSvg(+(70 + 306 * sx).toFixed(1), 182)}`;
 }
 function carFrontSvg() {
   return `<path class="cw body" d="M-70 30L-72 5Q-70 -8 -58 -12L-46 -14L-36 -46Q-32 -56 -20 -57L20 -57Q32 -56 36 -46L46 -14L58 -12Q70 -8 72 5L70 30Z"/>
@@ -2843,29 +3012,41 @@ function carTopSvg() {
 }
 
 // perfil do modelo: o nome digitado define o desenho e a ficha
-const ETIOS_SPEC = [['Motor', '2NR-FBE · 1.5 16V'], ['Comando', 'Dual VVT-i · flex'], ['Potência', '92 / 96,5 cv'], ['Torque', '13,9 kgfm'], ['Câmbio', 'manual 5 marchas'],
-  ['Comprimento', '3.777 mm'], ['Largura', '1.695 mm'], ['Altura', '1.510 mm'], ['Entre-eixos', '2.460 mm'], ['Peso', '965 kg'], ['Tanque', '45 L']];
-const isEtios = () => /etios/i.test(carName()) && !/sedan/i.test(carName());
-function vinYear(v) { if (!v || v.length < 10) return ''; const c = 'ABCDEFGHJKLMNPRSTVWXY123456789'.indexOf(v[9]); return c < 0 ? '' : String(2010 + c > 2032 ? 1980 + c : 2010 + c); }
-function vinMaker(v) { const w = (v || '').slice(0, 3); return ({ '9BR': 'Toyota do Brasil', '9BW': 'Volkswagen do Brasil', '9BG': 'GM do Brasil', '9BD': 'Fiat do Brasil', '93H': 'Honda do Brasil', '9BF': 'Ford do Brasil', '935': 'Citroën do Brasil', '936': 'Peugeot do Brasil', '93Y': 'Renault do Brasil', '9BH': 'Hyundai do Brasil', '94D': 'Nissan do Brasil' })[w] || ''; }
 function renderVxSpec() {
-  const rows = isEtios() ? ETIOS_SPEC.map(([k, v]) => k === 'Comando' ? [k, v.replace('flex', CFG.eth > 50 ? 'etanol' : CFG.eth > 0 ? 'flex' : 'flex')] : [k, v])
-    : [['Motor', fmtNum(CFG.disp, 1) + ' L (ajuste)'], ['Combustível', CFG.eth ? CFG.eth + '% etanol' : 'gasolina'], ['Tanque', fmtNum(CFG.tank) + ' L']];
+  const c = getCar(), sp = carSpec(c), et = sp === ETIOS_HATCH;
+  const cv = hp => fmtNum(hp * 1.0139, 0) + ' cv';
+  let rows;
+  if (c) {
+    rows = [['Versão', c.versao.replace(/^\S+\s/, '')], ['Motor', [et ? ETIOS_HATCH.eng : '', c.disp ? fmtNum(c.disp, 1) : '', c.valves ? c.valves + 'V' : '', c.turbo ? 'turbo' : ''].filter(Boolean).join(' · ') || '—'],
+      ['Combustível', c.fuel], ['Câmbio', c.trans || '—'], ['Carroceria', c.body + (c.doors ? ` · ${c.doors} portas` : '')]];
+    if (sp) {
+      if (et) rows.push(['Potência', '92 / 96,5 cv'], ['Torque', '13,9 kgfm']);
+      else { if (sp.hp) rows.push(['Potência', cv(sp.hp)]); if (sp.nm) rows.push(['Torque', fmtNum(sp.nm / 9.807, 1) + ' kgfm']); }
+      for (const [k, f] of [['Comprimento', 'L'], ['Largura', 'W'], ['Altura', 'H'], ['Entre-eixos', 'WB']]) if (sp[f]) rows.push([k, fmtNum(sp[f]) + ' mm']);
+      if (sp.kg) rows.push(['Peso', fmtNum(sp.kg) + ' kg']);
+    }
+    if (c.ano) rows.push(['Ano', String(c.ano)]);
+  } else rows = [['Motor', fmtNum(CFG.disp, 1) + ' L (ajuste)'], ['Combustível', CFG.eth ? CFG.eth + '% etanol' : 'gasolina'], ['Tanque', fmtNum(CFG.tank) + ' L']];
+  const note = !c ? 'Toque no nome do carro para escolher marca, modelo, versão e ano. A cilindrada do consumo se ajusta sozinha.'
+    : et ? 'Ficha de fábrica do Etios hatch 1.5. Potência gasolina / etanol.'
+    : sp ? (sp.exact ? 'Versão: tabela FIPE. Medidas e potência: ' : 'Medidas aproximadas de um modelo parecido: ') + 'vehicle-makes-models (autoevolution.com, ODbL).'
+    : 'Versão: tabela FIPE. Medidas não encontradas no catálogo: o desenho usa proporções padrão.';
   const live = [['VIN', S.vin || '—'], ['Fabricante', vinMaker(S.vin) || '—'], ['Ano (VIN)', vinYear(S.vin) || '—'], ['Protocolo', (S.protocol || '—').replace(/ISO 15765-4 \(CAN 11\/500\)/i, 'CAN 11 bit 500k')], ['Sensores', S.supported.size ? S.supported.size + ' disponíveis' : '—']];
-  $('#vxSpec').innerHTML = `<h3>Ficha do modelo</h3><div class="vx-list">${rows.map(([k, v]) => `<div class="r"><span>${k}</span><b>${v}</b></div>`).join('')}</div>
-    ${isEtios() ? '<div class="note">Ficha de fábrica do Etios hatch 1.5 (linha 2015). Potência gasolina / etanol.</div>' : '<div class="note">Toque no nome do carro para escolher o modelo. Com “Etios” no nome, o app mostra a ficha e o desenho do Etios.</div>'}
+  const vw = vinWmi(S.vin), vy = vinYear(S.vin);
+  const hint = S.vin && (!c || (vw && c.makeKey !== vw[0]) || (vy && c.ano && String(c.ano) !== vy)) ? `<div class="note" style="color:var(--warn)">O VIN indica ${[vw ? vw[1] : '', vy ? 'ano ' + vy : ''].filter(Boolean).join(', ')}. Toque no nome para conferir.</div>` : '';
+  $('#vxSpec').innerHTML = `<h3>Ficha do modelo</h3><div class="vx-list">${rows.map(([k, v]) => `<div class="r"><span>${k}</span><b>${escHtml(v)}</b></div>`).join('')}</div><div class="note">${note}</div>${hint}
     <h3 style="margin-top:14px">Lido do carro</h3><div class="vx-list">${live.map(([k, v]) => `<div class="r"><span>${k}</span><b>${escHtml(v)}</b></div>`).join('')}</div>
     <div class="vx-views"><div><svg viewBox="-80 -64 160 112">${carFrontSvg()}</svg>FRENTE</div><div><svg viewBox="-60 -92 120 180" style="transform:rotate(-90deg)">${carTopSvg()}</svg>TOPO</div></div>`;
-  const parts = isEtios() ? ['Hatch', '1.5 16V Dual VVT-i', 'Flex'] : [fmtNum(CFG.disp, 1) + ' L'];
+  const parts = c ? [c.body.charAt(0).toUpperCase() + c.body.slice(1), [c.disp ? fmtNum(c.disp, 1) : '', c.valves ? c.valves + 'V' : '', et ? ETIOS_HATCH.vvt : ''].filter(Boolean).join(' '), c.fuel.charAt(0).toUpperCase() + c.fuel.slice(1)].filter(Boolean) : [fmtNum(CFG.disp, 1) + ' L', 'toque no nome para escolher o carro'];
   if (S.vin) parts.push('VIN ' + S.vin);
   $('#vxSub').textContent = parts.join(' · ');
-  const n = carName(), sp = n.split(' ');
-  $('#ckName').innerHTML = sp.length > 1 ? escHtml(sp[0]) + ' <b>' + escHtml(sp.slice(1).join(' ')) + '</b>' : '<b>' + escHtml(n) + '</b>';
+  const n = carName(), w = n.split(' ');
+  $('#ckName').innerHTML = w.length > 1 ? escHtml(w[0]) + ' <b>' + escHtml(w.slice(1).join(' ')) + '</b>' : '<b>' + escHtml(n) + '</b>';
 }
 
 // Palco: carro em escala 1,35, pontos de diagnóstico e etiquetas com linhas de chamada.
 const VX = { s: 1.35, tx: 79.5, ty: 44 };
-const vxP = id => { const [x, y] = CAR_PTS[id]; return [VX.tx + x * VX.s, VX.ty + y * VX.s]; };
+const vxP = id => { const [x, y] = carXY(...CAR_PTS[id]); return [VX.tx + x * VX.s, VX.ty + y * VX.s]; };
 const CALLOUTS = [
   { id: 'temp', pt: 'engine', side: 'r', y: 30, t: 'Motor' },
   { id: 'batt', pt: 'battery', side: 'r', y: 98, t: 'Bateria' },
@@ -2878,7 +3059,8 @@ const CALLOUTS = [
   { id: 'cat', pt: 'cat', side: 'l', y: 302, t: 'Catalisador' }
 ];
 function buildVx() {
-  const W = 860, H = 400, lw = 150;
+  const W = 860, H = 400, lw = 150, { sx, sy, d: dm } = carScale();
+  VX.s = Math.min(1.35, 520 / (379 * sx)); VX.tx = 430 - (70 + 379 * sx / 2) * VX.s; VX.ty = 330 - 212 * VX.s;
   let leads = '', labels = '', pts = '';
   CALLOUTS.forEach((c, i) => {
     const [px, py] = vxP(c.pt);
@@ -2897,13 +3079,13 @@ function buildVx() {
     <ellipse class="vx-floor" cx="430" cy="${g}" rx="300" ry="26"/><ellipse class="vx-floor" cx="430" cy="${g}" rx="250" ry="19" stroke-dasharray="6 6"/>
     <ellipse class="vx-floor" cx="430" cy="${g}" rx="340" ry="32" opacity=".4"/>
     <g transform="translate(${VX.tx} ${VX.ty}) scale(${VX.s})">${carSideSvg()}
-      <path class="vx-dimln" d="M70 226V232M449 226V232M70 229H449M130 220V226M376 220V226"/>
-      <text class="vx-dim" x="259" y="240" text-anchor="middle" font-size="7">3.777 mm · ENTRE-EIXOS 2.460</text>
-      <path class="vx-dimln" d="M462 58V212M458 58H466M458 212H466"/><text class="vx-dim" x="468" y="138" font-size="7" transform="rotate(90 468 138)">1.510</text>
+      <path class="vx-dimln" d="M70 226V232M${70 + 379 * sx} 226V232M70 229H${70 + 379 * sx}"/>
+      <text class="vx-dim" x="${70 + 189 * sx}" y="240" text-anchor="middle" font-size="7">${fmtNum(dm.L)} mm${dm.WB ? ' · ENTRE-EIXOS ' + fmtNum(dm.WB) : ''}</text>
+      <path class="vx-dimln" d="M${72 + 392 * sx} ${212 - 154 * sy}V212M${68 + 392 * sx} ${212 - 154 * sy}H${76 + 392 * sx}M${68 + 392 * sx} 212H${76 + 392 * sx}"/><text class="vx-dim" x="${78 + 392 * sx}" y="138" font-size="7" transform="rotate(90 ${78 + 392 * sx} 138)">${fmtNum(dm.H)}</text>
     </g>
     <rect class="scanl" x="0" y="${VX.ty + 50 * VX.s}" width="46" height="${170 * VX.s}" fill="url(#scanG)"/>
     ${leads}${pts}${labels}`;
-  if (!isEtios()) $('#vxSvg').querySelectorAll('.vx-dim,.vx-dimln').forEach(e => e.remove());
+  if (dm.generic) $('#vxSvg').querySelectorAll('.vx-dim,.vx-dimln').forEach(e => e.remove());
   $('#vxMt').innerHTML = CALLOUTS.map(c => `<div class="h" id="vxM-${c.id}"><div class="t">${c.t}</div><div class="v">—<small></small></div><div class="s"></div></div>`).join('');
   renderVxSpec();
 }
@@ -3027,6 +3209,7 @@ function buildDx() {
   $('#dxHub').innerHTML = `<circle class="dx-ring" cx="${cx}" cy="${cy}" r="100"/><circle cx="${cx}" cy="${cy}" r="88" fill="rgba(31,199,174,.05)" stroke="rgba(31,199,174,.25)"/>
     <circle cx="${cx}" cy="${cy}" r="${rr}" fill="none" stroke="rgba(31,199,174,.10)"/>${sp}
     <g transform="translate(${cx} ${cy + 6}) scale(.95)">${carFrontSvg()}</g>${nd}`;
+  { const { sx, sy } = carScale(), top = Math.round(212 - 154 * sy - 12); $('#dxCar').setAttribute('viewBox', `60 ${top} ${Math.round(400 * sx + 10)} ${224 - top}`); }
   $('#dxCar').innerHTML = `<g>${carSideSvg()}</g><g id="dxPts"></g>`;
 }
 function renderDx() {
@@ -3047,7 +3230,7 @@ function renderDx() {
   $('#dxModel').textContent = carName() + (S.vin ? ' · VIN ' + S.vin : '');
   const codes = dtcAll() || [];
   $('#dxCodes').innerHTML = codes.map(x => `<span class="${x.p ? 'p' : ''}" title="${escHtml(dtcCategory(x.c))}">${x.c}${x.p ? ' · pendente' : ''}</span>`).join('');
-  $('#dxPts').innerHTML = codes.map(x => { const [px, py] = CAR_PTS[dtcSpot(x.c)] || CAR_PTS.engine; return `<g class="pt ${x.p ? 'warn' : 'bad'}"><circle class="h" cx="${px}" cy="${py}" r="5"/><circle class="c" cx="${px}" cy="${py}" r="3.4"/><text x="${px}" y="${py - 9}" text-anchor="middle" style="font:600 8px var(--mono);fill:${x.p ? '#F59E0B' : '#FCA5A5'}">${x.c}</text></g>`; }).join('');
+  $('#dxPts').innerHTML = codes.map(x => { const [px, py] = carXY(...(CAR_PTS[dtcSpot(x.c)] || CAR_PTS.engine)); return `<g class="pt ${x.p ? 'warn' : 'bad'}"><circle class="h" cx="${px}" cy="${py}" r="5"/><circle class="c" cx="${px}" cy="${py}" r="3.4"/><text x="${px}" y="${py - 9}" text-anchor="middle" style="font:600 8px var(--mono);fill:${x.p ? '#F59E0B' : '#FCA5A5'}">${x.c}</text></g>`; }).join('');
 }
 
 let ckWake = null;
