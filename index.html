@@ -431,7 +431,7 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
 </head>
 <body>
 <header>
-  <div class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="#1c2934" stroke-width="3.5" stroke-dasharray="56.5 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><circle cx="16" cy="16" r="12" fill="none" stroke="#1FC7AE" stroke-width="3.5" stroke-dasharray="38 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><path d="M16 16l5-5" stroke="#F4B942" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="16" r="2.2" fill="#F4B942"/></svg><h1>AutoScan OBD<small id="verTag">WEB 0.12</small></h1></div>
+  <div class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="#1c2934" stroke-width="3.5" stroke-dasharray="56.5 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><circle cx="16" cy="16" r="12" fill="none" stroke="#1FC7AE" stroke-width="3.5" stroke-dasharray="38 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><path d="M16 16l5-5" stroke="#F4B942" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="16" r="2.2" fill="#F4B942"/></svg><h1>AutoScan OBD<small id="verTag">WEB 0.12.1</small></h1></div>
   <span class="badge-sim" id="simBadge">SIMULADO<span class="hide-m"> — DADOS FICTÍCIOS</span></span>
   <span class="chip" id="connChip"><span class="dot"></span><span id="connText">Desconectado</span></span>
 </header>
@@ -495,6 +495,9 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
         <a class="btn" id="ccParts" href="https://partsouq.com/en" target="_blank" rel="noopener">Ver peças originais</a>
         <button class="btn sec" id="ccFuses">Fusíveis</button>
         <button class="btn sec" id="ccNext" hidden>Outra foto</button>
+        <button class="btn sec" id="ccMine">Usar minha foto</button>
+        <button class="btn sec" id="ccMineDel" hidden>Tirar minha foto</button>
+        <input type="file" id="ccFile" accept="image/*" hidden>
       </div>
       <p class="muted small" id="ccPartsHint" style="margin:8px 0 0"></p>
       <p class="muted small" id="ccCredit" style="margin:6px 0 0"></p>
@@ -922,7 +925,7 @@ const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hex2 = n => n.toString(16).toUpperCase().padStart(2, '0');
 const SPP = '00001101-0000-1000-8000-00805f9b34fb';
-const APP_VER = '0.12.0';
+const APP_VER = '0.12.1';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const Obd = NATIVE ? window.Capacitor.Plugins.Obd : null;
 if (NATIVE) document.documentElement.classList.add('native');
@@ -2115,8 +2118,35 @@ async function photoInfo(file) {
   const ii = pg.imageinfo[0], m = ii.extmetadata || {};
   return { src: ii.thumburl || ii.url, page: ii.descriptionurl, artist: stripTags(m.Artist && m.Artist.value) || 'autor desconhecido', lic: stripTags(m.LicenseShortName && m.LicenseShortName.value) || 'licença livre' };
 }
+// foto do próprio carro: reduzida para 1200 px e guardada só neste aparelho
+const myKey = c => 'myPhoto:' + (c ? c.makeKey + '|' + nrm(c.modelo) : 'livre');
+function showMine(c) {
+  const d = store.get(myKey(c), null);
+  $('#ccMineDel').hidden = !d; $('#ccMine').textContent = d ? 'Trocar minha foto' : 'Usar minha foto';
+  if (!d) return false;
+  const box = $('#ccPhoto'), img = $('#ccImg');
+  img.onload = () => box.classList.add('has'); img.onerror = () => box.classList.remove('has');
+  img.src = d; $('#ccNext').hidden = true; $('#ccCredit').textContent = 'Foto do seu carro (fica só neste aparelho).';
+  return true;
+}
+function loadMine(file) {
+  if (!file) return;
+  const url = URL.createObjectURL(file), im = new Image();
+  im.onload = () => {
+    const k = Math.min(1, 1200 / Math.max(im.width, im.height)), cv = document.createElement('canvas');
+    cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+    cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+    let q = 0.82, d = cv.toDataURL('image/jpeg', q);
+    while (d.length > 600000 && q > 0.4) { q -= 0.1; d = cv.toDataURL('image/jpeg', q); }
+    try { localStorage.setItem('autoscan.' + myKey(getCar()), JSON.stringify(d)); } catch (_) { $('#ccCredit').textContent = 'Não coube na memória do app. Tente uma foto menor.'; return; }
+    showMine(getCar());
+  };
+  im.onerror = () => { URL.revokeObjectURL(url); $('#ccCredit').textContent = 'Não consegui abrir essa imagem.'; };
+  im.src = url;
+}
 async function carPhoto(step) {
   const c = getCar(), box = $('#ccPhoto'); if (!box) return;
+  if (showMine(c)) return;
   if (!c) { box.classList.remove('has'); $('#ccCredit').textContent = ''; $('#ccNext').hidden = true; return; }
   const key = photoKey(c); let st = store.get(key, null);
   if (st && !step && st.info) { showPhoto(st); return; }
@@ -2131,10 +2161,11 @@ async function carPhoto(step) {
     store.set(key, st);
     showPhoto(st);
   } catch (_) {
-    if (st && st.info) showPhoto(st); else { box.classList.remove('has'); $('#ccCredit').textContent = 'Sem internet para buscar a foto do modelo. Aparece o desenho do carro.'; }
+    if (st && st.info || showMine(c)) showPhoto(st); else { box.classList.remove('has'); $('#ccCredit').textContent = 'Sem internet para buscar a foto do modelo. Aparece o desenho do carro.'; }
   } finally { PHOTO_BUSY = false; }
 }
 function showPhoto(st) {
+  if (showMine(getCar())) return;
   const box = $('#ccPhoto'), img = $('#ccImg');
   if (!st || !st.info) { box.classList.remove('has'); $('#ccCredit').textContent = 'Não achei foto de licença livre deste modelo.'; $('#ccNext').hidden = true; return; }
   img.onload = () => box.classList.add('has'); img.onerror = () => box.classList.remove('has');
@@ -3826,6 +3857,9 @@ document.querySelector('nav button[data-tab="live"]').addEventListener('click', 
 $('#btnFab').onclick = fabScan;
 $('#ccFuses').onclick = openFuses; $('#fuseClose').onclick = () => $('#fuseDlg').close();
 $('#ccNext').onclick = () => carPhoto(true);
+$('#ccMine').onclick = () => $('#ccFile').click();
+$('#ccFile').onchange = e => { loadMine(e.target.files[0]); e.target.value = ''; };
+$('#ccMineDel').onclick = () => { store.set(myKey(getCar()), null); $('#ccImg').removeAttribute('src'); $('#ccPhoto').classList.remove('has'); carPhoto(); showMine(getCar()); };
 renderCarCard();
 if (location.protocol === 'https:' && !NATIVE) {
   const ln = document.createElement('link'); ln.rel = 'manifest'; ln.href = 'manifest.webmanifest'; document.head.appendChild(ln);
