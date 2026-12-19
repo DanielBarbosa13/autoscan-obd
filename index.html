@@ -960,7 +960,7 @@ const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hex2 = n => n.toString(16).toUpperCase().padStart(2, '0');
 const SPP = '00001101-0000-1000-8000-00805f9b34fb';
-const APP_VER = '0.13.0';
+const APP_VER = '0.13.1';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const Obd = NATIVE ? window.Capacitor.Plugins.Obd : null;
 if (NATIVE) document.documentElement.classList.add('native');
@@ -1273,7 +1273,12 @@ class ELM {
       const er = obdError(lines);
       if (er) STATS.errs[er] = (STATS.errs[er] || 0) + 1; else STATS.ok++;
       return lines;
-    }, e => { STATS.timeouts++; log('er', e.message); throw e; });
+    }, e => {
+      STATS.timeouts++; log('er', e.message);
+      // o Bluetooth caiu sem avisar (ou o aviso se perdeu): trata como queda e reconecta
+      if ((e.code === 'NOT_CONNECTED' || /n[ãa]o conectado/i.test(e.message)) && S.tr === this.tr) setTimeout(() => onLost(new Error('Bluetooth desconectado')), 0);
+      throw e;
+    });
     const p = this.chain.then(run, run);
     this.chain = p.catch(() => {});
     return p;
@@ -1506,6 +1511,7 @@ $('#btnConnect').onclick = async () => {
   msg('');
   S.sim = type === 'sim';
   $('#simBadge').style.display = S.sim ? 'inline-block' : 'none';
+  S.linkDown = false; S.reconnecting = false; S.gen = (S.gen || 0) + 1;
   S.tr = type === 'native' ? new NativeTransport() : type === 'serial' ? new SerialTransport(+$('#baud').value) : type === 'ble' ? new BleTransport() : new SimTransport();
   setConn('busy', 'Conectando…');
   try {
@@ -1574,6 +1580,8 @@ if ('serial' in navigator) navigator.serial.addEventListener('disconnect', () =>
 
 function onLost(e) {
   if (!S.connected || S.tr?.closing) return;
+  S.linkDown = true;
+  if (S.reconnecting) return; // a reconexão em andamento percebe a nova queda e tenta de novo
   log('er', 'Conexão com o adaptador caiu: ' + (e?.message || ''));
   if ((S.tr instanceof BleTransport && S.tr.device) || S.tr instanceof NativeTransport) { reconnectBle(); return; }
   msg('A conexão com o adaptador caiu (' + (e?.message || 'motivo desconhecido') + '). Clique em Conectar para tentar de novo. Viagens e gravações já feitas continuam salvas.', 'err');
@@ -1581,12 +1589,13 @@ function onLost(e) {
 }
 // O carro parou de responder (normalmente: ignição desligada). A conexão continua; testamos de tempos em tempos.
 // Reinicia o adaptador: alguns ELM327 travam ou reiniciam na partida (queda de tensão) e só voltam com ATZ.
+const spCmd = () => { const p = store.get('lastProto', ''); return /^[1-9A-C]$/.test(p) ? 'ATSP' + p : 'ATSP0'; };
 async function elmReinit() {
   const E = S.elm; if (!E) return;
   log('in', 'Reiniciando o adaptador para procurar o carro de novo…');
   try { await E.send('ATZ', 6000); } catch (_) {}
   await sleep(500);
-  for (const c of ['ATE0', 'ATL0', 'ATS0', 'ATH0', 'ATAT1', 'ATSP0']) { try { await E.send(c, 2500); } catch (_) {} }
+  for (const c of ['ATE0', 'ATL0', 'ATS0', 'ATH0', 'ATAT1', spCmd()]) { if (S.linkDown) return; try { await E.send(c, 2500); } catch (_) {} }
 }
 async function waitForCar(fromInit) {
   if (S.waiting || !S.connected) return;
@@ -1606,6 +1615,7 @@ async function waitForCar(fromInit) {
     tries++;
     if (tries % 3 === 0) await elmReinit();
     if (!S.waiting || !S.connected || S.bgNative) continue;
+    if (S.linkDown) break;
     try {
       // tempo longo: com protocolo automático o adaptador pode levar até ~10 s procurando o carro
       const r = await S.elm.send('0100', 12000);
@@ -1625,25 +1635,34 @@ async function reconnectBle() {
   if (S.reconnecting) return;
   S.reconnecting = true; S.wantPoll = S.polling || S.wantPoll; S.polling = false; S.waiting = false;
   setConn('busy', 'Reconectando…');
-  msg('O Bluetooth do adaptador caiu. Tentando reconectar sozinho por até 2 minutos…', '');
-  const t0 = Date.now();
-  while (S.connected && Date.now() - t0 < 120000) {
-    await sleep(3000);
+  msg('O Bluetooth do adaptador caiu (normal na partida do motor). Reconectando sozinho, pode deixar o app aberto ou em segundo plano.', '');
+  const t0 = Date.now(), gen = S.gen; let n = 0;
+  // tenta até conseguir ou até o usuário tocar em Desconectar: depois de 2 min, de 15 em 15 s
+  while (S.connected && S.gen === gen) {
+    await sleep(n === 0 ? 2000 : Date.now() - t0 < 120000 ? 3000 : 15000);
+    if (!S.connected || S.gen !== gen) return;
+    n++;
+    if (S.bgNative) continue; // fora da tela o leitor nativo cuida da reconexão
+    S.linkDown = false;
     try {
-      await S.tr.reconnect();
+      if (S.nativeLinkUp) S.nativeLinkUp = false; else await S.tr.reconnect();
+      if (!S.connected || S.gen !== gen) return;
       S.elm = new ELM(S.tr);
-      log('in', 'Bluetooth reconectado.');
+      log('in', 'Bluetooth reconectado' + (n > 1 ? ` (tentativa ${n})` : '') + '.');
       await initElm();
+      if (S.linkDown) { log('er', 'O adaptador caiu de novo durante a inicialização. Tentando outra vez…'); continue; }
       S.reconnecting = false;
-      if (S.wantPoll && S.supported.size) { S.polling = true; $('#btnPoll').textContent = 'Parar leitura'; pollLoop(); }
+      if (S.wantPoll && S.supported.size && !S.polling && !S.waiting) { S.polling = true; $('#btnPoll').textContent = 'Parar leitura'; pollLoop(); }
       return;
-    } catch (e) { log('er', 'Reconexão falhou: ' + e.message); }
+    } catch (e) {
+      if (n <= 5 || n % 10 === 0) log('er', 'Reconexão falhou: ' + e.message);
+      if (n === 40) msg('Ainda tentando reconectar ao adaptador. Confira se ele está encaixado na tomada OBD. Se quiser parar, toque em Desconectar.', 'err');
+    }
   }
   S.reconnecting = false;
-  if (S.connected) { msg('Não consegui reconectar ao adaptador. Confira se ele está encaixado e clique em Conectar.', 'err'); disconnect(true); }
 }
 async function disconnect(silent) {
-  S.polling = false; S.connected = false; S.waiting = false; S.wantPoll = false;
+  S.polling = false; S.connected = false; S.waiting = false; S.wantPoll = false; S.linkDown = false;
   $('#btnPoll').textContent = 'Iniciar leitura';
   try { await S.tr?.close(); } catch (_) {}
   S.tr = null; S.elm = null;
@@ -1665,7 +1684,8 @@ async function initElm() {
       throw new Error('o adaptador não respondeu. Confira se escolheu a porta/aparelho certo, se a ignição está ligada e, no cabo USB, tente outra velocidade.');
     }
   }
-  for (const c of ['ATE0', 'ATL0', 'ATS0', 'ATH0', 'ATAT1', 'ATSP0']) {
+  for (const c of ['ATE0', 'ATL0', 'ATS0', 'ATH0', 'ATAT1', spCmd()]) {
+    if (S.linkDown) return;
     try { await E.send(c, 2500); } catch (e) { log('er', c + ' não confirmou – seguindo assim mesmo'); }
   }
   try { const r = await E.send('ATI', 2500); if (r[0] && !/^OK$/i.test(r[0])) id = r[0]; } catch (_) {}
@@ -1676,12 +1696,19 @@ async function initElm() {
   setConn('busy', 'Procurando protocolo do carro…');
   log('in', 'Consultando sensores suportados (pode levar até 15 s na primeira vez)');
   S.protoTried = ['automático'];
-  S.supported = await readSupported();
+  S.supported = await readSupported(spCmd() === 'ATSP0' ? 15000 : 8000);
+  if (S.linkDown || !S.connected) return;
+  if (!S.supported.size && !S.sim && spCmd() !== 'ATSP0') {
+    // o protocolo memorizado não respondeu: volta para a busca automática
+    try { await E.send('ATSP0', 2500); } catch (_) {}
+    S.supported = await readSupported();
+    if (S.linkDown || !S.connected) return;
+  }
   if (!S.supported.size && !S.sim) {
     // a busca automática falhou: testa os protocolos um por um (carros mais antigos ou centrais lentas)
     const first = S.lastProbe;
     for (const [n, name] of PROTOS) {
-      if (!S.connected) return;
+      if (!S.connected || S.linkDown) return;
       setConn('busy', `Testando protocolo ${name}…`);
       msg(`A busca automática não achou o carro (${first || 'sem resposta'}). Testando os protocolos um por um: <b>${name}</b>. Pode levar até 2 minutos.`, '');
       S.protoTried.push(name);
@@ -1709,6 +1736,8 @@ async function finishDetect() {
   const E = S.elm;
   try { const r = await E.send('ATDP', 2500); S.protocol = (r[0] || '').replace(/^AUTO,\s*/i, ''); } catch (_) {}
   try { const r = await E.send('ATDPN', 2500); S.protoNum = (r[0] || '').toUpperCase(); } catch (_) {}
+  // memoriza o protocolo: na próxima ligação o adaptador acha o carro na hora, sem a busca automática
+  { const m = S.protoNum.match(/^A?([1-9A-C])$/); if (m && !S.sim) store.set('lastProto', m[1]); }
   $('#iProto').textContent = S.protocol || '—';
   const known = [...S.supported].filter(p => PIDS[p]).length;
   $('#iPids').textContent = `${S.supported.size} no total, ${known} exibidos no painel`;
@@ -2593,11 +2622,11 @@ function alStateIn(x, fired) {
 }
 function bgCfg() {
   return { pids: [...BG_PIDS, ...(S.recording ? BG_REC_PIDS : [])].filter(p => !S.supported.size || S.supported.has(p)), rec: !!S.recording, disp: CFG.disp, ve: CFG.ve, apl: airPerLiter(), k: CFG.k,
-    trip: !!T.active, tripKm: T.km || 0, tripL: T.rawL || 0, alerts: { ...AL }, alState: alStateOut(), mil: S.supported.has('01'), waiting: !!S.waiting };
+    trip: !!T.active, tripKm: T.km || 0, tripL: T.rawL || 0, alerts: { ...AL }, alState: alStateOut(), mil: S.supported.has('01'), waiting: !!(S.waiting || S.reconnecting), sp: spCmd() };
 }
 // O Android congela o JavaScript quando o app sai da tela: passamos a leitura para o código nativo.
 async function bgHandOff() {
-  if (!NATIVE || !S.connected || S.bgNative || (!S.supported.size && !S.waiting)) return;
+  if (!NATIVE || !S.connected || S.bgNative || (!S.supported.size && !S.waiting && !S.reconnecting)) return;
   S.bgNative = true;
   log('in', 'App fora da tela: leitura passou para o modo de segundo plano.');
   try { await Promise.race([S.elm.chain, sleep(2500)]); } catch (_) {}
@@ -2637,7 +2666,9 @@ async function bgTakeBack() {
       alStateIn(r.alState, r.alerts);
       const min = (Date.now() - r.since) / 60000;
       log('in', `Voltou para a tela: ${r.reads} leituras feitas em segundo plano em ${fmtNum(min, 1)} min` + (T.active ? `, +${fmtNum(d.km || 0, 2)} km na viagem.` : '.'));
-      if (r.waiting && S.connected && !S.waiting) waitForCar();
+      if (r.waiting && S.connected && !S.waiting && !S.reconnecting) waitForCar();
+      // o leitor nativo já reconectou o Bluetooth enquanto o app estava fora da tela
+      if (r.link && S.reconnecting) S.nativeLinkUp = true;
     }
     if (S.elm) S.elm.buf = '';
     S.fails = 0; S.bgNative = false;
