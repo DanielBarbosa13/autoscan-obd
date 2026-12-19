@@ -491,7 +491,7 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
   </div>
   <div class="sh" id="show">
     <div class="sh-top">
-      <div class="sh-clockbox"><div class="sh-icons"><span class="sh-obd" id="shObd" title="OBD"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg></span><span id="shBat"></span></div><div class="sh-clock" id="shClock">--:--</div><div class="sh-date" id="shDate"></div></div>
+      <div class="sh-clockbox"><div class="sh-icons"><span class="sh-obd" id="shObd" title="OBD"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg></span></div><div class="sh-clock" id="shClock">--:--</div><div class="sh-date" id="shDate"></div></div>
       <div id="shG1"></div>
       <div class="sh-trip"><div class="t" id="shTripT">Viagem</div><div class="v" id="shTripV">--<small>km/l</small></div><div class="s" id="shTripS">0 km · 0 L</div></div>
       <div class="sh-emb"><button class="sh-logo" id="shLogo" title="Tocar para colocar o logo da marca"></button><div class="sh-name" id="shName"></div></div>
@@ -500,7 +500,7 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
     </div>
     <div class="sh-line"></div>
     <div class="sh-mid">
-      <div class="sh-panel l"><div class="t">Velocidade</div><div class="big"><span id="shSpd">0</span><small>KM/H</small></div></div>
+      <div class="sh-panel l"><div class="t">Velocidade</div><div class="big"><span id="shSpd">0</span><small>KM/H</small></div><div class="s" id="shRpm"></div></div>
       <div class="sh-stage" id="shStage" title="Tocar para trocar a foto do carro"><img id="shImg" alt="Foto do seu carro"><div class="sh-floor"></div><button class="sh-del" id="shPhotoDel" hidden>Remover foto</button>
         <div class="sh-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg><b>Toque para colocar a foto do seu carro</b><span>De lado ou de frente em 3/4. Com o fundo recortado fica igual a um showroom.</span></div></div>
       <div class="sh-panel r"><div class="t">Consumo</div><div class="big"><span id="shCon">--,-</span><small id="shConU">KM/L</small></div><div class="s" id="shConS"></div></div>
@@ -523,7 +523,7 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
       </div>
       <div class="vx-right">
         <span class="ck-status" id="ckStatus"><i></i><span>OBD2 desconectado</span></span>
-        <div class="row"><span class="ck-clock" id="ckClock"></span><button class="btn sec" id="ckFullBtn"><span class="enter">Modo carro</span><span class="exit">Sair</span></button></div>
+        <div class="row"><button class="btn" id="dashPoll" disabled>Iniciar leitura</button><button class="btn sec" id="btnHud">Modo HUD</button></div>
       </div>
     </div>
     <div class="vx-body">
@@ -531,27 +531,7 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
       <div class="vx-stage" id="vxStage"><svg id="vxSvg" viewBox="0 0 860 400" aria-label="Desenho do carro com os pontos lidos pelo scanner"></svg></div>
     </div>
     <div class="vx-mt" id="vxMt"></div>
-    <div class="vx-hud">
-      <div class="h" id="vxSpd"><div class="t">Velocidade</div><div class="v">—</div><div class="s"></div></div>
-      <div class="h" id="vxRpm"><div class="t">Giro</div><div class="v">—</div><div class="s"></div></div>
-      <div class="h" id="vxDay"><div class="t">Trajeto hoje</div><div class="v">—</div><div class="s"></div></div>
-      <div class="h" id="vxCon"><div class="t">Consumo</div><div class="v">—</div><div class="s"></div></div>
-    </div>
   </div>
-  <div class="dash">
-    <div class="card gcard">
-      <div id="gMain"></div>
-      <div class="row">
-        <button class="btn" id="dashPoll" disabled>Iniciar leitura</button>
-        <button class="btn sec" id="btnHud">Modo HUD</button>
-      </div>
-    </div>
-    <div class="side">
-      <div class="rings" id="rings"></div>
-      <div class="card health"><h2>Diagnóstico rápido</h2><div id="health"></div></div>
-    </div>
-  </div>
-  <div class="stats" id="stats"></div>
   <div class="charts">
     <div class="card"><h2>Rotação e velocidade · últimos 2 min</h2><div class="legend" id="lg1"></div><canvas class="chart" id="ch1"></canvas></div>
     <div class="card"><h2>Correções de combustível · últimos 2 min</h2><div class="legend" id="lg2"></div><canvas class="chart" id="ch2"></canvas></div>
@@ -883,7 +863,7 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
   </div>
 </section>
 </main>
-<footer>AutoScan OBD 0.10 • A leitura de códigos não substitui o diagnóstico mecânico.</footer>
+<footer>AutoScan OBD <span id="footVer"></span> • A leitura de códigos não substitui o diagnóstico mecânico.</footer>
 
 <div id="alertBar" role="alert" aria-live="assertive"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><div><b id="alTitle"></b><p id="alText"></p></div><button id="alClose" aria-label="Fechar aviso">×</button></div>
 <div id="hud">
@@ -960,7 +940,8 @@ const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hex2 = n => n.toString(16).toUpperCase().padStart(2, '0');
 const SPP = '00001101-0000-1000-8000-00805f9b34fb';
-const APP_VER = '0.13.1';
+const APP_VER = '0.13.2';
+document.getElementById('footVer').textContent = APP_VER;
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const Obd = NATIVE ? window.Capacitor.Plugins.Obd : null;
 if (NATIVE) document.documentElement.classList.add('native');
@@ -2205,7 +2186,7 @@ function renderShow(fn) {
   const now = new Date();
   $('#shClock').textContent = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
   $('#shDate').textContent = now.toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' });
-  const tmp = fresh('05', 30000), s1 = fresh('14', 15000), spd = fresh('0D'), ecu = fresh('42', 30000) ?? fresh('RV', 30000);
+  const tmp = fresh('05', 30000), s1 = fresh('14', 15000), spd = fresh('0D');
   shSet('shG1', tmp, 120, 40, tmp === null ? '--' : fmtNum(tmp));
   const F = DATA.sinceFill, FL = (F.rawL || 0) * CFG.k, avg = F.km > 1 && FL > 0.05 ? F.km / FL : null;
   shSet('shG2', avg, 20, 0, avg === null ? '--' : fmtNum(avg, 1));
@@ -2230,7 +2211,7 @@ function renderShow(fn) {
   $('#shCon').textContent = cv; $('#shConU').textContent = /L\/h/.test(cs) ? 'L/H' : 'KM/L'; $('#shConS').textContent = cs;
   $('#shObd').className = 'sh-obd ' + (S.connected ? (S.waiting ? 'busy' : 'ok') : '');
   $('#shObd').title = S.connected ? 'OBD conectado' : 'OBD desconectado';
-  $('#shBat').textContent = ecu === null ? '' : fmtNum(ecu, 1) + ' V';
+  const rpm = fresh('0C'); $('#shRpm').textContent = rpm === null ? '' : fmtNum(rpm) + ' rpm' + (rpm < 300 ? ' · motor desligado' : '');
 }
 
 // Fusíveis do Etios (1ª geração, 2012 a 2017), conforme o manual do proprietário de 2015. Confira na tampa da caixa do seu carro.
@@ -3165,6 +3146,7 @@ setInterval(() => { if (LAM.running) return; $('#btnLam').disabled = !S.connecte
 const fresh = (id, ms = 5000) => { const o = S.values[id]; return o && Date.now() - o.t < ms ? o.v : null; };
 const arc = (r, c, cls, extra = '') => `<circle cx="${c}" cy="${c}" r="${r}" pathLength="100" class="${cls}" transform="rotate(135 ${c} ${c})" ${extra}/>`;
 function buildDash() {
+  if (!$('#gMain')) return;
   const cx = 150, r = 120; let tk = '';
   for (let i = 0; i <= 70; i++) {
     const a = (135 + 270 * i / 70) * Math.PI / 180, M = i % 10 === 0, r1 = r - 13, r2 = r - (M ? 26 : 19), red = i >= 60 ? ' red' : '';
@@ -3197,43 +3179,7 @@ function renderDash() {
   $('#dashCta').style.display = c ? 'none' : '';
   $('#dashPoll').disabled = !c;
   $('#dashPoll').textContent = S.polling || S.waiting ? 'Parar leitura' : 'Iniciar leitura';
-  const rpm = fresh('0C'), spd = fresh('0D');
-  $('#gSpd').textContent = spd === null ? '—' : fmtNum(spd, 0); $('#gSpd').style.opacity = $('#gRpm').style.opacity = spd === null ? .25 : 1;
-  $('#gRpm').textContent = rpm === null ? '—' : fmtNum(rpm, 0);
-  const a = $('#gArc');
-  a.setAttribute('stroke-dasharray', `${rpm === null ? 0 : (Math.min(rpm, 7000) / 7000 * 75).toFixed(2)} 100`); a.style.opacity = rpm ? 1 : 0;
-  a.classList.toggle('hot', rpm >= 4500 && rpm < 6000); a.classList.toggle('red', rpm >= 6000);
-  for (const g of RINGS) {
-    const v = fresh(g.pid, 30000), arcEl = $('#' + g.id + 'A');
-    $('#' + g.id + 'V').textContent = v === null ? '—' : fmtNum(v, g.dec || 0);
-    arcEl.setAttribute('stroke-dasharray', `${v === null ? 0 : (Math.min(1, Math.max(0, (v - g.min) / (g.max - g.min))) * 75).toFixed(2)} 100`);
-    const [cls, txt] = v === null ? ['', S.connected && !S.supported.has(g.pid) ? 'não informado' : 'sem leitura'] : g.st(v);
-    arcEl.setAttribute('class', 'val s ' + cls); arcEl.style.opacity = v === null ? 0 : 1;
-    const st = $('#' + g.id + 'S'); st.textContent = txt; st.className = 'rs ' + ({ red: 'st-bad', hot: 'st-warn', cold: 'st-cold' }[cls] || '');
-  }
-  // estatísticas
   const fn = fuelNow();
-  let cv = '—', cu = 'km/l', cs = 'estimado';
-  if (fn) { if (fn.off) { cv = '0'; cu = 'L/h'; cs = 'motor desligado'; } else if (fn.cut) { cv = '0'; cu = 'L/h'; cs = 'injeção cortada (freio-motor)'; } else if (fn.spd >= 5) { cv = fmtNum(fn.spd / (fn.lps * 3600), 1); cs = 'em movimento'; } else { cv = fmtNum(fn.lps * 3600, 2); cu = 'L/h'; cs = 'parado'; } }
-  const L = (T.rawL || 0) * CFG.k;
-  const avg = T.active && L > 0.01 && T.km > 0.1 ? fmtNum(T.km / L, 1) : '—';
-  const lam = fresh('44'), st = fresh('06', 30000), lt = fresh('07', 30000);
-  const tot = st !== null && lt !== null ? st + lt : null;
-  $('#stats').innerHTML =
-    stat('Consumo agora', cv, cu, cs) +
-    stat('Média da viagem', avg, 'km/l', T.active ? `${fmtNum(T.km || 0, 1)} km · ${brl(L * CFG.price)}` : 'inicie uma viagem na aba Viagem') +
-    stat('Mistura pedida', lam === null ? '—' : fmtNum(lam, 2), 'λ', lam === null ? 'sem leitura' : lam > 1.5 ? 'injeção cortada' : lam < 0.97 ? 'mais rica (potência)' : 'estequiométrica (1,00)') +
-    stat('Correção total', tot === null ? '—' : (tot > 0 ? '+' : '') + fmtNum(tot, 1), '%', tot === null ? 'curta + longa' : Math.abs(tot) <= 10 ? 'mistura ajustada' : 'correção alta', tot !== null && Math.abs(tot) > 10 ? 'st-warn' : '');
-  // diagnóstico rápido
-  const tmp = fresh('05', 30000), ecu = fresh('42', 30000), R = S.report;
-  const rows = [];
-  rows.push(['Conexão', S.connected ? (S.waiting ? '<span class="st-warn">aguardando o carro</span>' : `<span class="st-ok">${S.sim ? 'simulador' : 'conectado'}</span>`) : '<span class="st-bad">desconectado</span>']);
-  rows.push(['Motor', tmp === null ? '<span class="st-na">sem leitura</span>' : tmp >= 105 ? '<span class="st-bad">muito quente</span>' : tmp < 70 ? '<span class="st-cold">aquecendo</span>' : '<span class="st-ok">temperatura normal</span>']);
-  rows.push(['Bateria / alternador', ecu === null ? '<span class="st-na">sem leitura</span>' : `<span class="${RINGS[1].st(ecu)[0] ? 'st-warn' : 'st-ok'}">${RINGS[1].st(ecu)[1].toLowerCase()} · ${fmtNum(ecu, 1)} V</span>`]);
-  rows.push(['Mistura', tot === null ? '<span class="st-na">sem leitura</span>' : Math.abs(tot) <= 10 ? '<span class="st-ok">ajustada</span>' : '<span class="st-warn">correção alta</span>']);
-  if (R && R.stored) { const n = R.stored.length + (R.pending ? R.pending.length : 0); rows.push(['Códigos de falha', n ? `<span class="st-bad">${n} encontrado(s)</span>` : '<span class="st-ok">nenhum</span>']); }
-  else rows.push(['Códigos de falha', '<span class="st-na">não lidos · aba Falhas</span>']);
-  $('#health').innerHTML = rows.map(([k, v]) => `<div class="mon"><span>${k}</span><b>${v}</b></div>`).join('');
   if (document.querySelector('#tab-dash.active')) drawCharts();
   if ($('#hud').classList.contains('on')) renderHud(fn);
   renderCockpit(fn);
@@ -3467,8 +3413,8 @@ function renderCockpit(fn) {
   }
   st.className = 'ck-status ' + stCls; st.lastElementChild.textContent = stTxt;
   const now = new Date();
-  $('#ckClock').textContent = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + ' · ' + now.toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' });
-  renderVx(); renderVxHud(fn); renderShow(fn);
+  if ($('#ckClock')) $('#ckClock').textContent = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + ' · ' + now.toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' });
+  renderVx(); renderShow(fn);
   if (document.querySelector('#tab-dtc.active') || DX.busy) renderDx();
   if ((S.vin || '') !== (VX.vin || '') || S.supported.size !== VX.ns) { VX.vin = S.vin; VX.ns = S.supported.size; renderVxSpec(); }
 }
@@ -3586,11 +3532,9 @@ function renderVxSpec() {
 const VX = { s: 1.35, tx: 79.5, ty: 44 };
 const vxP = id => { const [x, y] = carXY(...CAR_PTS[id]); return [VX.tx + x * VX.s, VX.ty + y * VX.s]; };
 const CALLOUTS = [
-  { id: 'temp', pt: 'engine', side: 'r', y: 30, t: 'Motor' },
-  { id: 'batt', pt: 'battery', side: 'r', y: 98, t: 'Bateria' },
-  { id: 'air', pt: 'intake', side: 'r', y: 166, t: 'Admissão' },
-  { id: 'mix', pt: 'injector', side: 'r', y: 234, t: 'Mistura' },
-  { id: 's1', pt: 's1', side: 'r', y: 302, t: 'Sonda dianteira' },
+  { id: 'batt', pt: 'battery', side: 'r', y: 30, t: 'Bateria' },
+  { id: 'air', pt: 'intake', side: 'r', y: 130, t: 'Admissão' },
+  { id: 'mix', pt: 'injector', side: 'r', y: 230, t: 'Mistura' },
   { id: 'ecu', pt: 'ecu', side: 'l', y: 30, t: 'Central · falhas' },
   { id: 'tank', pt: 'tank', side: 'l', y: 166, t: 'Combustível' },
   { id: 's2', pt: 's2', side: 'l', y: 234, t: 'Sonda traseira' },
@@ -3780,7 +3724,7 @@ async function ckFull(on, el = $('#cockpit')) {
     else { try { screen.orientation?.unlock?.(); } catch (_) {} if (document.fullscreenElement) await document.exitFullscreen(); await ckWake?.release(); ckWake = null; }
   } catch (_) {}
 }
-$('#ckFullBtn').onclick = () => ckFull(!$('#cockpit').classList.contains('ck-full'));
+
 document.addEventListener('fullscreenchange', () => { const f = document.querySelector('.ck-full'); if (!document.fullscreenElement && f) ckFull(false, f); });
 document.addEventListener('visibilitychange', async () => { if (document.visibilityState === 'visible' && document.querySelector('.ck-full')) { try { ckWake = await navigator.wakeLock?.request('screen'); } catch (_) {} } });
 
