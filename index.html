@@ -165,13 +165,42 @@ footer{color:var(--dim);font-size:12px;text-align:center;padding:24px 24px 96px}
 @media (max-width:640px){.ref td .small{display:none}.ref{font-size:13px}.ref:not(.fuse) thead{display:none}
 .ref:not(.fuse) tr{display:grid;grid-template-columns:1fr 1fr;padding:8px 0;border-bottom:1px solid var(--line)}.ref:not(.fuse) td{border:0;padding:2px 10px}
 .ref:not(.fuse) td:first-child{grid-column:1/-1;font-weight:600;padding-bottom:4px}.ref td[data-l]::before{content:attr(data-l);display:block;font-family:var(--sans,inherit);font-size:11px;color:var(--dim)}}
-.carcard{display:grid;grid-template-columns:minmax(220px,380px) 1fr;gap:20px;align-items:center}
-.cc-photo{position:relative;aspect-ratio:16/10;border-radius:10px;overflow:hidden;background:var(--surface2);border:1px solid var(--line)}
-.cc-photo img{width:100%;height:100%;object-fit:cover;display:none}.cc-photo.has img{display:block}.cc-photo.has .cc-none{display:none}
-.cc-none{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;color:var(--dim);font-size:13px}
-.cc-name{font-size:22px;font-weight:600;margin:2px 0 4px}
 a.btn{height:auto;min-height:40px;padding:8px 16px;text-align:center}.ref.fuse td.num{white-space:normal}#fuseDlg{max-width:720px;width:calc(100% - 24px)}#fuseDlg h3{font-size:14px;margin:16px 0 6px}
-@media (max-width:640px){.carcard{grid-template-columns:1fr}}
+.sh{--glow:#E5303A;position:relative;margin-bottom:24px;padding:18px 22px 16px;border-radius:16px;background:radial-gradient(120% 70% at 50% 62%,color-mix(in srgb,var(--glow) 16%,#0b0b0d) 0%,#09090b 55%,#050506 100%);border:1px solid color-mix(in srgb,var(--glow) 22%,#222);overflow:hidden;color:#f2f2f2}
+.sh-top{display:grid;grid-template-columns:1fr 1fr 1.1fr auto 1fr 1fr;align-items:center;gap:12px}
+.sh-clockbox{text-align:center}.sh-clock{font-size:30px;font-weight:700;letter-spacing:.02em;line-height:1}.sh-date{font-size:12px;color:#bbb;margin-top:4px}.sh-date::first-letter{text-transform:uppercase}
+.sh-icons{display:flex;justify-content:center;gap:8px;align-items:center;font-size:12px;color:#bbb;margin-bottom:6px}.sh-obd svg{width:16px;height:16px;color:#777}.sh-obd.ok svg{color:#22c55e}.sh-obd.busy svg{color:#f59e0b}
+.sh-g{text-align:center}.sh-g svg{width:96px;height:96px;display:block;margin:0 auto}.sh-g .tk line{stroke:#888;stroke-width:1.6}.sh-g .arc{fill:none;stroke:var(--glow);stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 0 4px var(--glow));transition:stroke-dasharray .4s}
+.sh-g .v{font:700 20px var(--mono);fill:#fff;text-anchor:middle}.sh-g .u{font:600 11px Inter,sans-serif;fill:#ccc;text-anchor:middle}.sh-g .l{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-top:2px}.sh-g.hot .arc{stroke:#ef4444}
+.sh-trip{border:2px solid var(--glow);border-radius:10px;padding:8px 12px;text-align:center;box-shadow:0 0 14px color-mix(in srgb,var(--glow) 45%,transparent),inset 0 0 12px color-mix(in srgb,var(--glow) 18%,transparent)}
+.sh-trip .t{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.sh-trip .v{font:700 26px var(--mono)}.sh-trip .v small{font:700 12px Inter,sans-serif;color:var(--glow);margin-left:4px}.sh-trip .s{font-size:12px;color:#ccc;white-space:nowrap}
+.sh-emb{display:flex;flex-direction:column;align-items:center;gap:6px}
+.sh-logo{width:104px;height:104px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:10px;border:3px solid #cfcfcf;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--glow) 75%,#fff 0%) 0%,color-mix(in srgb,var(--glow) 60%,#000) 70%);box-shadow:0 0 0 3px #555,0 0 26px color-mix(in srgb,var(--glow) 70%,transparent);color:#fff;font-weight:800;letter-spacing:.04em;text-shadow:0 1px 2px #0008}
+.sh-logo img{max-width:100%;max-height:100%;object-fit:contain}.sh-name{font-size:12px;color:#bbb;text-align:center;max-width:200px}
+.sh-line{height:2px;margin:14px -22px 0;background:linear-gradient(90deg,transparent,var(--glow) 15%,var(--glow) 85%,transparent);box-shadow:0 0 18px 3px var(--glow)}
+.sh-mid{display:grid;grid-template-columns:1fr 2.2fr 1fr;gap:12px;align-items:stretch;margin-top:-1px}
+.sh-panel{align-self:center;padding:14px 16px;border:2px solid var(--glow);border-radius:4px;box-shadow:0 0 14px color-mix(in srgb,var(--glow) 40%,transparent);background:linear-gradient(180deg,#0008,#0004)}
+.sh-panel.l{border-right:0;border-top:0;border-bottom:0;border-radius:0}.sh-panel.r{text-align:right;border-left:0;border-top:0;border-bottom:0;border-radius:0}
+.sh-panel .t{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}.sh-panel .big{font:800 52px var(--mono);line-height:1.1}.sh-panel .big small{font:700 15px Inter,sans-serif;color:var(--glow);margin-left:6px}.sh-panel .s{font-size:13px;color:#f4b942;font-weight:600}
+#shSpd.off{opacity:.5}.sh-panel.r .big{font-size:36px}
+.sh-stage{position:relative;min-height:240px;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;padding-bottom:18px}
+.sh-stage img{display:none;position:relative;z-index:2;max-width:100%;max-height:300px;object-fit:contain}
+.sh-stage.has img{display:block}.sh-stage.has .sh-empty{display:none}
+.sh-stage.has:not(.cut) img{border-radius:12px;-webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 55%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 72% 70% at 50% 55%,#000 55%,transparent 100%)}
+.sh-stage.cut img{filter:drop-shadow(0 18px 14px #000c);-webkit-box-reflect:below -6px linear-gradient(transparent 72%,#ffffff2a)}
+.sh-floor{position:absolute;left:8%;right:8%;bottom:4px;height:70px;z-index:1;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--glow) 65%,transparent) 0%,transparent 70%);filter:blur(6px)}
+.sh-empty{position:relative;z-index:2;align-self:center;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;max-width:300px;padding:18px;border:1px dashed color-mix(in srgb,var(--glow) 60%,#555);border-radius:12px;background:#0007}
+.sh-empty svg{width:40px;height:40px;color:var(--glow)}.sh-empty span{font-size:12px;color:#bbb}
+.sh-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.sh-btns button,.sh-btns a{flex:1 1 110px;height:44px;display:flex;align-items:center;justify-content:center;background:#0009;color:#fff;font:700 13px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;border:2px solid var(--glow);cursor:pointer;transform:skewX(-14deg);box-shadow:0 0 10px color-mix(in srgb,var(--glow) 35%,transparent)}
+.sh-btns button>*,.sh-btns a>*{transform:skewX(14deg)}.sh-btns button:hover,.sh-btns a:hover{background:color-mix(in srgb,var(--glow) 25%,#000)}
+#shFull .exit{display:none}.sh.ck-full #shFull .exit{display:inline}.sh.ck-full #shFull .enter{display:none}
+.sh-del{position:absolute;right:4px;bottom:4px;z-index:3;background:#000a;color:#ccc;border:1px solid #444;border-radius:6px;font-size:11px;padding:4px 8px;cursor:pointer}
+.sh.ck-full{background:radial-gradient(120% 70% at 50% 62%,color-mix(in srgb,var(--glow) 16%,#0b0b0d) 0%,#050506 70%)}.sh.ck-full .sh-stage img{max-height:calc(100vh - 330px)}.sh.ck-full .sh-mid{flex:1}
+@media (max-width:900px) and (orientation:portrait),(max-width:600px){.sh{padding:14px 12px}.sh-top{grid-template-columns:repeat(3,1fr);gap:10px}.sh-clockbox{order:1}.sh-emb{order:2}.sh-trip{order:3;padding:6px 4px}.sh-trip .s{font-size:10.5px}#shG1{order:4}#shG2{order:5}#shG3{order:6}
+.sh-logo{width:84px;height:84px}.sh-g svg{width:80px;height:80px}.sh-line{margin:12px -12px 0}
+.sh-mid{grid-template-columns:1fr 1fr}.sh-stage{grid-column:1/-1;order:-1;min-height:190px}.sh-panel .big{font-size:40px}.sh-panel.r .big{font-size:30px}.sh-btns button,.sh-btns a{flex-basis:28%;font-size:11px;height:40px}}
+@media (max-height:520px) and (orientation:landscape){.sh{padding:8px 16px}.sh-top{gap:8px}.sh-g svg{width:62px;height:62px}.sh-g .l{font-size:11px}.sh-logo{width:62px;height:62px;padding:6px}.sh-logo span{font-size:12px!important}.sh-clock{font-size:22px}.sh-trip{padding:4px 8px}.sh-trip .v{font-size:18px}.sh-line{margin-top:6px}.sh-stage{min-height:110px;padding-bottom:8px}.sh-stage img{max-height:150px}.sh-panel{padding:8px 12px}.sh-panel .big{font-size:34px}.sh-panel.r .big{font-size:26px}.sh-btns{margin-top:8px;gap:8px}.sh-btns button,.sh-btns a{height:34px;font-size:11px}.sh.ck-full .sh-stage img{max-height:calc(100vh - 250px).sh.ck-full .sh-del{display:none}}}
 .dtc-more{margin-top:8px}.dtc-more summary{cursor:pointer;color:var(--primary);font-size:13px}
 .dtc-det{margin-top:8px;color:var(--text)}.dtc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.dtc-chips .tag{margin:0}
 .dtc-list{margin:4px 0 8px;padding-left:18px}.dtc-list li{margin:2px 0}
@@ -431,7 +460,7 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
 </head>
 <body>
 <header>
-  <div class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="#1c2934" stroke-width="3.5" stroke-dasharray="56.5 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><circle cx="16" cy="16" r="12" fill="none" stroke="#1FC7AE" stroke-width="3.5" stroke-dasharray="38 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><path d="M16 16l5-5" stroke="#F4B942" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="16" r="2.2" fill="#F4B942"/></svg><h1>AutoScan OBD<small id="verTag">WEB 0.12.1</small></h1></div>
+  <div class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="#1c2934" stroke-width="3.5" stroke-dasharray="56.5 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><circle cx="16" cy="16" r="12" fill="none" stroke="#1FC7AE" stroke-width="3.5" stroke-dasharray="38 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><path d="M16 16l5-5" stroke="#F4B942" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="16" r="2.2" fill="#F4B942"/></svg><h1>AutoScan OBD<small id="verTag">WEB 0.13</small></h1></div>
   <span class="badge-sim" id="simBadge">SIMULADO<span class="hide-m"> — DADOS FICTÍCIOS</span></span>
   <span class="chip" id="connChip"><span class="dot"></span><span id="connText">Desconectado</span></span>
 </header>
@@ -460,6 +489,30 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
     <p>Conecte o scanner para ver os dados do carro em tempo real.</p>
     <button class="btn" id="dashConnect">Conectar scanner</button>
   </div>
+  <div class="sh" id="show">
+    <div class="sh-top">
+      <div class="sh-clockbox"><div class="sh-icons"><span class="sh-obd" id="shObd" title="OBD"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg></span><span id="shBat"></span></div><div class="sh-clock" id="shClock">--:--</div><div class="sh-date" id="shDate"></div></div>
+      <div id="shG1"></div>
+      <div class="sh-trip"><div class="t" id="shTripT">Viagem</div><div class="v" id="shTripV">--<small>km/l</small></div><div class="s" id="shTripS">0 km · 0 L</div></div>
+      <div class="sh-emb"><button class="sh-logo" id="shLogo" title="Tocar para colocar o logo da marca"></button><div class="sh-name" id="shName"></div></div>
+      <div id="shG2"></div>
+      <div id="shG3"></div>
+    </div>
+    <div class="sh-line"></div>
+    <div class="sh-mid">
+      <div class="sh-panel l"><div class="t">Velocidade</div><div class="big"><span id="shSpd">0</span><small>KM/H</small></div></div>
+      <div class="sh-stage" id="shStage" title="Tocar para trocar a foto do carro"><img id="shImg" alt="Foto do seu carro"><div class="sh-floor"></div><button class="sh-del" id="shPhotoDel" hidden>Remover foto</button>
+        <div class="sh-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg><b>Toque para colocar a foto do seu carro</b><span>De lado ou de frente em 3/4. Com o fundo recortado fica igual a um showroom.</span></div></div>
+      <div class="sh-panel r"><div class="t">Consumo</div><div class="big"><span id="shCon">--,-</span><small id="shConU">KM/L</small></div><div class="s" id="shConS"></div></div>
+    </div>
+    <div class="sh-btns">
+      <button data-go="dtc">Falhas</button><button data-go="live">Sensores</button>
+      <a id="shParts" href="https://partsouq.com/en" target="_blank" rel="noopener">Peças</a>
+      <button id="shFuses">Fusíveis</button><button id="shPhoto">Foto</button>
+      <button id="shColor" title="Cor do brilho">Cor</button><button id="shFull"><span class="enter">Modo carro</span><span class="exit">Sair</span></button>
+    </div>
+    <input type="file" id="shFile" accept="image/*" hidden><input type="file" id="shLogoFile" accept="image/*" hidden>
+  </div>
   <div class="card vx" id="cockpit">
     <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br brr"></span>
     <div class="vx-head">
@@ -483,24 +536,6 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
       <div class="h" id="vxRpm"><div class="t">Giro</div><div class="v">—</div><div class="s"></div></div>
       <div class="h" id="vxDay"><div class="t">Trajeto hoje</div><div class="v">—</div><div class="s"></div></div>
       <div class="h" id="vxCon"><div class="t">Consumo</div><div class="v">—</div><div class="s"></div></div>
-    </div>
-  </div>
-  <div class="card carcard" id="carCard">
-    <div class="cc-photo" id="ccPhoto"><img id="ccImg" alt="Foto do modelo do carro"><div class="cc-none">Escolha o carro para ver a foto do modelo</div></div>
-    <div class="cc-info">
-      <div class="vx-kicker">Seu carro</div>
-      <div class="cc-name" id="ccName">Meu carro</div>
-      <div class="muted small" id="ccSub"></div>
-      <div class="row" style="margin-top:12px">
-        <a class="btn" id="ccParts" href="https://partsouq.com/en" target="_blank" rel="noopener">Ver peças originais</a>
-        <button class="btn sec" id="ccFuses">Fusíveis</button>
-        <button class="btn sec" id="ccNext" hidden>Outra foto</button>
-        <button class="btn sec" id="ccMine">Usar minha foto</button>
-        <button class="btn sec" id="ccMineDel" hidden>Tirar minha foto</button>
-        <input type="file" id="ccFile" accept="image/*" hidden>
-      </div>
-      <p class="muted small" id="ccPartsHint" style="margin:8px 0 0"></p>
-      <p class="muted small" id="ccCredit" style="margin:6px 0 0"></p>
     </div>
   </div>
   <div class="dash">
@@ -925,7 +960,7 @@ const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hex2 = n => n.toString(16).toUpperCase().padStart(2, '0');
 const SPP = '00001101-0000-1000-8000-00805f9b34fb';
-const APP_VER = '0.12.1';
+const APP_VER = '0.13.0';
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const Obd = NATIVE ? window.Capacitor.Plugins.Obd : null;
 if (NATIVE) document.documentElement.classList.add('native');
@@ -1724,7 +1759,7 @@ async function readVin() {
     let txt = '';
     for (const b of hex.match(/../g) || []) { const ch = String.fromCharCode(parseInt(b, 16)); if (/[A-HJ-NPR-Z0-9]/.test(ch)) txt += ch; }
     S.vin = txt.length >= 17 ? txt.slice(-17) : '';
-    if (S.vin) { store.set('lastVin', S.vin); renderCarCard(); }
+    if (S.vin) { store.set('lastVin', S.vin); renderShowCar(); }
     $('#iVin').textContent = S.vin || 'não informado pelo carro';
   } catch (_) { $('#iVin').textContent = 'não informado pelo carro'; }
 }
@@ -2084,106 +2119,91 @@ function renderRef() {
 setInterval(renderRef, 3000);
 
 /* =================== FOTO, PEÇAS E FUSÍVEIS DO CARRO =================== */
-// Foto: Wikimedia Commons (licenças livres), achada pelo artigo do modelo na Wikipédia em inglês. Só arquivos do Commons, que são todos livres.
-const WIKI = 'https://en.wikipedia.org/w/api.php?format=json&origin=*&';
-const COMMONS = 'https://commons.wikimedia.org/w/api.php?format=json&origin=*&';
-const stripTags = h => { const d = document.createElement('div'); d.innerHTML = h || ''; return (d.textContent || '').replace(/\s+/g, ' ').trim(); };
-const photoKey = c => 'photo:' + c.makeKey + '|' + nrm(c.modelo) + '|' + c.body;
-let PHOTO_BUSY = false;
-async function photoList(c) {
-  const q = brandName(c.marca) + ' ' + titleCase(c.modelo);
-  const s = await getJson(WIKI + 'action=query&list=search&srlimit=3&srsearch=' + encodeURIComponent(q + ' car'));
-  const hit = (s.query.search || []).find(x => nrm(x.title).includes(nrm(c.modelo).split(' ')[0])) || (s.query.search || [])[0];
-  if (!hit) return [];
-  const p = await getJson(WIKI + 'action=query&prop=images|pageimages&piprop=name&pilicense=free&imlimit=80&titles=' + encodeURIComponent(hit.title));
-  const pg = Object.values(p.query.pages)[0] || {};
-  const word = nrm(c.modelo).split(' ')[0];
-  const files = (pg.images || []).map(i => i.title).filter(t => /\.(jpe?g|png|webp)$/i.test(t) && nrm(t).includes(word) && !/logo|interior|engine|motor|dashboard|badge|emblem|\brear\b|\bback\b|cockpit/i.test(t));
-  const score = t => {
-    const n = nrm(t); let sc = 0;
-    if (pg.pageimage && n === nrm('File:' + pg.pageimage)) sc -= 3;
-    if (c.body === 'sedan') sc += /sedan|saloon/.test(n) ? -4 : /hatch|liva/.test(n) ? 3 : 0;
-    if (c.body === 'hatch') sc += /hatch|liva/.test(n) ? -4 : /sedan|saloon/.test(n) ? 3 : 0;
-    const y = +(n.match(/(19|20)\d\d/) || [])[0];
-    if (y && c.ano) sc += Math.min(4, Math.abs(y - c.ano) / 2);
-    if (/front|frente|\bfl\b|vorne/.test(n)) sc -= 1;
-    return sc;
-  };
-  return [...new Set(files)].sort((a, b) => score(a) - score(b)).slice(0, 12);
-}
-async function photoInfo(file) {
-  const j = await getJson(COMMONS + 'action=query&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900&titles=' + encodeURIComponent(file));
-  const pg = Object.values(j.query.pages)[0];
-  if (!pg || pg.missing !== undefined || !pg.imageinfo) return null; // não está no Commons: pode não ser livre
-  const ii = pg.imageinfo[0], m = ii.extmetadata || {};
-  return { src: ii.thumburl || ii.url, page: ii.descriptionurl, artist: stripTags(m.Artist && m.Artist.value) || 'autor desconhecido', lic: stripTags(m.LicenseShortName && m.LicenseShortName.value) || 'licença livre' };
-}
-// foto do próprio carro: reduzida para 1200 px e guardada só neste aparelho
-const myKey = c => 'myPhoto:' + (c ? c.makeKey + '|' + nrm(c.modelo) : 'livre');
-function showMine(c) {
-  const d = store.get(myKey(c), null);
-  $('#ccMineDel').hidden = !d; $('#ccMine').textContent = d ? 'Trocar minha foto' : 'Usar minha foto';
-  if (!d) return false;
-  const box = $('#ccPhoto'), img = $('#ccImg');
-  img.onload = () => box.classList.add('has'); img.onerror = () => box.classList.remove('has');
-  img.src = d; $('#ccNext').hidden = true; $('#ccCredit').textContent = 'Foto do seu carro (fica só neste aparelho).';
-  return true;
-}
-function loadMine(file) {
-  if (!file) return;
-  const url = URL.createObjectURL(file), im = new Image();
-  im.onload = () => {
-    const k = Math.min(1, 1200 / Math.max(im.width, im.height)), cv = document.createElement('canvas');
-    cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
-    cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
-    let q = 0.82, d = cv.toDataURL('image/jpeg', q);
-    while (d.length > 600000 && q > 0.4) { q -= 0.1; d = cv.toDataURL('image/jpeg', q); }
-    try { localStorage.setItem('autoscan.' + myKey(getCar()), JSON.stringify(d)); } catch (_) { $('#ccCredit').textContent = 'Não coube na memória do app. Tente uma foto menor.'; return; }
-    showMine(getCar());
-  };
-  im.onerror = () => { URL.revokeObjectURL(url); $('#ccCredit').textContent = 'Não consegui abrir essa imagem.'; };
-  im.src = url;
-}
-async function carPhoto(step) {
-  const c = getCar(), box = $('#ccPhoto'); if (!box) return;
-  if (showMine(c)) return;
-  if (!c) { box.classList.remove('has'); $('#ccCredit').textContent = ''; $('#ccNext').hidden = true; return; }
-  const key = photoKey(c); let st = store.get(key, null);
-  if (st && !step && st.info) { showPhoto(st); return; }
-  if (PHOTO_BUSY) return; PHOTO_BUSY = true;
-  try {
-    if (!st || !st.list) st = { list: await photoList(c), i: -1 };
-    for (let k = 0; k < st.list.length; k++) {
-      st.i = (st.i + 1) % st.list.length;
-      const info = await photoInfo(st.list[st.i]);
-      if (info) { st.info = info; break; }
-    }
-    store.set(key, st);
-    showPhoto(st);
-  } catch (_) {
-    if (st && st.info || showMine(c)) showPhoto(st); else { box.classList.remove('has'); $('#ccCredit').textContent = 'Sem internet para buscar a foto do modelo. Aparece o desenho do carro.'; }
-  } finally { PHOTO_BUSY = false; }
-}
-function showPhoto(st) {
-  if (showMine(getCar())) return;
-  const box = $('#ccPhoto'), img = $('#ccImg');
-  if (!st || !st.info) { box.classList.remove('has'); $('#ccCredit').textContent = 'Não achei foto de licença livre deste modelo.'; $('#ccNext').hidden = true; return; }
-  img.onload = () => box.classList.add('has'); img.onerror = () => box.classList.remove('has');
-  img.src = st.info.src;
-  $('#ccNext').hidden = !(st.list && st.list.length > 1);
-  $('#ccCredit').innerHTML = `Foto ilustrativa do modelo: ${escHtml(st.info.artist)}, <a href="${escHtml(st.info.page)}" target="_blank" rel="noopener">${escHtml(st.info.lic)}</a>, via Wikimedia Commons.`;
-}
 // Peças originais: catálogo PartSouq pelo chassi (VIN). Só consulta; nada é copiado para o app.
 function partsUrl() { const v = S.vin || store.get('lastVin', ''); return v && v.length === 17 ? 'https://partsouq.com/en/search/all?q=' + v : 'https://partsouq.com/en'; }
-function renderCarCard() {
-  const c = getCar();
-  $('#ccName').textContent = carName();
-  const v = S.vin || store.get('lastVin', '');
-  $('#ccSub').textContent = [c && c.versao, v ? 'chassi ' + v : 'conecte o scanner para ler o chassi (VIN)'].filter(Boolean).join(' · ');
-  const a = $('#ccParts'); a.href = partsUrl();
-  $('#ccPartsHint').textContent = v ? 'Abre o catálogo original da PartSouq já no chassi do seu carro (quando a marca está no catálogo).' : 'Sem o chassi, o catálogo abre na página inicial para você escolher o carro.';
-  carPhoto();
+/* =================== VITRINE (tela inicial) =================== */
+// Foto do próprio carro (recortada ou não) no centro, com brilho na cor escolhida, emblema e medidores ao redor.
+const SH_COLORS = [['#E5303A', 'vermelho'], ['#1FC7AE', 'verde-água'], ['#338CED', 'azul'], ['#E76624', 'laranja'], ['#A855F7', 'roxo'], ['#E8E8E8', 'branco']];
+const myKey = c => 'myPhoto:' + (c ? c.makeKey + '|' + nrm(c.modelo) : 'livre');
+const logoKey = c => 'myLogo:' + (c ? c.makeKey : 'livre');
+// guarda a imagem reduzida; PNG com fundo transparente continua PNG (carro recortado)
+function shrinkImage(file, max, cb) {
+  const url = URL.createObjectURL(file), im = new Image();
+  im.onload = () => {
+    const k = Math.min(1, max / Math.max(im.width, im.height)), cv = document.createElement('canvas');
+    cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+    const g = cv.getContext('2d'); g.drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+    let cut = false;
+    try { const px = g.getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 3; i < px.length; i += 4 * 97) if (px[i] < 200) n++; cut = n > px.length / (4 * 97) * 0.05; } catch (_) {}
+    let d = cut ? cv.toDataURL('image/png') : cv.toDataURL('image/jpeg', 0.85);
+    if (cut && d.length > 1500000) d = cv.toDataURL('image/webp', 0.9);
+    for (let q = 0.75; !cut && d.length > 700000 && q > 0.4; q -= 0.1) d = cv.toDataURL('image/jpeg', q);
+    cb({ d, cut });
+  };
+  im.onerror = () => { URL.revokeObjectURL(url); cb(null); };
+  im.src = url;
 }
+function saveImg(key, v) { try { localStorage.setItem('autoscan.' + key, JSON.stringify(v)); return true; } catch (_) { alert('A imagem não coube na memória do app. Tente uma foto menor.'); return false; } }
+function shColor() { const i = store.get('showColor', 0) % SH_COLORS.length; $('#show').style.setProperty('--glow', SH_COLORS[i][0]); return i; }
+function shGauge(id, label, unit) {
+  let tk = ''; for (let i = 0; i <= 10; i++) { const a = (135 + i * 27) * Math.PI / 180, r1 = i % 5 ? 38 : 35; tk += `<line x1="${(50 + r1 * Math.cos(a)).toFixed(1)}" y1="${(50 + r1 * Math.sin(a)).toFixed(1)}" x2="${(50 + 42 * Math.cos(a)).toFixed(1)}" y2="${(50 + 42 * Math.sin(a)).toFixed(1)}"/>`; }
+  return `<div class="sh-g" id="${id}"><svg viewBox="0 0 100 100"><g class="tk">${tk}</g><path class="arc" d="M20.3 79.7A42 42 0 1 1 79.7 79.7" pathLength="100" stroke-dasharray="0 100"/><text x="50" y="54" class="v">--</text><text x="50" y="72" class="u">${unit}</text></svg><div class="l">${label}</div></div>`;
+}
+function buildShow() {
+  $('#shG1').outerHTML = shGauge('shG1', 'Motor', '°C');
+  $('#shG2').outerHTML = shGauge('shG2', 'Média', 'km/l');
+  $('#shG3').outerHTML = shGauge('shG3', 'Sonda 1', 'V');
+  shColor(); renderShowCar();
+}
+function renderShowCar() {
+  const c = getCar(), ph = store.get(myKey(c), null), lg = store.get(logoKey(c), null);
+  const st = $('#shStage'), img = $('#shImg');
+  if (ph && ph.d) { img.src = ph.d; st.classList.add('has'); st.classList.toggle('cut', !!ph.cut); }
+  else { img.removeAttribute('src'); st.classList.remove('has', 'cut'); }
+  $('#shPhotoDel').hidden = !ph;
+  const brand = c ? brandName(c.marca) : (carName().split(' ')[0] || 'AUTOSCAN');
+  $('#shLogo').innerHTML = lg ? `<img src="${lg.d}" alt="${escHtml(brand)}">` : `<span style="font-size:${brand.length > 8 ? 13 : brand.length > 5 ? 17 : 22}px">${escHtml(brand.toUpperCase())}</span>`;
+  $('#shName').textContent = carName();
+  $('#shParts').href = partsUrl();
+}
+function shSet(id, v, max, min, txt) {
+  const el = $('#' + id); if (!el) return;
+  el.querySelector('.v').textContent = txt;
+  el.querySelector('.arc').setAttribute('stroke-dasharray', `${v === null ? 0 : (Math.min(1, Math.max(0, (v - min) / (max - min))) * 100).toFixed(1)} 100`);
+}
+function renderShow(fn) {
+  if (!$('#show')) return;
+  const now = new Date();
+  $('#shClock').textContent = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  $('#shDate').textContent = now.toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' });
+  const tmp = fresh('05', 30000), s1 = fresh('14', 15000), spd = fresh('0D'), ecu = fresh('42', 30000) ?? fresh('RV', 30000);
+  shSet('shG1', tmp, 120, 40, tmp === null ? '--' : fmtNum(tmp));
+  const F = DATA.sinceFill, FL = (F.rawL || 0) * CFG.k, avg = F.km > 1 && FL > 0.05 ? F.km / FL : null;
+  shSet('shG2', avg, 20, 0, avg === null ? '--' : fmtNum(avg, 1));
+  shSet('shG3', s1, 1, 0, s1 === null ? '--' : fmtNum(s1, 2));
+  $('#shG1').classList.toggle('hot', tmp !== null && AL.tempWarn > 0 && tmp >= AL.tempWarn);
+  // viagem: a viagem aberta ou, sem ela, o trajeto de hoje
+  const D = dayGet(), useT = T.active, km = useT ? T.km || 0 : D.km, L = (useT ? T.rawL || 0 : D.rawL) * CFG.k;
+  $('#shTripT').textContent = useT ? 'Viagem' : 'Hoje';
+  $('#shTripV').innerHTML = (km > 0.3 && L > 0.03 ? fmtNum(km / L, 1) : '--') + '<small>km/l</small>';
+  $('#shTripS').textContent = `${fmtNum(km, 1)} km · ${fmtNum(L, 1)} L`;
+  $('#shSpd').textContent = spd === null ? '0' : fmtNum(spd);
+  $('#shSpd').classList.toggle('off', spd === null);
+  let cv = '--,-', cs = '';
+  if (!S.connected) cs = 'Conecte o scanner';
+  else if (S.waiting) cs = 'Aguardando o carro…';
+  else if (!S.polling) cs = 'Leitura parada';
+  else if (fn && fn.off) cs = 'Motor desligado';
+  else if (fn && fn.cut) { cv = '∞'; cs = 'Injeção cortada'; }
+  else if (fn && fn.spd >= 5) { cv = fmtNum(fn.spd / (fn.lps * 3600), 1); cs = 'Agora'; }
+  else if (fn) { cv = fmtNum(fn.lps * 3600, 2); cs = 'Parado · L/h'; }
+  else cs = 'Lendo…';
+  $('#shCon').textContent = cv; $('#shConU').textContent = /L\/h/.test(cs) ? 'L/H' : 'KM/L'; $('#shConS').textContent = cs;
+  $('#shObd').className = 'sh-obd ' + (S.connected ? (S.waiting ? 'busy' : 'ok') : '');
+  $('#shObd').title = S.connected ? 'OBD conectado' : 'OBD desconectado';
+  $('#shBat').textContent = ecu === null ? '' : fmtNum(ecu, 1) + ' V';
+}
+
 // Fusíveis do Etios (1ª geração, 2012 a 2017), conforme o manual do proprietário de 2015. Confira na tampa da caixa do seu carro.
 const FUSES_ETIOS = [
   ['Compartimento do motor', [['1', '50 A', 'Direção elétrica'], ['2', '30 A', 'Ventoinha do radiador'], ['3', '50 A', 'ABS nº 1'], ['4', '10 A', 'Faróis de neblina e painel (com neblina)'], ['5', '25 A', 'ABS nº 2'], ['6', '15 A', 'Luz interna, porta-malas, controle remoto, som e painel'], ['7', '10 A', 'Farol esquerdo'], ['8', '10 A', 'Farol direito'], ['9', '30 A', 'Motor de partida'], ['10 a 12', '10, 20 e 30 A', 'Reserva']]],
@@ -3400,7 +3420,7 @@ function carSave() {
   $('#carDlg').close(); carChanged();
   log('in', 'Carro escolhido: ' + carName() + (c.disp ? ` (cilindrada ${fmtNum(c.disp, 1)} L ajustada no consumo)` : ''));
 }
-function carChanged() { renderCarCard(); renderVxSpec(); buildVx(); buildDx(); renderDx(); FAB.repo = ''; FAB.cmds = []; FAB.ok = []; renderFab(); fabPreview(); }
+function carChanged() { renderShowCar(); renderVxSpec(); buildVx(); buildDx(); renderDx(); FAB.repo = ''; FAB.cmds = []; FAB.ok = []; renderFab(); fabPreview(); }
 
 $('#ckName').onclick = openCarDlg;
 $('#carMk').onchange = () => carMkChange(); $('#carMd').onchange = () => carMdChange(); $('#carVr').onchange = carPreview; $('#carYr').oninput = carPreview;
@@ -3417,7 +3437,7 @@ function renderCockpit(fn) {
   st.className = 'ck-status ' + stCls; st.lastElementChild.textContent = stTxt;
   const now = new Date();
   $('#ckClock').textContent = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) + ' · ' + now.toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' });
-  renderVx(); renderVxHud(fn);
+  renderVx(); renderVxHud(fn); renderShow(fn);
   if (document.querySelector('#tab-dtc.active') || DX.busy) renderDx();
   if ((S.vin || '') !== (VX.vin || '') || S.supported.size !== VX.ns) { VX.vin = S.vin; VX.ns = S.supported.size; renderVxSpec(); }
 }
@@ -3721,16 +3741,17 @@ function renderDx() {
 }
 
 let ckWake = null;
-async function ckFull(on) {
-  $('#cockpit').classList.toggle('ck-full', on);
+async function ckFull(on, el = $('#cockpit')) {
+  document.querySelectorAll('.ck-full').forEach(x => x !== el && x.classList.remove('ck-full'));
+  el.classList.toggle('ck-full', on);
   try {
     if (on) { await document.documentElement.requestFullscreen?.(); try { await screen.orientation?.lock?.('landscape'); } catch (_) {} ckWake = await navigator.wakeLock?.request('screen'); }
     else { try { screen.orientation?.unlock?.(); } catch (_) {} if (document.fullscreenElement) await document.exitFullscreen(); await ckWake?.release(); ckWake = null; }
   } catch (_) {}
 }
 $('#ckFullBtn').onclick = () => ckFull(!$('#cockpit').classList.contains('ck-full'));
-document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && $('#cockpit').classList.contains('ck-full')) ckFull(false); });
-document.addEventListener('visibilitychange', async () => { if (document.visibilityState === 'visible' && $('#cockpit').classList.contains('ck-full')) { try { ckWake = await navigator.wakeLock?.request('screen'); } catch (_) {} } });
+document.addEventListener('fullscreenchange', () => { const f = document.querySelector('.ck-full'); if (!document.fullscreenElement && f) ckFull(false, f); });
+document.addEventListener('visibilitychange', async () => { if (document.visibilityState === 'visible' && document.querySelector('.ck-full')) { try { ckWake = await navigator.wakeLock?.request('screen'); } catch (_) {} } });
 
 /* =================== ALERTAS DE ANOMALIA =================== */
 // As mesmas regras existem no código nativo (AlertEngine.java) para quando o app está em segundo plano.
@@ -3848,19 +3869,23 @@ $('#alTest').onclick = () => {
 };
 alertForm(); renderAlertList();
 
-buildVx(); buildDx(); renderDx();
+buildVx(); buildDx(); renderDx(); buildShow();
 buildDash(); renderDash(); setInterval(renderDash, 500);
 
 renderMetrics(); setEnabled(); C.env = envCheck(); compatPreview();
 document.querySelector('nav button[data-tab="compat"]').addEventListener('click', compatPreview);
 document.querySelector('nav button[data-tab="live"]').addEventListener('click', () => { fabPreview(); renderRef(); });
 $('#btnFab').onclick = fabScan;
-$('#ccFuses').onclick = openFuses; $('#fuseClose').onclick = () => $('#fuseDlg').close();
-$('#ccNext').onclick = () => carPhoto(true);
-$('#ccMine').onclick = () => $('#ccFile').click();
-$('#ccFile').onchange = e => { loadMine(e.target.files[0]); e.target.value = ''; };
-$('#ccMineDel').onclick = () => { store.set(myKey(getCar()), null); $('#ccImg').removeAttribute('src'); $('#ccPhoto').classList.remove('has'); carPhoto(); showMine(getCar()); };
-renderCarCard();
+$('#shFuses').onclick = openFuses; $('#fuseClose').onclick = () => $('#fuseDlg').close();
+$('#shPhoto').onclick = $('#shStage').onclick = () => $('#shFile').click();
+$('#shFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) shrinkImage(f, 1400, r => { if (r && saveImg(myKey(getCar()), r)) renderShowCar(); }); };
+$('#shPhotoDel').onclick = e => { e.stopPropagation(); if (confirm('Tirar a foto do carro?')) { store.set(myKey(getCar()), null); store.set(logoKey(getCar()), null); renderShowCar(); } };
+$('#shLogo').onclick = () => $('#shLogoFile').click();
+$('#shLogoFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) shrinkImage(f, 400, r => { if (r && saveImg(logoKey(getCar()), r)) renderShowCar(); }); };
+$('#shColor').onclick = () => { store.set('showColor', (store.get('showColor', 0) + 1) % SH_COLORS.length); const i = shColor(); $('#shColor').title = 'Cor do brilho: ' + SH_COLORS[i][1]; };
+$('#shFull').onclick = () => ckFull(!$('#show').classList.contains('ck-full'), $('#show'));
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => document.querySelector(`nav button[data-tab="${b.dataset.go}"]`).click());
+
 if (location.protocol === 'https:' && !NATIVE) {
   const ln = document.createElement('link'); ln.rel = 'manifest'; ln.href = 'manifest.webmanifest'; document.head.appendChild(ln);
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
