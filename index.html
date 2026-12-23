@@ -268,10 +268,14 @@ canvas.lchart{width:100%;height:200px;display:block;cursor:crosshair;touch-actio
 .chk .fix{color:var(--text);margin-top:4px}
 th.r,td.r{text-align:right}
 .tablewrap{overflow-x:auto}
+.ff-wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:12px}.ff{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:10px 14px 14px;border:1px solid var(--line2);border-radius:12px;min-width:0}.ff legend{padding:0 6px;font-weight:600;font-size:14px}.ff label{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--muted);min-width:0}.ff input{width:100%;min-width:0}#fLeftBox[hidden]{display:none}
+.fills i{display:none;font-style:normal;color:var(--dim);font-size:11px}.fills [data-del]{padding:4px 9px}.trips .mix{display:block;font-size:12px;font-weight:400;color:var(--muted)}
 .trip-tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.trip-tools[hidden]{display:none}.trip-tools select{flex:1 1 160px}
 @media (max-width:600px){.trip-tools select{flex-basis:100%}.trip-tools .btn{flex:1}
+.fills,.fills tbody{display:block}.fills thead{display:none}.fills i{display:inline}.fills tr{display:grid;grid-template-columns:auto auto 1fr auto;gap:3px 14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.fills td{display:block;border:0;padding:0;height:auto;font-size:13px}
+.fills td:nth-child(1){grid-column:1/4;grid-row:1;color:var(--text);font-weight:600;font-size:14px}.fills td:nth-child(5){grid-column:4;grid-row:1;text-align:right;color:var(--text);font-weight:600;font-size:14px}.fills td:nth-child(3){grid-column:1/4;grid-row:2}.fills td:nth-child(7){grid-column:4;grid-row:2/4;justify-self:end}.fills td:nth-child(7) .btn{min-width:44px;min-height:40px}.fills td:nth-child(2){grid-column:1;grid-row:3}.fills td:nth-child(4){grid-column:2;grid-row:3}.fills td:nth-child(6){grid-column:3;grid-row:3}
 .trips,.trips tbody{display:block}.trips thead{display:none}.trips tr{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}.trips td{display:block;border:0;padding:0;height:auto;white-space:nowrap}
-.trips td:nth-child(1){grid-column:1/4;grid-row:1;color:var(--text);font-weight:600}.trips td:nth-child(5){grid-column:4;grid-row:1;text-align:right;color:var(--text);font-weight:600}.trips td:nth-child(n+2):not(:nth-child(5)){grid-row:2;font-size:13px}.trips td:nth-child(6){grid-column:4;text-align:right}.trips td[data-u]::after{content:" " attr(data-u);color:var(--dim);font-size:11px}}
+.trips td:nth-child(1){grid-column:1/4;grid-row:1;color:var(--text);font-weight:600}.trips td:nth-child(5){grid-column:4;grid-row:1;text-align:right;color:var(--text);font-weight:600}.trips td:nth-child(n+2):not(:nth-child(5)){grid-row:2;font-size:13px}.trips td:nth-child(6){grid-column:4;text-align:right}.trips td:nth-child(1){white-space:normal}.trips td[data-u]::after{content:" " attr(data-u);color:var(--dim);font-size:11px}}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;height:48px;padding:0 12px;border-bottom:1px solid var(--line)}
 th{color:var(--muted);font-weight:500;font-size:12px;height:40px}
@@ -513,7 +517,7 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
 </head>
 <body>
 <header>
-  <div class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="#1c2934" stroke-width="3.5" stroke-dasharray="56.5 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><circle cx="16" cy="16" r="12" fill="none" stroke="#1FC7AE" stroke-width="3.5" stroke-dasharray="38 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><path d="M16 16l5-5" stroke="#F4B942" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="16" r="2.2" fill="#F4B942"/></svg><h1>AutoScan OBD<small id="verTag">WEB 0.16</small></h1></div>
+  <div class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="#1c2934" stroke-width="3.5" stroke-dasharray="56.5 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><circle cx="16" cy="16" r="12" fill="none" stroke="#1FC7AE" stroke-width="3.5" stroke-dasharray="38 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><path d="M16 16l5-5" stroke="#F4B942" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="16" r="2.2" fill="#F4B942"/></svg><h1>AutoScan OBD<small id="verTag">WEB 0.17</small></h1></div>
   <span class="badge-sim" id="simBadge">SIMULADO<span class="hide-m"> — DADOS FICTÍCIOS</span></span>
   <span class="chip" id="connChip"><span class="dot"></span><span id="connText">Desconectado</span></span>
 </header>
@@ -839,14 +843,15 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
   <div class="cols" style="margin-top:16px">
     <div class="card"><h2>Ajustes do cálculo</h2>
       <div class="form">
-        <label>Etanol no tanque: <b id="ethLbl" style="color:var(--text)"></b><input type="range" id="cfgEth" min="0" max="100" step="5"></label>
-        <label>Preço por litro (R$)<input type="number" id="cfgPrice" step="0.01" min="0"></label>
+        <label>Etanol no tanque: <b id="ethLbl" style="color:var(--text)"></b><input type="range" id="cfgEth" min="0" max="100" step="1"></label>
+        <label>Preço do etanol (R$/L)<input type="number" id="cfgPE" step="0.01" min="0"></label>
+        <label>Preço da gasolina (R$/L)<input type="number" id="cfgPG" step="0.01" min="0"></label>
         <label>Capacidade do tanque (L)<input type="number" id="cfgTank" step="1" min="10"></label>
         <label>Cilindrada do motor (L)<input type="number" id="cfgDisp" step="0.001" min="0.5"></label>
         <label>Eficiência volumétrica<input type="number" id="cfgVe" step="0.01" min="0.3" max="1.2"></label>
         <label>Fator de calibração<input type="number" id="cfgK" step="0.01" min="0.3" max="3"></label>
       </div>
-      <p class="muted small">Etanol no tanque: 0% = só gasolina comum, 100% = só etanol. Ele se atualiza sozinho quando você registra um abastecimento de tanque cheio. Cilindrada: o padrão é 1,5 (Etios); em outro carro, coloque a do seu motor (ex.: 1.0, 1.6). Eficiência volumétrica: deixe como está. O fator de calibração é ajustado pelos abastecimentos.</p>
+      <p class="muted small">Etanol no tanque: 0% = só gasolina comum, 100% = só etanol. A mistura e os preços se atualizam sozinhos quando você registra um abastecimento. <span id="cfgAvg"></span> Cilindrada: o padrão é 1,5 (Etios); em outro carro, coloque a do seu motor (ex.: 1.0, 1.6). Eficiência volumétrica: deixe como está. O fator de calibração é ajustado pelos abastecimentos.</p>
     </div>
     <div class="card"><h2>Viagens salvas</h2><div class="trip-tools" id="tripTools" hidden><select id="tripPer" aria-label="Período das viagens"></select><button class="btn sec" id="tripPdf">Exportar PDF</button><button class="btn sec" id="tripCsv">Exportar CSV</button></div><div id="tripHist" class="muted">Nenhuma viagem salva.</div></div>
   </div>
@@ -899,16 +904,19 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
     <div class="form">
       <label>Data<input type="date" id="fDate"></label>
       <label>Hodômetro (km do painel)<input type="number" id="fOdo" min="0" step="1"></label>
-      <label>Litros abastecidos<input type="number" id="fLit" min="0" step="0.01"></label>
-      <label>Preço por litro (R$)<input type="number" id="fPrice" min="0" step="0.01"></label>
-      <label>Combustível<select id="fType"><option value="gasolina">Gasolina comum</option><option value="etanol">Etanol</option></select></label>
-      <label style="flex-direction:row;align-items:center;gap:8px;color:var(--text)"><input type="checkbox" id="fFull" checked style="width:auto"> Encheu o tanque</label>
     </div>
+    <p class="muted small" style="margin:16px 0 8px">Preencha só o que você colocou. Com dois campos, o app calcula o terceiro.</p>
+    <div class="ff-wrap" id="fBlocks"></div>
+    <div class="form" style="margin-top:14px">
+      <label style="flex-direction:row;align-items:center;gap:8px;color:var(--text)"><input type="checkbox" id="fFull" checked style="width:auto"> Encheu o tanque</label>
+      <label id="fLeftBox" hidden>Ponteiro antes de abastecer<select id="fLeft"><option value="0.1">Na reserva</option><option value="0.25">1/4 do tanque</option><option value="0.5">Meio tanque</option><option value="0.75">3/4 do tanque</option></select></label>
+    </div>
+    <div id="fSum" style="margin-top:12px" aria-live="polite"></div>
     <div class="row" style="margin-top:14px"><button class="btn" id="btnFill">Salvar abastecimento</button></div>
     <div id="calibBox" style="margin-top:14px"></div>
     <p class="muted small">O consumo real (km/l) aparece a partir do segundo abastecimento de <b>tanque cheio</b>. A calibração só é sugerida se o AutoScan registrou praticamente todos os km rodados entre os dois tanques cheios.</p>
   </div>
-  <div class="card"><h2>Histórico de abastecimentos</h2><div id="fillHist" class="muted">Nenhum abastecimento registrado.</div></div>
+  <div class="card"><h2>Histórico de abastecimentos</h2><div class="trip-tools" id="fillTools" hidden><select id="fillPer" aria-label="Período dos abastecimentos"></select><button class="btn sec" id="fillPdf">Exportar PDF</button><button class="btn sec" id="fillCsv">Exportar CSV</button></div><div id="fillHist" class="muted">Nenhum abastecimento registrado.</div></div>
   <div class="card"><h2>Cópia de segurança</h2>
     <p class="muted small" style="margin-top:0">Viagens, abastecimentos e ajustes ficam guardados neste navegador, neste aparelho. Baixe uma cópia de vez em quando, ou para levar os dados para o celular.</p>
     <div class="row"><button class="btn sec" id="btnBackup">Baixar cópia (.json)</button><button class="btn sec" id="btnRestore">Restaurar cópia…</button><input type="file" id="fileRestore" accept=".json,application/json" hidden></div>
@@ -1033,7 +1041,7 @@ const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hex2 = n => n.toString(16).toUpperCase().padStart(2, '0');
 const SPP = '00001101-0000-1000-8000-00805f9b34fb';
-const APP_VER = '0.16.0';
+const APP_VER = '0.17.0';
 document.getElementById('footVer').textContent = APP_VER;
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const Obd = NATIVE ? window.Capacitor.Plugins.Obd : null;
@@ -2766,14 +2774,27 @@ const saveAll = () => { store.set('cfg', CFG); store.set('trips', DATA.trips); s
 const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const hms = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + 'h' : '') + String(m).padStart(h ? 2 : 1, '0') + 'min' + (h ? '' : ' ' + String(x).padStart(2, '0') + 's'); };
 
+// preço médio do litro no tanque, pela mistura de etanol e gasolina
+const priceOf = t => +(t.eth / 100 * t.pE + (1 - t.eth / 100) * t.pG).toFixed(3);
+const syncPrice = () => { CFG.price = priceOf(CFG); };
+// último preço pago por tipo de combustível, nos abastecimentos
+const lastPrice = type => { let r = 0, k = ''; for (const x of DATA.fills) for (const p of (x.parts || [x])) if (p.type === type && p.price > 0 && x.date + String(x.odo).padStart(9, '0') >= k) { k = x.date + String(x.odo).padStart(9, '0'); r = p.price; } return r; };
+// até a 0.16 havia um preço só: separa por combustível usando os abastecimentos já registrados
+function priceMigrate() {
+  if (CFG.pE > 0 && CFG.pG > 0) { syncPrice(); return; }
+  const e = lastPrice('etanol'), g = lastPrice('gasolina'), p = CFG.price || CFG_DEF.price, main = CFG.eth >= 50;
+  CFG.pE = e || (main ? p : +((g || p) * .7).toFixed(2)); CFG.pG = g || (main ? Math.max(CFG_DEF.price, p) : p); syncPrice(); saveAll();
+}
+priceMigrate();
 function cfgToForm() {
   $('#cfgEth').value = CFG.eth; $('#ethLbl').textContent = CFG.eth + '%';
-  $('#cfgPrice').value = CFG.price; $('#cfgTank').value = CFG.tank; $('#cfgDisp').value = CFG.disp; $('#cfgVe').value = CFG.ve; $('#cfgK').value = CFG.k;
+  $('#cfgPE').value = CFG.pE; $('#cfgPG').value = CFG.pG; cfgAvg(); $('#cfgTank').value = CFG.tank; $('#cfgDisp').value = CFG.disp; $('#cfgVe').value = CFG.ve; $('#cfgK').value = CFG.k;
 }
-for (const [id, key] of [['cfgEth', 'eth'], ['cfgPrice', 'price'], ['cfgTank', 'tank'], ['cfgDisp', 'disp'], ['cfgVe', 've'], ['cfgK', 'k']]) {
+const cfgAvg = () => { $('#cfgAvg').innerHTML = `Preço médio do litro no seu tanque: <b>${brl(CFG.price)}</b>.`; };
+for (const [id, key] of [['cfgEth', 'eth'], ['cfgPE', 'pE'], ['cfgPG', 'pG'], ['cfgTank', 'tank'], ['cfgDisp', 'disp'], ['cfgVe', 've'], ['cfgK', 'k']]) {
   $('#' + id).addEventListener('input', () => {
     const v = parseFloat($('#' + id).value);
-    if (!isNaN(v) && v >= 0) { CFG[key] = v; saveAll(); }
+    if (!isNaN(v) && v >= 0) { CFG[key] = v; syncPrice(); saveAll(); cfgAvg(); }
     $('#ethLbl').textContent = CFG.eth + '%';
     renderTrip();
   });
@@ -2830,8 +2851,8 @@ function renderTrip() {
     tripCard('Consumo agora', inst, instU, instN) +
     tripCard('Consumo médio', L > 0.01 && km > 0.1 ? fmtNum(km / L, 1) : '—', 'km/l', 'estimado') +
     tripCard('Distância', fmtNum(km, 2), 'km', 'pela velocidade do carro') +
-    tripCard('Combustível gasto', fmtNum(L, 2), 'L', 'estimado') +
-    tripCard('Custo', brl(L * CFG.price), '', fmtNum(CFG.price, 2) + ' R$/L') +
+    tripCard('Combustível gasto', fmtNum(L, 2), 'L', CFG.eth > 0 && CFG.eth < 100 ? `${fmtNum(L * CFG.eth / 100, 2)} L etanol + ${fmtNum(L * (1 - CFG.eth / 100), 2)} L gasolina` : CFG.eth ? 'etanol, estimado' : 'gasolina, estimado') +
+    tripCard('Custo', brl(L * CFG.price), '', fmtNum(CFG.price, 2) + ' R$/L' + (CFG.eth > 0 && CFG.eth < 100 ? ', média da mistura' : '')) +
     tripCard('Tempo rodando', secs ? hms(secs) : '—', '', '') +
     tripCard('Velocidade média', secs > 30 ? fmtNum(km / (secs / 3600), 0) : '—', 'km/h', '') +
     tripCard('Marcha lenta', T.idle ? hms(T.idle) : '—', '', secs ? fmtNum(100 * T.idle / secs, 0) + '% do tempo' : '');
@@ -2846,24 +2867,28 @@ function saveTrip(tr, interrupted) {
 }
 /* --- exportar viagens --- */
 const TRIP_PER = { tudo: 'Todas', d7: 'Últimos 7 dias', d30: 'Últimos 30 dias', mes: 'Este mês', ant: 'Mês passado' };
-function tripsOf(per) {
+function perRange(per) {
   const n = new Date(), day = new Date(n.getFullYear(), n.getMonth(), n.getDate());
-  const [a, b] = per === 'mes' ? [new Date(n.getFullYear(), n.getMonth(), 1), null] : per === 'ant' ? [new Date(n.getFullYear(), n.getMonth() - 1, 1), new Date(n.getFullYear(), n.getMonth(), 1)] : per[0] === 'd' ? [new Date(day.getFullYear(), day.getMonth(), day.getDate() - per.slice(1) + 1), null] : [null, null];
-  return DATA.trips.filter(t => { const d = new Date(t.date); return (!a || d >= a) && (!b || d < b); });
+  return per === 'mes' ? [new Date(n.getFullYear(), n.getMonth(), 1), null] : per === 'ant' ? [new Date(n.getFullYear(), n.getMonth() - 1, 1), new Date(n.getFullYear(), n.getMonth(), 1)] : per[0] === 'd' ? [new Date(day.getFullYear(), day.getMonth(), day.getDate() - per.slice(1) + 1), null] : [null, null];
+}
+function tripsOf(per) {
+  const [a, b] = perRange(per); return DATA.trips.filter(t => { const d = new Date(t.date); return (!a || d >= a) && (!b || d < b); });
 }
 // totais sem as viagens do simulador
 function tripSum(list) { const r = list.filter(t => !t.sim), s = k => r.reduce((x, t) => x + (t[k] || 0), 0); return { n: r.length, km: s('km'), L: s('L'), cost: s('cost'), secs: s('secs'), idle: s('idle') }; }
 const tripWhen = t => { const d = new Date(t.date); return [d.toLocaleDateString('pt-BR'), d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })]; };
-const tripNote = t => [t.sim ? 'simulada' : '', t.interrupted ? 'interrompida' : ''].filter(Boolean).join(', ');
+const tripMix = t => `${fmtNum(t.L * t.eth / 100, 2)} L etanol + ${fmtNum(t.L * (1 - t.eth / 100), 2)} L gasolina`;
+const csvQ = s => /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+const tripNote = t => [t.eth > 0 && t.eth < 100 ? t.eth + '% etanol' : '', t.sim ? 'simulada' : '', t.interrupted ? 'interrompida' : ''].filter(Boolean).join(', ');
 const hm = s => { const m = Math.round(s / 60), h = Math.floor(m / 60); return h ? h + 'h' + String(m % 60).padStart(2, '0') : m + ' min'; };
 function tripCsv(list) {
-  const n = (v, d) => v.toFixed(d).replace('.', ','), rows = [['Data', 'Início', 'Carro', 'Distância (km)', 'Combustível (L)', 'Consumo (km/l)', 'Custo (R$)', 'Duração (min)', 'Marcha lenta (min)', 'Velocidade média (km/h)', 'Etanol no tanque (%)', 'Observação']];
-  const q = s => /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s, car = carName();
-  for (const t of list) rows.push([...tripWhen(t), q(car), n(t.km, 2), n(t.L, 2), t.L > 0.01 ? n(t.km / t.L, 1) : '', n(t.cost, 2), n(t.secs / 60, 1), n((t.idle || 0) / 60, 1), t.secs > 30 ? n(t.km / (t.secs / 3600), 1) : '', t.eth ?? '', tripNote(t)]);
+  const n = (v, d) => v.toFixed(d).replace('.', ','), rows = [['Data', 'Início', 'Carro', 'Distância (km)', 'Combustível (L)', 'Consumo (km/l)', 'Custo (R$)', 'Duração (min)', 'Marcha lenta (min)', 'Velocidade média (km/h)', 'Etanol no tanque (%)', 'Etanol (L)', 'Gasolina (L)', 'Observação']];
+  const car = csvQ(carName()), mix = (t, e) => t.eth == null ? '' : n(t.L * (e ? t.eth : 100 - t.eth) / 100, 2);
+  for (const t of list) rows.push([...tripWhen(t), car, n(t.km, 2), n(t.L, 2), t.L > 0.01 ? n(t.km / t.L, 1) : '', n(t.cost, 2), n(t.secs / 60, 1), n((t.idle || 0) / 60, 1), t.secs > 30 ? n(t.km / (t.secs / 3600), 1) : '', t.eth ?? '', mix(t, 1), mix(t, 0), tripNote(t)]);
   return rows.map(r => r.join(';')).join('\r\n') + '\r\n';
 }
 // PDF simples escrito à mão (A4, Helvetica), sem biblioteca. Devolve texto binário (1 caractere = 1 byte).
-function tripPdf(list, per) {
+function pdfDoc({ title, per, dates, box, cols, rows, foot }) {
   const W1252 = { '–': '\x96', '—': '\x97', '•': '\x95', '’': '\x92', '“': '\x93', '”': '\x94' };
   const enc = s => String(s).replace(/[\u202f\u00a0]/g, ' ').replace(/[–—•’“”]/g, c => W1252[c]).replace(/[^\x00-\xff]/g, '?').replace(/[\\()]/g, '\\$&');
   const cw = c => /[0-9$_#?]/.test(c) ? 556 : /[ .,:;/!|]/.test(c) ? 278 : /[-()r]/.test(c) ? 333 : /[ijlI]/.test(c) ? 222 : c === 'm' ? 833 : /[ckszxyv]/.test(c) ? 500 : /[A-Z]/.test(c) ? 700 : c === '%' ? 889 : 556;
@@ -2871,26 +2896,32 @@ function tripPdf(list, per) {
   const pages = []; let o, y; const X0 = 40, X1 = 555;
   const text = (x, yy, s, z = 9, b = 0, col = '.13 .16 .2', right = 0) => { o.push(`BT /F${b ? 2 : 1} ${z} Tf ${col} rg ${(right ? x - wid(s, z) * (b ? 1.04 : 1) : x).toFixed(1)} ${yy.toFixed(1)} Td (${enc(s)}) Tj ET`); };
   const rect = (x, yy, w, h, col) => o.push(`${col} rg ${x} ${yy.toFixed(1)} ${w} ${h} re f`);
-  const S = tripSum(list), G = '.42 .47 .54', dates = list.map(t => +new Date(t.date)), dm = v => new Date(v).toLocaleDateString('pt-BR');
-  const cols = [['Data', 40, 0], ['Início', 100, 0], ['km', 188, 1], ['Litros', 240, 1], ['km/l', 288, 1], ['Custo', 350, 1], ['Duração', 405, 1], ['km/h', 447, 1], ['Observação', 462, 0]];
+  const G = '.42 .47 .54', dm = v => new Date(v).toLocaleDateString('pt-BR');
   const head = () => { rect(X0 - 6, y - 5, X1 - X0 + 12, 18, '.9 .95 .945'); for (const [t, x, r] of cols) text(x, y, t, 8.5, 1, '.05 .35 .31', r); y -= 19; };
   const page = () => { o = []; pages.push(o); y = 800; };
-  page(); rect(0, 768, 595, 74, '.04 .07 .09'); text(X0, 806, 'Relatório de viagens', 18, 1, '1 1 1'); text(X0, 786, carName(), 10.5, 0, '.75 .82 .86'); text(X1, 806, 'AutoScan OBD', 11, 1, '.12 .78 .68', 1); text(X1, 786, 'Emitido em ' + new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }), 9, 0, '.75 .82 .86', 1);
-  y = 744; text(X0, y, `${TRIP_PER[per]}${list.length ? ' • ' + dm(Math.min(...dates)) + ' a ' + dm(Math.max(...dates)) : ''}`, 10, 0, G);
-  const box = [['Viagens', String(S.n)], ['Distância', fmtNum(S.km, 1) + ' km'], ['Combustível', fmtNum(S.L, 1) + ' L'], ['Consumo médio', S.L > 0.01 ? fmtNum(S.km / S.L, 1) + ' km/l' : '-'], ['Custo', brl(S.cost)], ['Tempo rodando', hm(S.secs)]];
+  page(); rect(0, 768, 595, 74, '.04 .07 .09'); text(X0, 806, title, 18, 1, '1 1 1'); text(X0, 786, carName(), 10.5, 0, '.75 .82 .86'); text(X1, 806, 'AutoScan OBD', 11, 1, '.12 .78 .68', 1); text(X1, 786, 'Emitido em ' + new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }), 9, 0, '.75 .82 .86', 1);
+  y = 744; text(X0, y, `${per}${dates.length ? ' • ' + dm(Math.min(...dates)) + ' a ' + dm(Math.max(...dates)) : ''}`, 10, 0, G);
   box.forEach(([t, v], i) => { const x = X0 + i % 3 * 173, yy = 690 - (i / 3 | 0) * 50; rect(x, yy, 165, 42, '.955 .965 .975'); text(x + 10, yy + 27, t, 8.5, 0, G); text(x + 10, yy + 10, v, 14, 1); });
   y = 612; head();
-  for (const [i, t] of list.entries()) {
+  for (const [i, v] of rows.entries()) {
     if (y < 52) { page(); head(); }
     if (i % 2) rect(X0 - 6, y - 5, X1 - X0 + 12, 16, '.975 .98 .985');
-    const [d, h] = tripWhen(t), v = [d, h, fmtNum(t.km, 1), fmtNum(t.L, 2), t.L > 0.01 ? fmtNum(t.km / t.L, 1) : '-', brl(t.cost), hm(t.secs), t.secs > 30 ? fmtNum(t.km / (t.secs / 3600), 0) : '-', tripNote(t)];
     v.forEach((s, k) => s && text(cols[k][1], y, s, 9, 0, undefined, cols[k][2])); y -= 16;
   }
-  pages.forEach((p, i) => { o = p; text(X0, 26, 'Consumo e custo estimados pelo AutoScan a partir dos sensores do carro.' + (list.some(t => t.sim) ? ' Viagens simuladas não entram nos totais.' : ''), 7.5, 0, G); text(X1, 26, `Página ${i + 1} de ${pages.length}`, 7.5, 0, G, 1); });
+  pages.forEach((p, i) => { o = p; text(X0, 26, foot, 7.5, 0, G); text(X1, 26, `Página ${i + 1} de ${pages.length}`, 7.5, 0, G, 1); });
   const objs = ['<< /Type /Catalog /Pages 2 0 R >>', `<< /Type /Pages /Kids [${pages.map((_, i) => 5 + i * 2 + ' 0 R').join(' ')}] /Count ${pages.length} >>`, ...['Helvetica', 'Helvetica-Bold'].map(f => `<< /Type /Font /Subtype /Type1 /BaseFont /${f} /Encoding /WinAnsiEncoding >>`)];
   pages.forEach((p, i) => { const st = p.join('\n'); objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6 + i * 2} 0 R >>`, `<< /Length ${st.length} >>\nstream\n${st}\nendstream`); });
   let out = '%PDF-1.4\n%\xe2\xe3\xcf\xd3\n'; const off = objs.map((b, i) => { const p = out.length; out += `${i + 1} 0 obj\n${b}\nendobj\n`; return p; }), xr = out.length;
   return out + `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${off.map(p => String(p).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+}
+function tripPdf(list, per) {
+  const S = tripSum(list);
+  return pdfDoc({
+    title: 'Relatório de viagens', per: TRIP_PER[per], dates: list.map(t => +new Date(t.date)),
+    box: [['Viagens', String(S.n)], ['Distância', fmtNum(S.km, 1) + ' km'], ['Combustível', fmtNum(S.L, 1) + ' L'], ['Consumo médio', S.L > 0.01 ? fmtNum(S.km / S.L, 1) + ' km/l' : '-'], ['Custo', brl(S.cost)], ['Tempo rodando', hm(S.secs)]],
+    cols: [['Data', 40, 0], ['Início', 98, 0], ['km', 162, 1], ['Litros', 205, 1], ['km/l', 245, 1], ['Custo', 302, 1], ['Duração', 350, 1], ['km/h', 385, 1], ['Observação', 396, 0]],
+    rows: list.map(t => [...tripWhen(t), fmtNum(t.km, 1), fmtNum(t.L, 2), t.L > 0.01 ? fmtNum(t.km / t.L, 1) : '-', brl(t.cost), hm(t.secs), t.secs > 30 ? fmtNum(t.km / (t.secs / 3600), 0) : '-', tripNote(t)]),
+    foot: 'Consumo e custo estimados pelo AutoScan a partir dos sensores do carro.' + (list.some(t => t.sim) ? ' Viagens simuladas não entram nos totais.' : '') });
 }
 function tripExport(kind) {
   const per = $('#tripPer').value, list = tripsOf(per);
@@ -2906,7 +2937,7 @@ function renderTripHist() {
   const list = tripsOf($('#tripPer').value), S = tripSum(list);
   $('#tripHist').innerHTML = `<p class="small">${S.n} ${S.n === 1 ? 'viagem' : 'viagens'} · ${fmtNum(S.km, 1)} km · ${fmtNum(S.L, 1)} L · ${S.L > 0.01 ? fmtNum(S.km / S.L, 1) : '—'} km/l · ${brl(S.cost)}</p>` +
     '<table class="trips"><thead><tr><th>Data</th><th>km</th><th>Litros</th><th>km/l</th><th>Custo</th><th>Duração</th></tr></thead><tbody>' +
-    list.slice(0, 50).map(t => `<tr><td>${tripWhen(t).join(', ')}${t.sim ? ' <span class="tag">simulada</span>' : ''}${t.interrupted ? ' <span class="tag">interrompida</span>' : ''}</td><td data-u="km">${fmtNum(t.km, 1)}</td><td data-u="L">${fmtNum(t.L, 2)}</td><td data-u="km/l">${t.L > 0.01 ? fmtNum(t.km / t.L, 1) : '—'}</td><td>${brl(t.cost)}</td><td>${hm(t.secs)}</td></tr>`).join('') +
+    list.slice(0, 50).map(t => `<tr><td>${tripWhen(t).join(', ')}${t.sim ? ' <span class="tag">simulada</span>' : ''}${t.interrupted ? ' <span class="tag">interrompida</span>' : ''}${t.eth > 0 && t.eth < 100 ? `<span class="mix">${tripMix(t)}</span>` : ''}</td><td data-u="km">${fmtNum(t.km, 1)}</td><td data-u="L">${fmtNum(t.L, 2)}</td><td data-u="km/l">${t.L > 0.01 ? fmtNum(t.km / t.L, 1) : '—'}</td><td>${brl(t.cost)}</td><td>${hm(t.secs)}</td></tr>`).join('') +
     '</tbody></table>' + (list.length > 50 ? `<p class="muted small">Mostrando as 50 mais recentes. A exportação leva todas as ${list.length}.</p>` : '') + `<p class="muted small">Desde o último tanque cheio o AutoScan registrou ${fmtNum(DATA.sinceFill.km, 1)} km.</p>`;
 }
 $('#btnTrip').onclick = () => {
@@ -2932,63 +2963,133 @@ function checkVolt() {
 }
 
 /* =================== ABASTECIMENTOS =================== */
-function fillsSorted() { return [...DATA.fills].sort((a, b) => a.odo - b.odo); }
-function renderFills() {
-  const f = fillsSorted();
-  if (!f.length) { $('#fillHist').innerHTML = 'Nenhum abastecimento registrado.'; return; }
-  let prevFull = null, acc = 0; const rows = [];
-  for (const x of f) {
-    acc += x.L;
-    let kml = '—';
-    if (x.full) {
-      if (prevFull) { const km = x.odo - prevFull.odo; if (km > 0) kml = fmtNum(km / acc, 1); }
-      prevFull = x; acc = 0;
-    }
-    rows.push(`<tr><td>${new Date(x.date + 'T12:00').toLocaleDateString('pt-BR')}</td><td>${x.odo.toLocaleString('pt-BR')}</td><td>${fmtNum(x.L, 2)}</td><td>${x.type === 'etanol' ? 'Etanol' : 'Gasolina'}${x.full ? '' : ' <span class="tag">parcial</span>'}</td><td>${brl(x.L * x.price)}</td><td><b>${kml}</b></td><td><button class="btn sec" style="padding:4px 9px" data-del="${x.id}" title="Apagar">✕</button></td></tr>`);
+const FUELS = [['etanol', 'Etanol', 'E'], ['gasolina', 'Gasolina', 'G']];
+// abastecimento novo guarda os dois combustíveis em "parts"; os antigos têm um só
+const fillParts = x => x.parts || [{ type: x.type, L: x.L, price: x.price || 0 }];
+// Registros da mesma data e do mesmo hodômetro são um abastecimento só (antes era preciso registrar duas vezes). Os dados guardados não mudam.
+function fillGroups() {
+  const out = [];
+  for (const x of [...DATA.fills].sort((a, b) => a.odo - b.odo || a.date.localeCompare(b.date))) {
+    let g = out[out.length - 1];
+    if (!g || g.odo !== x.odo || g.date !== x.date) out.push(g = { ids: [], date: x.date, odo: x.odo, full: false, E: 0, G: 0, cE: 0, cG: 0 });
+    g.ids.push(x.id); g.full = g.full || !!x.full;
+    for (const p of fillParts(x)) { const k = p.type === 'etanol' ? 'E' : 'G'; g[k] += p.L; g['c' + k] += p.v ?? p.L * p.price; }
   }
-  $('#fillHist').innerHTML = '<div class="tablewrap"><table><tr><th>Data</th><th>Hodômetro</th><th>Litros</th><th>Combustível</th><th>Total</th><th>km/l real</th><th></th></tr>' + rows.reverse().join('') + '</table></div>';
+  let prev = null, acc = 0;
+  for (const g of out) {
+    g.L = g.E + g.G; g.cost = g.cE + g.cG; g.kml = null; acc += g.L;
+    if (g.full) { if (prev && g.odo > prev.odo) { g.km = g.odo - prev.odo; g.used = acc; g.kml = g.km / acc; } prev = g; acc = 0; }
+  }
+  return out;
+}
+const mixTxt = (E, G) => E > 0.005 && G > 0.005 ? `${fmtNum(E, 2)} L etanol + ${fmtNum(G, 2)} L gasolina` : E > 0.005 ? 'Só etanol' : 'Só gasolina';
+const fillDay = d => new Date(d + 'T12:00').toLocaleDateString('pt-BR');
+const fillsOf = per => { const [a, b] = perRange(per); return fillGroups().filter(g => { const d = new Date(g.date + 'T12:00'); return (!a || d >= a) && (!b || d < b); }).reverse(); };
+const fillSum = list => { const s = k => list.reduce((x, g) => x + g[k], 0); return { n: list.length, L: s('L'), E: s('E'), G: s('G'), cost: s('cost'), cE: s('cE'), cG: s('cG') }; };
+function renderFills() {
+  const any = DATA.fills.length > 0; $('#fillTools').hidden = !any;
+  if (!any) { $('#fillHist').innerHTML = 'Nenhum abastecimento registrado.'; return; }
+  const list = fillsOf($('#fillPer').value), S = fillSum(list);
+  $('#fillHist').innerHTML = `<p class="small">${S.n} ${S.n === 1 ? 'abastecimento' : 'abastecimentos'} · ${fmtNum(S.L, 1)} L · ${brl(S.cost)}</p>` +
+    '<table class="fills"><thead><tr><th>Data</th><th>Hodômetro</th><th>Combustível</th><th>Litros</th><th>Total</th><th>km/l real</th><th></th></tr></thead><tbody>' +
+    list.map(g => `<tr><td>${fillDay(g.date)}${g.full ? '' : ' <span class="tag">parcial</span>'}</td><td>${g.odo.toLocaleString('pt-BR')}<i> km</i></td><td>${mixTxt(g.E, g.G)}</td><td>${fmtNum(g.L, 2)}<i> L</i></td><td>${brl(g.cost)}</td><td>${g.kml === null ? '—' : `<b>${fmtNum(g.kml, 1)}</b>`}<i> km/l real</i></td><td><button class="btn sec" data-del="${g.ids.join(',')}" title="Apagar" aria-label="Apagar abastecimento de ${fillDay(g.date)}">✕</button></td></tr>`).join('') + '</tbody></table>';
   $('#fillHist').querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
     if (!confirm('Apagar este abastecimento do histórico?')) return;
-    DATA.fills = DATA.fills.filter(x => x.id !== b.dataset.del); saveAll(); renderFills();
+    const ids = b.dataset.del.split(','); DATA.fills = DATA.fills.filter(x => !ids.includes(x.id)); saveAll(); renderFills();
   });
 }
-$('#fDate').value = new Date().toISOString().slice(0, 10);
-$('#fPrice').value = CFG.price;
+function fillCsv(list) {
+  const n = (v, d = 2) => v.toFixed(d).replace('.', ','), per = (c, L) => L > 0.005 ? n(c / L, 3) : '', car = csvQ(carName());
+  const rows = [['Data', 'Carro', 'Hodômetro (km)', 'Etanol (L)', 'Etanol (R$/L)', 'Etanol (R$)', 'Gasolina (L)', 'Gasolina (R$/L)', 'Gasolina (R$)', 'Total (L)', 'Total (R$)', 'Etanol no abastecimento (%)', 'Tanque', 'Consumo real (km/l)']];
+  for (const g of list) rows.push([fillDay(g.date), car, String(g.odo).replace('.', ','), n(g.E), per(g.cE, g.E), n(g.cE), n(g.G), per(g.cG, g.G), n(g.cG), n(g.L), n(g.cost), n(100 * g.E / g.L, 0), g.full ? 'cheio' : 'parcial', g.kml === null ? '' : n(g.kml, 1)]);
+  return rows.map(r => r.join(';')).join('\r\n') + '\r\n';
+}
+function fillPdf(list, per) {
+  const S = fillSum(list), z = (v, t) => v > 0.005 ? t(v) : '-', kf = list.filter(g => g.kml !== null), kml = kf.length ? kf.reduce((a, g) => a + g.km, 0) / kf.reduce((a, g) => a + g.used, 0) : null;
+  return pdfDoc({
+    title: 'Relatório de abastecimentos', per: per === 'tudo' ? 'Todos' : TRIP_PER[per], dates: list.map(g => +new Date(g.date + 'T12:00')),
+    box: [['Abastecimentos', String(S.n)], ['Total de litros', fmtNum(S.L, 2) + ' L'], ['Total gasto', brl(S.cost)], ['Etanol', `${fmtNum(S.E, 1)} L • ${brl(S.cE)}`], ['Gasolina', `${fmtNum(S.G, 1)} L • ${brl(S.cG)}`], ['Consumo real', kml === null ? '-' : fmtNum(kml, 1) + ' km/l']],
+    cols: [['Data', 40, 0], ['Hodômetro', 148, 1], ['Etanol (L)', 201, 1], ['Etanol (R$)', 262, 1], ['Gasol. (L)', 314, 1], ['Gasol. (R$)', 374, 1], ['Total (L)', 422, 1], ['Total (R$)', 480, 1], ['Tanque', 488, 0], ['km/l', 555, 1]],
+    rows: list.map(g => [fillDay(g.date), g.odo.toLocaleString('pt-BR'), z(g.E, v => fmtNum(v, 2)), z(g.cE, brl), z(g.G, v => fmtNum(v, 2)), z(g.cG, brl), fmtNum(g.L, 2), brl(g.cost), g.full ? 'cheio' : 'parcial', g.kml === null ? '-' : fmtNum(g.kml, 1)]),
+    foot: 'O consumo real (km/l) é calculado entre dois tanques cheios.' });
+}
+function fillExport(kind) {
+  const per = $('#fillPer').value, list = fillsOf(per);
+  if (!list.length) { alert('Não há abastecimentos nesse período.'); return; }
+  const name = 'autoscan_abastecimentos_' + stamp() + '.' + kind;
+  if (kind === 'csv') download(name, fillCsv(list), 'text/csv'); else downloadBin(name, fillPdf(list, per), 'application/pdf');
+}
+$('#fillPer').innerHTML = Object.entries(TRIP_PER).map(([k, v]) => `<option value="${k}">${k === 'tudo' ? 'Todos' : v}</option>`).join('');
+$('#fillPer').onchange = renderFills; $('#fillPdf').onclick = () => fillExport('pdf'); $('#fillCsv').onclick = () => fillExport('csv');
+
+/* --- registrar: valor, litros e preço de cada combustível; dois preenchidos calculam o terceiro --- */
+const FF = { E: ['p'], G: ['p'] }; // campos na ordem em que a pessoa mexeu (o mais recente primeiro)
+const ffEl = (k, f) => $(`#f${k}${f}`), ffVal = (k, f) => { const v = parseFloat(ffEl(k, f).value); return v > 0 ? v : 0; };
+$('#fBlocks').innerHTML = FUELS.map(([, n, k]) => `<fieldset class="ff"><legend>${n}</legend><label>Valor (R$)<input type="number" inputmode="decimal" id="f${k}v" min="0" step="0.01"></label><label>Litros<input type="number" inputmode="decimal" id="f${k}l" min="0" step="0.01"></label><label>Preço por litro<input type="number" inputmode="decimal" id="f${k}p" min="0" step="0.01"></label></fieldset>`).join('');
+function ffCalc(k, f) {
+  FF[k] = [f, ...FF[k].filter(x => x !== f)];
+  if (!ffEl(k, f).value) FF[k] = FF[k].filter(x => x !== f);
+  const use = FF[k].filter(x => ffVal(k, x)).slice(0, 2), t = ['v', 'l', 'p'].find(x => !use.includes(x));
+  if (use.length === 2) {
+    const v = ffVal(k, 'v'), l = ffVal(k, 'l'), p = ffVal(k, 'p');
+    ffEl(k, t).value = (t === 'v' ? l * p : t === 'l' ? v / p : v / l).toFixed(t === 'p' ? 3 : 2);
+  } else if (f !== 'p' && !ffEl(k, f).value) ffEl(k, f === 'v' ? 'l' : 'v').value = ''; // apagou: limpa o calculado
+  ffSum();
+}
+for (const [, , k] of FUELS) for (const f of ['v', 'l', 'p']) ffEl(k, f).addEventListener('input', () => ffCalc(k, f));
+const ffParts = () => FUELS.map(([type, , k]) => { const L = ffVal(k, 'l'), v = ffVal(k, 'v'); return { type, L, price: ffVal(k, 'p') || (L ? v / L : 0), v: v || L * ffVal(k, 'p') }; }).filter(p => p.L > 0);
+// o que havia no tanque antes: cheio = capacidade menos o que entrou; parcial = o que o ponteiro marcava
+function tankAfter(parts, full) {
+  const L = parts.reduce((s, p) => s + p.L, 0), cap = Math.max(CFG.tank, L), left = full ? cap - L : Math.min(cap - L, CFG.tank * parseFloat($('#fLeft').value));
+  const inn = t => parts.find(p => p.type === t) || { L: 0, v: 0, price: 0 }, e = inn('etanol'), g = inn('gasolina'), lE = left * CFG.eth / 100, lG = left - lE;
+  const avg = (l0, p0, n) => n.price > 0 ? (l0 * p0 + n.L * n.price) / (l0 + n.L) : p0;
+  return { left, eth: Math.round(100 * (lE + e.L) / (left + L)), pE: +avg(lE, CFG.pE, e).toFixed(3), pG: +avg(lG, CFG.pG, g).toFixed(3) };
+}
+function ffSum() {
+  const parts = ffParts(), full = $('#fFull').checked; $('#fLeftBox').hidden = full;
+  if (!parts.length) { $('#fSum').innerHTML = ''; return; }
+  const L = parts.reduce((s, p) => s + p.L, 0), t = tankAfter(parts, full);
+  $('#fSum').innerHTML = `<b>${brl(parts.reduce((s, p) => s + p.v, 0))}</b> · <b>${fmtNum(L, 2)} L</b><br><span class="muted small">Tanque depois: cerca de ${t.eth}% de etanol, a ${brl(priceOf(t))} por litro em média.</span>`;
+}
+$('#fFull').onchange = $('#fLeft').onchange = ffSum;
+function ffReset() {
+  const n = new Date(), G = fillGroups(), last = G[G.length - 1];
+  $('#fDate').value = `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`; $('#fOdo').value = '';
+  $('#fFull').checked = last ? last.full : true;
+  for (const [type, , k] of FUELS) { ffEl(k, 'v').value = ffEl(k, 'l').value = ''; const p = lastPrice(type); ffEl(k, 'p').value = p ? +p.toFixed(3) : ''; FF[k] = p ? ['p'] : []; }
+  ffSum();
+}
 $('#btnFill').onclick = () => {
-  const x = { id: String(Date.now()), date: $('#fDate').value, odo: parseFloat($('#fOdo').value), L: parseFloat($('#fLit').value), price: parseFloat($('#fPrice').value) || 0, type: $('#fType').value, full: $('#fFull').checked };
-  if (!x.date || isNaN(x.odo) || isNaN(x.L) || x.L <= 0) { $('#calibBox').innerHTML = '<div class="notice err">Preencha data, hodômetro e litros.</div>'; return; }
-  const before = fillsSorted().filter(f => f.odo < x.odo);
-  const prevFull = [...before].reverse().find(f => f.full);
-  if (before.length && x.odo <= before[before.length - 1].odo) { $('#calibBox').innerHTML = '<div class="notice err">O hodômetro precisa ser maior que o do abastecimento anterior.</div>'; return; }
-  DATA.fills.push(x);
-  if (x.price) CFG.price = x.price;
-  let msgs = [];
-  if (x.full) {
-    // mistura estimada no tanque: o que sobrou + o que entrou
-    const left = Math.max(0, CFG.tank - x.L);
-    const eth = ((left * CFG.eth) + x.L * (x.type === 'etanol' ? 100 : 0)) / Math.max(CFG.tank, x.L);
-    CFG.eth = Math.min(100, Math.max(0, Math.round(eth / 5) * 5));
-    msgs.push(`Mistura no tanque atualizada para cerca de <b>${CFG.eth}% de etanol</b>.`);
-    if (prevFull) {
-      const realL = DATA.fills.filter(f => f.odo > prevFull.odo && f.odo <= x.odo).reduce((s, f) => s + f.L, 0);
-      const km = x.odo - prevFull.odo;
-      msgs.push(`Consumo real desde o último tanque cheio: <b>${fmtNum(km / realL, 1)} km/l</b> (${fmtNum(km, 0)} km, ${fmtNum(realL, 2)} L).`);
-      const cov = DATA.sinceFill.km / km;
-      if (DATA.sinceFill.rawL > 0 && cov >= 0.85 && cov <= 1.15) {
-        const kNew = +(realL / DATA.sinceFill.rawL).toFixed(3);
-        msgs.push(`O AutoScan registrou ${fmtNum(cov * 100, 0)}% desses km. Fator de calibração sugerido: <b>${fmtNum(kNew, 3)}</b> (atual: ${fmtNum(CFG.k, 3)}). <button class="btn" id="btnApplyK" style="padding:5px 12px;margin-left:6px">Aplicar</button>`);
-        S.kSuggest = kNew;
-      } else {
-        msgs.push(`Calibração não sugerida: o AutoScan registrou ${fmtNum(DATA.sinceFill.km, 0)} de ${fmtNum(km, 0)} km. Para calibrar, registre todas as viagens até o próximo tanque cheio.`);
-      }
-    } else msgs.push('Primeiro tanque cheio registrado. A partir de agora, registre as viagens no AutoScan até o próximo tanque cheio para calcular o consumo real e calibrar.');
-    DATA.sinceFill = { km: 0, rawL: 0 };
-  } else msgs.push('Abastecimento parcial registrado. O consumo real é calculado no próximo tanque cheio.');
-  saveAll(); cfgToForm(); renderFills(); renderTripHist(); renderTrip();
+  const parts = ffParts(), odo = parseFloat($('#fOdo').value), date = $('#fDate').value, full = $('#fFull').checked, err = t => { $('#calibBox').innerHTML = `<div class="notice err">${t}</div>`; };
+  if (!date || isNaN(odo) || !parts.length) return err('Preencha data, hodômetro e o valor ou os litros de pelo menos um combustível.');
+  const half = FUELS.find(([, , k]) => ffVal(k, 'v') && !ffVal(k, 'l')); if (half) return err(`Falta o preço por litro ou a quantidade de litros: ${half[1].toLowerCase()}.`);
+  const old = fillGroups(), bad = old.find(g => g.date < date && g.odo > odo || g.date > date && g.odo < odo);
+  if (bad) return err(`O hodômetro não combina com o abastecimento de ${fillDay(bad.date)} (${bad.odo.toLocaleString('pt-BR')} km). Confira a data e os km.`);
+  const newest = !old.length || odo >= old[old.length - 1].odo, L = parts.reduce((s, p) => s + p.L, 0), v = parts.reduce((s, p) => s + p.v, 0);
+  const t = tankAfter(parts, full), msgs = [];
+  DATA.fills.push({ id: String(Date.now()), date, odo, L: +L.toFixed(3), price: +(v / L).toFixed(3), type: parts.length > 1 ? 'misto' : parts[0].type, full, parts: parts.map(p => ({ type: p.type, L: p.L, price: +p.price.toFixed(3), v: +p.v.toFixed(2) })) });
+  msgs.push(`Abastecimento salvo: <b>${brl(v)}</b>, ${fmtNum(L, 2)} L.`);
+  if (newest) {
+    CFG.eth = t.eth; CFG.pE = t.pE; CFG.pG = t.pG; syncPrice();
+    msgs.push(`Tanque agora: cerca de <b>${CFG.eth}% de etanol</b>, a ${brl(CFG.price)} por litro em média. As próximas viagens usam essa mistura e esse preço.`);
+    if (full) {
+      const g = fillGroups().find(x => x.odo === odo && x.date === date);
+      if (g && g.kml !== null) {
+        msgs.push(`Consumo real desde o último tanque cheio: <b>${fmtNum(g.kml, 1)} km/l</b> (${fmtNum(g.km, 0)} km, ${fmtNum(g.used, 2)} L).`);
+        const cov = DATA.sinceFill.km / g.km;
+        if (DATA.sinceFill.rawL > 0 && cov >= 0.85 && cov <= 1.15) {
+          const kNew = +(g.used / DATA.sinceFill.rawL).toFixed(3);
+          msgs.push(`O AutoScan registrou ${fmtNum(cov * 100, 0)}% desses km. Fator de calibração sugerido: <b>${fmtNum(kNew, 3)}</b> (atual: ${fmtNum(CFG.k, 3)}). <button class="btn" id="btnApplyK" style="padding:5px 12px;margin-left:6px">Aplicar</button>`);
+          S.kSuggest = kNew;
+        } else msgs.push(`Calibração não sugerida: o AutoScan registrou ${fmtNum(DATA.sinceFill.km, 0)} de ${fmtNum(g.km, 0)} km. Para calibrar, registre todas as viagens até o próximo tanque cheio.`);
+      } else msgs.push('Primeiro tanque cheio registrado. A partir de agora, registre as viagens no AutoScan até o próximo tanque cheio para calcular o consumo real e calibrar.');
+      DATA.sinceFill = { km: 0, rawL: 0 };
+    } else msgs.push('O consumo real é calculado quando você encher o tanque.');
+  } else msgs.push('Como é um abastecimento antigo, a mistura e o preço do tanque atual não mudaram.');
+  saveAll(); cfgToForm(); renderFills(); renderTripHist(); renderTrip(); ffReset();
   $('#calibBox').innerHTML = '<div class="notice ok">' + msgs.join('<br>') + '</div>';
   const ap = $('#btnApplyK');
   if (ap) ap.onclick = () => { CFG.k = S.kSuggest; saveAll(); cfgToForm(); renderTrip(); ap.replaceWith(document.createTextNode(' ✔ aplicado')); };
-  $('#fOdo').value = ''; $('#fLit').value = '';
 };
 $('#btnBackup').onclick = () => download(`autoscan_backup_${stamp()}.json`, JSON.stringify({ app: 'AutoScan OBD', v: '0.2', cfg: CFG, trips: DATA.trips, fills: DATA.fills, sinceFill: DATA.sinceFill }, null, 1), 'application/json');
 $('#btnRestore').onclick = () => $('#fileRestore').click();
@@ -2998,8 +3099,8 @@ $('#fileRestore').onchange = async e => {
     const j = JSON.parse((await file.text()).replace(/^﻿/, ''));
     if (j.app !== 'AutoScan OBD') throw new Error('arquivo não é uma cópia do AutoScan');
     if (!confirm('Substituir os dados deste aparelho pelos da cópia?')) return;
-    Object.assign(CFG, CFG_DEF, j.cfg || {}); DATA.trips = j.trips || []; DATA.fills = j.fills || []; DATA.sinceFill = j.sinceFill || { km: 0, rawL: 0 };
-    saveAll(); cfgToForm(); renderFills(); renderTripHist(); renderTrip();
+    delete CFG.pE; delete CFG.pG; Object.assign(CFG, CFG_DEF, j.cfg || {}); DATA.trips = j.trips || []; DATA.fills = j.fills || []; DATA.sinceFill = j.sinceFill || { km: 0, rawL: 0 };
+    priceMigrate(); saveAll(); ffReset(); cfgToForm(); renderFills(); renderTripHist(); renderTrip();
     alert('Cópia restaurada.');
   } catch (err) { alert('Não foi possível restaurar: ' + err.message); }
   e.target.value = '';
@@ -3011,7 +3112,7 @@ $('#fileRestore').onchange = async e => {
   store.set('tripActive', null);
   if (pend && pend.active && saveTrip(pend, true)) log('in', 'Uma viagem que estava em andamento foi salva como “interrompida”.');
 })();
-cfgToForm(); renderTrip(); renderTripHist(); renderFills();
+cfgToForm(); renderTrip(); renderTripHist(); renderFills(); ffReset();
 
 
 
