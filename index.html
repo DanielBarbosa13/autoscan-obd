@@ -166,44 +166,80 @@ footer{color:var(--dim);font-size:12px;text-align:center;padding:24px 24px 96px}
 .ref:not(.fuse) tr{display:grid;grid-template-columns:1fr 1fr;padding:8px 0;border-bottom:1px solid var(--line)}.ref:not(.fuse) td{border:0;padding:2px 10px}
 .ref:not(.fuse) td:first-child{grid-column:1/-1;font-weight:600;padding-bottom:4px}.ref td[data-l]::before{content:attr(data-l);display:block;font-family:var(--sans,inherit);font-size:11px;color:var(--dim)}}
 a.btn{height:auto;min-height:40px;padding:8px 16px;text-align:center}.ref.fuse td.num{white-space:normal}#fuseDlg{max-width:720px;width:calc(100% - 24px)}#fuseDlg h3{font-size:14px;margin:16px 0 6px}
-.sh{--glow:#E5303A;position:relative;margin-bottom:24px;padding:18px 22px 16px;border-radius:16px;background:radial-gradient(120% 70% at 50% 62%,color-mix(in srgb,var(--glow) 16%,#0b0b0d) 0%,#09090b 55%,#050506 100%);border:1px solid color-mix(in srgb,var(--glow) 22%,#222);overflow:hidden;color:#f2f2f2}
-.sh-top{display:grid;grid-template-columns:1fr 1fr 1.1fr auto 1fr 1fr;align-items:center;gap:12px}
-.sh-clockbox{text-align:center}.sh-clock{font-size:30px;font-weight:700;letter-spacing:.02em;line-height:1}.sh-date{font-size:12px;color:#bbb;margin-top:4px}.sh-date::first-letter{text-transform:uppercase}
-.sh-icons{display:flex;justify-content:center;gap:8px;align-items:center;font-size:12px;color:#bbb;margin-bottom:6px}.sh-obd svg{width:16px;height:16px;color:#777}.sh-obd.ok svg{color:#22c55e}.sh-obd.busy svg{color:#f59e0b}
-.sh-g{text-align:center}.sh-g svg{width:96px;height:96px;display:block;margin:0 auto}.sh-g .tk line{stroke:#888;stroke-width:1.6}.sh-g .arc{fill:none;stroke:var(--glow);stroke-width:4;stroke-linecap:round;filter:drop-shadow(0 0 4px var(--glow));transition:stroke-dasharray .4s}
-.sh-g .v{font:700 20px var(--mono);fill:#fff;text-anchor:middle}.sh-g .u{font:600 11px Inter,sans-serif;fill:#ccc;text-anchor:middle}.sh-g .l{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-top:2px}.sh-g.hot .arc{stroke:#ef4444}
-.sh-trip{border:2px solid var(--glow);border-radius:10px;padding:8px 12px;text-align:center;box-shadow:0 0 14px color-mix(in srgb,var(--glow) 45%,transparent),inset 0 0 12px color-mix(in srgb,var(--glow) 18%,transparent)}
-.sh-trip .t{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.sh-trip .v{font:700 26px var(--mono)}.sh-trip .v small{font:700 12px Inter,sans-serif;color:var(--glow);margin-left:4px}.sh-trip .s{font-size:12px;color:#ccc;white-space:nowrap}
-.sh-emb{display:flex;flex-direction:column;align-items:center;gap:6px}
-.sh-logo{width:104px;height:104px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:10px;border:3px solid #cfcfcf;background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--glow) 75%,#fff 0%) 0%,color-mix(in srgb,var(--glow) 60%,#000) 70%);box-shadow:0 0 0 3px #555,0 0 26px color-mix(in srgb,var(--glow) 70%,transparent);color:#fff;font-weight:800;letter-spacing:.04em;text-shadow:0 1px 2px #0008}
-.sh-logo img{max-width:100%;max-height:100%;object-fit:contain}.sh-name{font-size:12px;color:#bbb;text-align:center;max-width:200px}
-.sh-line{height:2px;margin:14px -22px 0;background:linear-gradient(90deg,transparent,var(--glow) 15%,var(--glow) 85%,transparent);box-shadow:0 0 18px 3px var(--glow)}
-.sh-mid{display:grid;grid-template-columns:1fr 2.2fr 1fr;gap:12px;align-items:stretch;margin-top:-1px}
-.sh-panel{align-self:center;padding:14px 16px;border:2px solid var(--glow);border-radius:4px;box-shadow:0 0 14px color-mix(in srgb,var(--glow) 40%,transparent);background:linear-gradient(180deg,#0008,#0004)}
-.sh-panel.l{border-right:0;border-top:0;border-bottom:0;border-radius:0}.sh-panel.r{text-align:right;border-left:0;border-top:0;border-bottom:0;border-radius:0}
-.sh-panel .t{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}.sh-panel .big{font:800 52px var(--mono);line-height:1.1}.sh-panel .big small{font:700 15px Inter,sans-serif;color:var(--glow);margin-left:6px}.sh-panel .s{font-size:13px;color:#f4b942;font-weight:600}
-#shSpd.off{opacity:.5}.sh-panel.r .big{font-size:36px}
-.sh-stage{position:relative;min-height:240px;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;padding-bottom:18px}
-.sh-stage img{display:none;position:relative;z-index:2;max-width:100%;max-height:300px;object-fit:contain}
+/* ---------- vitrine (tela inicial, padrão "garagem": calma, um acento, carro no centro) ---------- */
+.sh{--glow:#1FC7AE;--sh-line:rgba(255,255,255,.09);--sh-card:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));--sh-lbl:#8E99A8;position:relative;margin-bottom:24px;padding:22px 24px 18px;border-radius:18px;background:radial-gradient(60% 75% at 66% 52%,color-mix(in srgb,var(--glow) 9%,#101722) 0%,#0b1018 55%,#07090d 100%);border:1px solid var(--sh-line);overflow:hidden;color:#F2F5F8}
+.sh-grid{display:grid;grid-template-columns:minmax(230px,300px) 1fr;gap:20px 28px}
+.sh-side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.sh-main{position:relative;display:flex;flex-direction:column;min-width:0}
+.sh-kick{display:flex;align-items:center;gap:10px;min-width:0;font-size:12px;font-weight:800;letter-spacing:.22em;text-transform:uppercase;white-space:nowrap}
+.sh-kick .sep{width:1px;height:14px;background:var(--glow);opacity:.8;flex:none}
+.sh-kick #shName{font-weight:500;letter-spacing:.16em;color:var(--sh-lbl);overflow:hidden;text-overflow:ellipsis}
+.sh-logo{flex:none;display:none;width:28px;height:28px;padding:0;border:0;background:none;cursor:pointer}.sh-logo.has{display:block}.sh-logo img{width:100%;height:100%;object-fit:contain}
+#shBrand{cursor:pointer;background:none;border:0;padding:0;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+.sh-clock{font-size:76px;font-weight:200;letter-spacing:-.03em;line-height:.95;margin-top:6px;font-variant-numeric:tabular-nums}
+.sh-date{font-size:14px;color:#C3CAD3;margin-bottom:6px}.sh-date::first-letter{text-transform:uppercase}
+.sh-cards{display:flex;flex-direction:column;gap:12px}
+.sh-card{background:var(--sh-card);border:1px solid var(--sh-line);border-radius:14px;padding:14px 16px 12px;min-width:0}
+.sh-card .t,.sh-m .t{display:flex;align-items:center;gap:8px;font-size:10.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--sh-lbl)}
+.sh-card .big{display:flex;align-items:baseline;gap:8px;margin-top:4px;font-size:46px;font-weight:700;line-height:1.05;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.sh-card .big small,.sh-m small{font-size:14px;font-weight:600;letter-spacing:0;color:var(--glow)}
+.sh-card .s{font-size:12px;color:var(--sh-lbl);margin-top:4px;min-height:18px}
+.sh-card .tag2{margin-left:auto;font-size:10px;letter-spacing:.08em;padding:2px 8px;border-radius:999px;border:1px solid var(--sh-line);color:#C3CAD3;font-weight:700}
+.sh-card .tag2:empty{display:none}
+.sh-spark{display:block;width:100%;height:34px;margin-top:6px}.sh-spark polyline{fill:none;stroke:var(--glow);stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-linejoin:round}.sh-spark path{fill:color-mix(in srgb,var(--glow) 14%,transparent)}
+.off .big span,.sh-m.off b{color:#5d6672}
+.sh-status{display:flex;justify-content:flex-end;gap:8px;min-height:28px;position:relative;z-index:3}
+.sh-pill{display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 12px;border-radius:999px;border:1px solid var(--sh-line);background:rgba(255,255,255,.03);font-size:11px;font-weight:800;letter-spacing:.14em;color:#C3CAD3}
+.sh-pill i{width:7px;height:7px;border-radius:50%;background:#5d6672}.sh-pill.ok i{background:#22C55E;box-shadow:0 0 8px #22C55E}.sh-pill.busy i{background:#F59E0B}
+.sh-stage{position:relative;flex:1;min-height:250px;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;padding:6px 0 26px}
+.sh-stage::before{content:"";position:absolute;left:12%;right:12%;top:8%;bottom:14%;background:radial-gradient(closest-side,color-mix(in srgb,var(--glow) 16%,transparent),transparent);filter:blur(10px);pointer-events:none}
+.sh-stage img{display:none;position:relative;z-index:2;max-width:100%;max-height:310px;object-fit:contain}
 .sh-stage.has img{display:block}.sh-stage.has .sh-empty{display:none}
-.sh-stage.has:not(.cut) img{border-radius:12px;-webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 55%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 72% 70% at 50% 55%,#000 55%,transparent 100%)}
-.sh-stage.cut img{filter:drop-shadow(0 18px 14px #000c);-webkit-box-reflect:below -6px linear-gradient(transparent 72%,#ffffff2a)}
-.sh-floor{position:absolute;left:8%;right:8%;bottom:4px;height:70px;z-index:1;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--glow) 65%,transparent) 0%,transparent 70%);filter:blur(6px)}
-.sh-empty{position:relative;z-index:2;width:100%;display:flex;flex-direction:column;align-items:center;gap:4px}
-.sh-car{width:100%;max-width:520px;max-height:230px;overflow:visible;-webkit-box-reflect:below 2px linear-gradient(transparent 70%,#ffffff22)}
-.sh-car .cw{stroke:color-mix(in srgb,var(--glow) 70%,#fff)}.sh-car .cw.body{fill:color-mix(in srgb,var(--glow) 14%,transparent);stroke:var(--glow);stroke-width:2;filter:drop-shadow(0 0 5px var(--glow))}
-.sh-car .cw.glass{fill:color-mix(in srgb,var(--glow) 10%,#0000);stroke:color-mix(in srgb,var(--glow) 55%,#fff)}.sh-car .cw.xr{display:none}.sh-car .cw.tire{fill:#08080a;stroke:color-mix(in srgb,var(--glow) 80%,#fff)}.sh-car .cw.rim{stroke:color-mix(in srgb,var(--glow) 45%,#fff)}
-.sh-hint{display:flex;align-items:center;gap:6px;font-size:12px;color:#aaa;margin-top:2px}.sh-hint svg{width:16px;height:16px;color:var(--glow)}
-.sh-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-.sh-btns button,.sh-btns a{flex:1 1 110px;height:44px;display:flex;align-items:center;justify-content:center;background:#0009;color:#fff;font:700 13px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;border:2px solid var(--glow);cursor:pointer;transform:skewX(-14deg);box-shadow:0 0 10px color-mix(in srgb,var(--glow) 35%,transparent)}
-.sh-btns button>*,.sh-btns a>*{transform:skewX(14deg)}.sh-btns button:hover,.sh-btns a:hover{background:color-mix(in srgb,var(--glow) 25%,#000)}
+.sh-stage.has:not(.cut) img{border-radius:14px;-webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 55%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 72% 70% at 50% 55%,#000 55%,transparent 100%)}
+.sh-stage.cut img{filter:drop-shadow(0 22px 18px rgba(0,0,0,.75))}
+.sh-floor{position:absolute;left:14%;right:14%;bottom:14px;height:44px;z-index:1;background:radial-gradient(ellipse at center,rgba(0,0,0,.85) 0%,transparent 70%)}
+.sh-floor::after{content:"";position:absolute;left:10%;right:10%;bottom:12px;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--glow) 55%,transparent),transparent)}
+.sh-empty{position:relative;z-index:2;width:100%;display:flex;flex-direction:column;align-items:center;gap:6px}
+.sh-car{width:92%;max-width:560px;max-height:250px;overflow:visible}
+.sh-car .cw{stroke:color-mix(in srgb,var(--glow) 45%,#cfd6de);stroke-width:1.1}.sh-car .cw.body{fill:color-mix(in srgb,var(--glow) 7%,rgba(255,255,255,.02));stroke:color-mix(in srgb,var(--glow) 80%,#fff);stroke-width:1.6;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--glow) 55%,transparent))}
+.sh-car .cw.glass{fill:rgba(255,255,255,.035);stroke:color-mix(in srgb,var(--glow) 35%,#cfd6de)}.sh-car .cw.thin{opacity:.45}.sh-car .cw.xr{display:none}.sh-car .cw.tire{fill:#0b0f15;stroke:color-mix(in srgb,var(--glow) 60%,#cfd6de)}.sh-car .cw.rim{stroke:color-mix(in srgb,var(--glow) 35%,#cfd6de)}
+.sh-scan{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:4px 0 10px}
+.sh-sc{border:1px solid var(--sh-line,rgba(255,255,255,.08));border-radius:12px;background:rgba(255,255,255,.025);padding:8px 12px;min-width:0}
+.sh-sc .t{font-size:10.5px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--sh-lbl,#9aa3ad)}.sh-sc .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sh-sc .v small{font-size:11px;font-weight:600;color:var(--glow);margin-left:3px}
+.sh-sc .s{font-size:11px;color:var(--sh-lbl,#9aa3ad);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sh-sc.na .v{opacity:.5}.sh-sc.warn{border-color:rgba(245,158,11,.55)}.sh-sc.warn .s{color:#F59E0B}.sh-sc.bad{border-color:rgba(239,68,68,.7);background:rgba(60,10,10,.35)}.sh-sc.bad .s{color:#F87171}
+.sh.ck-full .sh-scan{display:none}
+.sh-hint{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sh-lbl,#9aa3ad)}.sh-hint svg{width:16px;height:16px;color:var(--glow)}
+.sh-del{position:absolute;right:4px;bottom:4px;z-index:3;background:rgba(0,0,0,.6);color:#C3CAD3;border:1px solid var(--sh-line);border-radius:8px;font-size:11px;padding:4px 8px;cursor:pointer}
+.sh-strip{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--sh-line);border-radius:14px;background:var(--sh-card)}
+.sh-m{padding:10px 16px;min-width:0}.sh-m+.sh-m{border-left:1px solid var(--sh-line)}
+.sh-m .v{display:flex;align-items:baseline;gap:6px;margin-top:2px}.sh-m b{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
+.sh-m .s{font-size:11px;color:var(--sh-lbl);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sh-m.hot b{color:#F59E0B}.sh-m.bad b{color:#EF4444}
+.sh-dock{display:flex;align-items:stretch;gap:4px;margin-top:18px;padding:10px 12px;border:1px solid var(--sh-line);border-radius:16px;background:rgba(255,255,255,.025)}
+.sh-dock .dv{width:1px;margin:6px 6px;background:var(--sh-line);flex:none}
+.sh-app{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 2px;background:none;border:0;border-radius:12px;color:#D5DBE2;font:500 11.5px var(--font);text-decoration:none;cursor:pointer}
+.sh-app .ic{display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:13px;background:linear-gradient(180deg,#232b36,#171d25);border:1px solid rgba(255,255,255,.08);box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.sh-app .ic svg{width:22px;height:22px;color:#fff}
+.sh-app.acc .ic{background:linear-gradient(180deg,color-mix(in srgb,var(--glow) 85%,#fff 0%),color-mix(in srgb,var(--glow) 60%,#000))}.sh-app.acc .ic svg{color:#06120f}
+.sh-app:hover .ic{border-color:color-mix(in srgb,var(--glow) 60%,transparent)}.sh-app:active .ic{transform:scale(.94)}
+.sh-app span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.sh-app .bd{position:absolute;top:0;left:calc(50% + 14px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#EF4444;color:#fff;font:700 11px/18px var(--font);text-align:center}
 #shFull .exit{display:none}.sh.ck-full #shFull .exit{display:inline}.sh.ck-full #shFull .enter{display:none}
-.sh-del{position:absolute;right:4px;bottom:4px;z-index:3;background:#000a;color:#ccc;border:1px solid #444;border-radius:6px;font-size:11px;padding:4px 8px;cursor:pointer}
-.sh.ck-full{background:radial-gradient(120% 70% at 50% 62%,color-mix(in srgb,var(--glow) 16%,#0b0b0d) 0%,#050506 70%)}.sh.ck-full .sh-stage img{max-height:calc(100vh - 330px)}.sh.ck-full .sh-mid{flex:1}
-@media (max-width:900px) and (orientation:portrait),(max-width:600px){.sh{padding:14px 12px}.sh-top{grid-template-columns:repeat(3,1fr);gap:10px}.sh-clockbox{order:1}.sh-emb{order:2}.sh-trip{order:3;padding:6px 4px}.sh-trip .s{font-size:10.5px}#shG1{order:4}#shG2{order:5}#shG3{order:6}
-.sh-logo{width:84px;height:84px}.sh-g svg{width:80px;height:80px}.sh-line{margin:12px -12px 0}
-.sh-mid{grid-template-columns:1fr 1fr}.sh-stage{grid-column:1/-1;order:-1;min-height:190px}.sh-panel .big{font-size:40px}.sh-panel.r .big{font-size:30px}.sh-btns button,.sh-btns a{flex-basis:28%;font-size:11px;height:40px}}
-@media (max-height:520px) and (orientation:landscape){.sh{padding:8px 16px}.sh-top{gap:8px}.sh-g svg{width:62px;height:62px}.sh-g .l{font-size:11px}.sh-logo{width:62px;height:62px;padding:6px}.sh-logo span{font-size:12px!important}.sh-clock{font-size:22px}.sh-trip{padding:4px 8px}.sh-trip .v{font-size:18px}.sh-line{margin-top:6px}.sh-stage{min-height:110px;padding-bottom:8px}.sh-stage img{max-height:150px}.sh-panel{padding:8px 12px}.sh-panel .big{font-size:34px}.sh-panel.r .big{font-size:26px}.sh-btns{margin-top:8px;gap:8px}.sh-btns button,.sh-btns a{height:34px;font-size:11px}.sh.ck-full .sh-stage img{max-height:calc(100vh - 250px).sh.ck-full .sh-del{display:none}}}
+.sh.ck-full{background:radial-gradient(60% 75% at 66% 52%,color-mix(in srgb,var(--glow) 9%,#101722) 0%,#0b1018 55%,#07090d 100%)}.sh.ck-full .sh-grid{flex:1;min-height:0}.sh.ck-full .sh-stage img{max-height:calc(100vh - 290px)}.sh.ck-full .sh-del{display:none}
+@media (max-width:900px) and (orientation:portrait),(max-width:640px){
+.sh{padding:16px 14px 14px}.sh-grid{display:flex;flex-direction:column;gap:12px}.sh-side,.sh-main{display:contents}
+.sh-head{order:1;display:flex;flex-direction:column}.sh-status{order:0;position:absolute;top:16px;right:14px}.sh-stage{order:2;min-height:180px;padding-bottom:20px}.sh-stage img{max-height:220px}
+.sh-cards{order:3;display:grid;grid-template-columns:1fr 1fr;gap:10px}.sh-strip{order:4}.sh-scan{order:5;margin:0;grid-template-columns:1fr 1fr}
+.sh-clock{font-size:60px}.sh-card{padding:12px}.sh-card .big{font-size:34px}.sh-card .tag2{display:none}.sh-spark{height:26px}
+.sh-m{padding:8px 10px}.sh-m b{font-size:20px}
+.sh-dock{display:grid;grid-template-columns:repeat(5,1fr);gap:12px 2px;margin-top:14px;padding:10px 4px}.sh-avg-l{display:none}.sh-dock .dv{display:none}.sh-app .ic{width:44px;height:44px}.sh-app{font-size:11px}.sh-app span{white-space:normal;text-align:center;line-height:1.2}
+.sh-kick{font-size:11px;padding-right:96px}}
+@media (max-height:540px) and (orientation:landscape){
+.sh{padding:10px 16px}.sh-grid{gap:10px 18px;grid-template-columns:minmax(200px,250px) 1fr}.sh-side{gap:8px}.sh-clock{font-size:50px;margin-top:2px}.sh-date{font-size:12px;margin-bottom:0}
+.sh-card{padding:8px 12px}.sh-card .big{font-size:30px}.sh-spark{height:20px;margin-top:2px}.sh-card .s{min-height:0}
+.sh-stage{min-height:120px;padding-bottom:16px}.sh-stage img{max-height:170px}.sh-m{padding:6px 12px}.sh-m b{font-size:18px}
+.sh-dock{margin-top:10px;padding:6px 8px}.sh-app .ic{width:38px;height:38px;border-radius:11px}.sh-app .ic svg{width:19px;height:19px}.sh-app{font-size:10.5px;gap:4px}
+.sh.ck-full .sh-stage img{max-height:calc(100vh - 230px)}}
 .dtc-more{margin-top:8px}.dtc-more summary{cursor:pointer;color:var(--primary);font-size:13px}
 .dtc-det{margin-top:8px;color:var(--text)}.dtc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.dtc-chips .tag{margin:0}
 .dtc-list{margin:4px 0 8px;padding-left:18px}.dtc-list li{margin:2px 0}
@@ -440,6 +476,7 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
 /* ---------- responsivo ---------- */
 @media (max-width:1023px){.dash{grid-template-columns:1fr}.charts{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
 @media (max-width:767px){
+  body.on-dash nav{display:none}body.on-dash main{padding-bottom:24px}
   header{padding:0 16px;gap:8px}
   main{padding:16px 16px 96px}
   nav{position:fixed;top:auto;bottom:0;left:0;right:0;gap:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));border-top:1px solid var(--line);border-bottom:none;background:rgba(10,10,10,.94);overflow:visible}
@@ -463,7 +500,7 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
 </head>
 <body>
 <header>
-  <div class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="#1c2934" stroke-width="3.5" stroke-dasharray="56.5 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><circle cx="16" cy="16" r="12" fill="none" stroke="#1FC7AE" stroke-width="3.5" stroke-dasharray="38 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><path d="M16 16l5-5" stroke="#F4B942" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="16" r="2.2" fill="#F4B942"/></svg><h1>AutoScan OBD<small id="verTag">WEB 0.13</small></h1></div>
+  <div class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="#1c2934" stroke-width="3.5" stroke-dasharray="56.5 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><circle cx="16" cy="16" r="12" fill="none" stroke="#1FC7AE" stroke-width="3.5" stroke-dasharray="38 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><path d="M16 16l5-5" stroke="#F4B942" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="16" r="2.2" fill="#F4B942"/></svg><h1>AutoScan OBD<small id="verTag">WEB 0.14.1</small></h1></div>
   <span class="badge-sim" id="simBadge">SIMULADO<span class="hide-m"> — DADOS FICTÍCIOS</span></span>
   <span class="chip" id="connChip"><span class="dot"></span><span id="connText">Desconectado</span></span>
 </header>
@@ -493,25 +530,42 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
     <button class="btn" id="dashConnect">Conectar scanner</button>
   </div>
   <div class="sh" id="show">
-    <div class="sh-top">
-      <div class="sh-clockbox"><div class="sh-icons"><span class="sh-obd" id="shObd" title="OBD"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg></span></div><div class="sh-clock" id="shClock">--:--</div><div class="sh-date" id="shDate"></div></div>
-      <div id="shG1"></div>
-      <div class="sh-trip"><div class="t" id="shTripT">Viagem</div><div class="v" id="shTripV">--<small>km/l</small></div><div class="s" id="shTripS">0 km · 0 L</div></div>
-      <div class="sh-emb"><button class="sh-logo" id="shLogo" title="Tocar para colocar o logo da marca"></button><div class="sh-name" id="shName"></div></div>
-      <div id="shG2"></div>
-      <div id="shG3"></div>
+    <div class="sh-grid">
+      <div class="sh-side">
+        <div class="sh-head">
+          <div class="sh-kick"><button class="sh-logo" id="shLogo" title="Tocar para trocar o logo da marca"></button><button id="shBrand" title="Tocar para colocar o logo da marca">AUTOSCAN</button><span class="sep"></span><span id="shName"></span></div>
+          <div class="sh-clock" id="shClock">--:--</div>
+          <div class="sh-date" id="shDate"></div>
+        </div>
+        <div class="sh-cards">
+          <div class="sh-card off" id="shSpdCard"><div class="t">Velocidade</div><div class="big"><span id="shSpd">--</span><small>km/h</small></div><div class="s" id="shRpm">Pelo OBD2</div></div>
+          <div class="sh-card off" id="shConCard"><div class="t">Consumo<span class="tag2" id="shConS"></span></div><div class="big"><span id="shCon">--</span><small id="shConU">km/l</small></div><svg class="sh-spark" id="shSpark" viewBox="0 0 100 30" preserveAspectRatio="none"><path d=""/><polyline points=""/></svg><div class="s" id="shAvg">Média -- km/l</div></div>
+        </div>
+      </div>
+      <div class="sh-main">
+        <div class="sh-status"><span class="sh-pill" id="shObd"><i></i>OBD2</span></div>
+        <div class="sh-stage" id="shStage" title="Tocar para trocar a foto do carro"><img id="shImg" alt="Foto do seu carro"><div class="sh-floor"></div><button class="sh-del" id="shPhotoDel" hidden>Remover foto</button>
+          <div class="sh-empty"><svg class="sh-car" id="shCar" aria-label="Desenho do seu carro"></svg><div class="sh-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg>Toque para usar a foto do seu carro</div></div></div>
+        <div class="sh-scan" id="shScan"></div>
+        <div class="sh-strip">
+          <div class="sh-m off" id="shMotor"><div class="t">Motor</div><div class="v"><b>--</b><small>°C</small></div><div class="s">Temperatura</div></div>
+          <div class="sh-m off" id="shO2"><div class="t">Sonda 1</div><div class="v"><b>--</b><small>V</small></div><div class="s">Pré-catalisador</div></div>
+          <div class="sh-m off" id="shTrip"><div class="t" id="shTripT">Hoje</div><div class="v"><b id="shTripV">--</b><small>km/l</small></div><div class="s" id="shTripS">0 km · 0 L</div></div>
+        </div>
+      </div>
     </div>
-    <div class="sh-line"></div>
-    <div class="sh-mid">
-      <div class="sh-panel l"><div class="t">Velocidade</div><div class="big"><span id="shSpd">0</span><small>KM/H</small></div><div class="s" id="shRpm"></div></div>
-      <div class="sh-stage" id="shStage" title="Tocar para trocar a foto do carro"><img id="shImg" alt="Foto do seu carro"><div class="sh-floor"></div><button class="sh-del" id="shPhotoDel" hidden>Remover foto</button>
-        <div class="sh-empty"><svg class="sh-car" id="shCar" aria-label="Desenho do seu carro"></svg><div class="sh-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg>Toque para usar a foto do seu carro</div></div></div>
-      <div class="sh-panel r"><div class="t">Consumo</div><div class="big"><span id="shCon">--,-</span><small id="shConU">KM/L</small></div><div class="s" id="shConS"></div></div>
-    </div>
-    <div class="sh-btns">
-      <a id="shParts" href="https://partsouq.com/en" target="_blank" rel="noopener">Peças</a>
-      <button id="shFuses">Fusíveis</button><button id="shPhoto">Foto</button>
-      <button id="shColor" title="Cor do brilho">Cor</button><button id="shFull"><span class="enter">Modo carro</span><span class="exit">Sair</span></button>
+    <div class="sh-dock">
+      <button class="sh-app" data-go="dtc"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg></span><span>Falhas</span><i class="bd" id="shDtcBd" hidden></i></button>
+      <button class="sh-app" data-go="live"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span>Sensores</span></button>
+      <button class="sh-app" data-go="trip"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h8a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h8"/></svg></span><span>Viagem</span></button>
+      <button class="sh-app" data-go="lambda"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l2-6 3 12 3-9 2 5 2-2h5"/></svg></span><span>Sonda</span></button>
+      <button class="sh-app" data-go="fuel"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16M3 21h13M7 8h5"/><path d="M15 11h2a2 2 0 0 1 2 2v4a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg></span><span>Abastecer</span></button>
+      <a class="sh-app" id="shParts" href="https://partsouq.com/en" target="_blank" rel="noopener"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/></svg></span><span>Peças</span></a>
+      <button class="sh-app" id="shFuses"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M10 3v5M14 3v5M10 16v5M14 16v5M9 12h6"/></svg></span><span>Fusíveis</span></button>
+      <button class="sh-app" id="shMore"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="19" cy="12" r="1.3"/></svg></span><span>Mais</span></button>
+      <span class="dv"></span>
+      <button class="sh-app" id="shColor" title="Cor de destaque"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="var(--glow)" stroke="none"/></svg></span><span>Cor</span></button>
+      <button class="sh-app acc" id="shFull"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span><span class="enter">Modo carro</span><span class="exit">Sair</span></button>
     </div>
     <input type="file" id="shFile" accept="image/*" hidden><input type="file" id="shLogoFile" accept="image/*" hidden>
   </div>
@@ -519,7 +573,7 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
     <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br brr"></span>
     <div class="vx-head">
       <div>
-        <div class="vx-kicker">Visão do veículo · varredura OBD2</div>
+        <div class="vx-kicker">Ficha do veículo</div>
         <button class="vx-name" id="ckName" title="Tocar para mudar o modelo do carro">Meu carro</button>
         <div class="vx-sub" id="vxSub"></div>
       </div>
@@ -528,11 +582,7 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
         <div class="row"><button class="btn" id="dashPoll" disabled>Iniciar leitura</button><button class="btn sec" id="btnHud">Modo HUD</button></div>
       </div>
     </div>
-    <div class="vx-body">
-      <aside class="vx-spec" id="vxSpec"></aside>
-      <div class="vx-stage" id="vxStage"><svg id="vxSvg" viewBox="0 0 860 400" aria-label="Desenho do carro com os pontos lidos pelo scanner"></svg></div>
-    </div>
-    <div class="vx-mt" id="vxMt"></div>
+    <aside class="vx-spec" id="vxSpec"></aside>
   </div>
   <div class="charts">
     <div class="card"><h2>Rotação e velocidade · últimos 2 min</h2><div class="legend" id="lg1"></div><canvas class="chart" id="ch1"></canvas></div>
@@ -942,7 +992,7 @@ const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hex2 = n => n.toString(16).toUpperCase().padStart(2, '0');
 const SPP = '00001101-0000-1000-8000-00805f9b34fb';
-const APP_VER = '0.13.3';
+const APP_VER = '0.14.1';
 document.getElementById('footVer').textContent = APP_VER;
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const Obd = NATIVE ? window.Capacitor.Plugins.Obd : null;
@@ -1447,6 +1497,7 @@ function isCAN() {
 
 /* =================== UI GERAL =================== */
 function showTab(name) {
+  document.body.classList.toggle('on-dash', name === 'dash');
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
   document.querySelectorAll('main > section').forEach(s => s.classList.toggle('active', s.id === 'tab-' + name));
   if (name === 'dash') setTimeout(drawCharts, 30);
@@ -2135,7 +2186,7 @@ setInterval(renderRef, 3000);
 function partsUrl() { const v = S.vin || store.get('lastVin', ''); return v && v.length === 17 ? 'https://partsouq.com/en/search/all?q=' + v : 'https://partsouq.com/en'; }
 /* =================== VITRINE (tela inicial) =================== */
 // Foto do próprio carro (recortada ou não) no centro, com brilho na cor escolhida, emblema e medidores ao redor.
-const SH_COLORS = [['#E5303A', 'vermelho'], ['#1FC7AE', 'verde-água'], ['#338CED', 'azul'], ['#E76624', 'laranja'], ['#A855F7', 'roxo'], ['#E8E8E8', 'branco']];
+const SH_COLORS = [['#1FC7AE', 'verde-água'], ['#4DA3FF', 'azul'], ['#E5303A', 'vermelho'], ['#E76624', 'laranja'], ['#A855F7', 'roxo'], ['#E8E8E8', 'branco']];
 const myKey = c => 'myPhoto:' + (c ? c.makeKey + '|' + nrm(c.modelo) : 'livre');
 const logoKey = c => 'myLogo:' + (c ? c.makeKey : 'livre');
 // guarda a imagem reduzida; PNG com fundo transparente continua PNG (carro recortado)
@@ -2157,16 +2208,7 @@ function shrinkImage(file, max, cb) {
 }
 function saveImg(key, v) { try { localStorage.setItem('autoscan.' + key, JSON.stringify(v)); return true; } catch (_) { alert('A imagem não coube na memória do app. Tente uma foto menor.'); return false; } }
 function shColor() { const i = store.get('showColor', 0) % SH_COLORS.length; $('#show').style.setProperty('--glow', SH_COLORS[i][0]); return i; }
-function shGauge(id, label, unit) {
-  let tk = ''; for (let i = 0; i <= 10; i++) { const a = (135 + i * 27) * Math.PI / 180, r1 = i % 5 ? 38 : 35; tk += `<line x1="${(50 + r1 * Math.cos(a)).toFixed(1)}" y1="${(50 + r1 * Math.sin(a)).toFixed(1)}" x2="${(50 + 42 * Math.cos(a)).toFixed(1)}" y2="${(50 + 42 * Math.sin(a)).toFixed(1)}"/>`; }
-  return `<div class="sh-g" id="${id}"><svg viewBox="0 0 100 100"><g class="tk">${tk}</g><path class="arc" d="M20.3 79.7A42 42 0 1 1 79.7 79.7" pathLength="100" stroke-dasharray="0 100"/><text x="50" y="54" class="v">--</text><text x="50" y="72" class="u">${unit}</text></svg><div class="l">${label}</div></div>`;
-}
-function buildShow() {
-  $('#shG1').outerHTML = shGauge('shG1', 'Motor', '°C');
-  $('#shG2').outerHTML = shGauge('shG2', 'Média', 'km/l');
-  $('#shG3').outerHTML = shGauge('shG3', 'Sonda 1', 'V');
-  shColor(); renderShowCar();
-}
+function buildShow() { shColor(); renderShowCar(); }
 function renderShowCar() {
   const c = getCar(), ph = store.get(myKey(c), null), lg = store.get(logoKey(c), null);
   const st = $('#shStage'), img = $('#shImg');
@@ -2179,47 +2221,61 @@ function renderShowCar() {
     car.innerHTML = carSideSvg();
   }
   $('#shPhotoDel').hidden = !ph;
-  const brand = c ? brandName(c.marca) : (carName().split(' ')[0] || 'AUTOSCAN');
-  $('#shLogo').innerHTML = lg ? `<img src="${lg.d}" alt="${escHtml(brand)}">` : `<span style="font-size:${brand.length > 8 ? 13 : brand.length > 5 ? 17 : 22}px">${escHtml(brand.toUpperCase())}</span>`;
-  $('#shName').textContent = carName();
+  const brand = c ? brandName(c.marca) : (carName().split(' ')[0] || 'AutoScan');
+  $('#shLogo').innerHTML = lg ? `<img src="${lg.d}" alt="${escHtml(brand)}">` : '';
+  $('#shLogo').classList.toggle('has', !!lg);
+  $('#shBrand').textContent = brand;
+  const nm = carName(); $('#shName').textContent = nm.toLowerCase().startsWith(brand.toLowerCase()) ? nm.slice(brand.length).trim() : nm;
   $('#shParts').href = partsUrl();
 }
-function shSet(id, v, max, min, txt) {
-  const el = $('#' + id); if (!el) return;
-  el.querySelector('.v').textContent = txt;
-  el.querySelector('.arc').setAttribute('stroke-dasharray', `${v === null ? 0 : (Math.min(1, Math.max(0, (v - min) / (max - min))) * 100).toFixed(1)} 100`);
+// histórico curto do consumo instantâneo (km/l) para a linha do cartão
+const SHK = { pts: [], last: 0 };
+function shSpark(v) {
+  const now = Date.now();
+  if (now - SHK.last < 1000) return; SHK.last = now;
+  SHK.pts.push(v === null ? null : Math.min(30, v)); if (SHK.pts.length > 90) SHK.pts.shift();
+  const n = SHK.pts.length; if (n < 2) return;
+  const x = i => ((i - 90 + n) / Math.max(1, n - 1) * 100).toFixed(1), y = v => (29 - v / 30 * 27).toFixed(1);
+  let line = '', area = '', seg = [];
+  const flush = () => { if (seg.length > 1) { line += seg.map(([i, v]) => `${x(i)},${y(v)}`).join(' ') + ' '; area += `M${x(seg[0][0])} 30 ` + seg.map(([i, v]) => `L${x(i)} ${y(v)}`).join(' ') + ` L${x(seg[seg.length - 1][0])} 30Z `; } seg = []; };
+  SHK.pts.forEach((v, i) => v === null ? flush() : seg.push([i + 90 - n, v])); flush();
+  $('#shSpark polyline').setAttribute('points', line.trim()); $('#shSpark path').setAttribute('d', area.trim());
 }
+function shM(id, v, txt, cls = '') { const el = $('#' + id); el.querySelector('b').textContent = txt; el.className = 'sh-m ' + (v === null ? 'off ' : '') + cls; }
 function renderShow(fn) {
   if (!$('#show')) return;
   const now = new Date();
   $('#shClock').textContent = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-  $('#shDate').textContent = now.toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' });
-  const tmp = fresh('05', 30000), s1 = fresh('14', 15000), spd = fresh('0D');
-  shSet('shG1', tmp, 120, 40, tmp === null ? '--' : fmtNum(tmp));
-  const F = DATA.sinceFill, FL = (F.rawL || 0) * CFG.k, avg = F.km > 1 && FL > 0.05 ? F.km / FL : null;
-  shSet('shG2', avg, 20, 0, avg === null ? '--' : fmtNum(avg, 1));
-  shSet('shG3', s1, 1, 0, s1 === null ? '--' : fmtNum(s1, 2));
-  $('#shG1').classList.toggle('hot', tmp !== null && AL.tempWarn > 0 && tmp >= AL.tempWarn);
-  // viagem: a viagem aberta ou, sem ela, o trajeto de hoje
-  const D = dayGet(), useT = T.active, km = useT ? T.km || 0 : D.km, L = (useT ? T.rawL || 0 : D.rawL) * CFG.k;
+  $('#shDate').textContent = now.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const tmp = fresh('05', 30000), s1 = fresh('14', 15000), spd = fresh('0D'), rpm = fresh('0C');
+  shM('shMotor', tmp, tmp === null ? '--' : fmtNum(tmp), tmp !== null && AL.tempCrit > 0 && tmp >= AL.tempCrit ? 'bad' : tmp !== null && AL.tempWarn > 0 && tmp >= AL.tempWarn ? 'hot' : '');
+  shM('shO2', s1, s1 === null ? '--' : fmtNum(s1, 2));
+  // viagem aberta ou, sem ela, o trajeto de hoje
+  const D = dayGet(), useT = T.active, km = useT ? T.km || 0 : D.km, L = (useT ? T.rawL || 0 : D.rawL) * CFG.k, tv = km > 0.3 && L > 0.03 ? km / L : null;
   $('#shTripT').textContent = useT ? 'Viagem' : 'Hoje';
-  $('#shTripV').innerHTML = (km > 0.3 && L > 0.03 ? fmtNum(km / L, 1) : '--') + '<small>km/l</small>';
+  shM('shTrip', tv, tv === null ? '--' : fmtNum(tv, 1));
   $('#shTripS').textContent = `${fmtNum(km, 1)} km · ${fmtNum(L, 1)} L`;
-  $('#shSpd').textContent = spd === null ? '0' : fmtNum(spd);
-  $('#shSpd').classList.toggle('off', spd === null);
-  let cv = '--,-', cs = '';
-  if (!S.connected) cs = 'Conecte o scanner';
-  else if (S.waiting) cs = 'Aguardando o carro…';
-  else if (!S.polling) cs = 'Leitura parada';
-  else if (fn && fn.off) cs = 'Motor desligado';
-  else if (fn && fn.cut) { cv = '∞'; cs = 'Injeção cortada'; }
-  else if (fn && fn.spd >= 5) { cv = fmtNum(fn.spd / (fn.lps * 3600), 1); cs = 'Agora'; }
-  else if (fn) { cv = fmtNum(fn.lps * 3600, 2); cs = 'Parado · L/h'; }
-  else cs = 'Lendo…';
-  $('#shCon').textContent = cv; $('#shConU').textContent = /L\/h/.test(cs) ? 'L/H' : 'KM/L'; $('#shConS').textContent = cs;
-  $('#shObd').className = 'sh-obd ' + (S.connected ? (S.waiting ? 'busy' : 'ok') : '');
-  $('#shObd').title = S.connected ? 'OBD conectado' : 'OBD desconectado';
-  const rpm = fresh('0C'); $('#shRpm').textContent = rpm === null ? '' : fmtNum(rpm) + ' rpm' + (rpm < 300 ? ' · motor desligado' : '');
+  $('#shSpd').textContent = spd === null ? '--' : fmtNum(spd);
+  $('#shSpdCard').classList.toggle('off', spd === null);
+  $('#shRpm').textContent = rpm === null ? 'Pelo OBD2' : fmtNum(rpm) + ' rpm' + (rpm < 300 ? ' · motor desligado' : '');
+  let cv = '--', cs = '', kml = null;
+  if (!S.connected) cs = '';
+  else if (S.waiting) cs = 'aguardando';
+  else if (!S.polling) cs = 'parado';
+  else if (fn && fn.off) cs = 'motor desligado';
+  else if (fn && fn.cut) { cv = '∞'; cs = 'injeção cortada'; kml = 30; }
+  else if (fn && fn.spd >= 5) { kml = fn.spd / (fn.lps * 3600); cv = fmtNum(kml, 1); cs = 'agora'; }
+  else if (fn) { cv = fmtNum(fn.lps * 3600, 2); cs = 'parado · L/h'; }
+  else cs = 'lendo';
+  $('#shCon').textContent = cv; $('#shConU').textContent = /L\/h/.test(cs) ? 'L/h' : 'km/l'; $('#shConS').textContent = cs;
+  $('#shConCard').classList.toggle('off', cv === '--');
+  if (S.polling) shSpark(kml);
+  const F = DATA.sinceFill, FL = (F.rawL || 0) * CFG.k, avg = F.km > 1 && FL > 0.05 ? F.km / FL : null;
+  $('#shAvg').innerHTML = `Média ${avg === null ? '--' : fmtNum(avg, 1)} km/l<span class="sh-avg-l"> · ${avg === null ? 'desde o abastecimento' : fmtNum(F.km, 0) + ' km desde o abastecimento'}</span>`;
+  $('#shObd').className = 'sh-pill ' + (S.connected ? (S.waiting ? 'busy' : 'ok') : '');
+  $('#shObd').title = S.connected ? (S.waiting ? 'Scanner conectado, aguardando o carro' : 'Scanner conectado') : 'Scanner desconectado';
+  const R = S.report, nd = R ? (R.stored || []).length + (R.pending || []).length + (R.perm || []).length : 0;
+  $('#shDtcBd').hidden = !nd; $('#shDtcBd').textContent = nd;
 }
 
 // Fusíveis do Etios (1ª geração, 2012 a 2017), conforme o manual do proprietário de 2015. Confira na tampa da caixa do seu carro.
@@ -3548,42 +3604,13 @@ const CALLOUTS = [
   { id: 'cat', pt: 'cat', side: 'l', y: 302, t: 'Catalisador' }
 ];
 function buildVx() {
-  const W = 860, H = 400, lw = 150, { sx, sy, d: dm } = carScale();
-  VX.s = Math.min(1.35, 520 / (379 * sx)); VX.tx = 430 - (70 + 379 * sx / 2) * VX.s; VX.ty = 330 - 212 * VX.s;
-  let leads = '', labels = '', pts = '';
-  CALLOUTS.forEach((c, i) => {
-    const [px, py] = vxP(c.pt);
-    const lx = c.side === 'r' ? W - lw - 6 : 6, ax = c.side === 'r' ? lx : lx + lw, ay = c.y + 30;
-    const mid = c.side === 'r' ? ax - 24 : ax + 24;
-    const d = `M${px.toFixed(1)} ${py.toFixed(1)}L${mid} ${ay}H${ax}`;
-    leads += `<path class="ld" id="vxL-${c.id}" d="${d}"/>`;
-    pts += `<g class="pt na" id="vxP-${c.id}"><circle class="h" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5"/><circle class="c" cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="3.2"/></g>`;
-    labels += `<g class="lb" id="vxB-${c.id}" transform="translate(${lx} ${c.y})"><rect width="${lw}" height="60"/><text class="t" x="12" y="18">${c.t}</text><text x="12" y="44"><tspan class="v">—</tspan><tspan class="u" dx="4"></tspan></text><text class="s" x="12" y="56"></text></g>`;
-  });
-  const [ax, ay] = vxP('wheel'); const g = VX.ty + 212 * VX.s;
-  $('#vxSvg').innerHTML = `
-    <defs><linearGradient id="scanG" x1="0" x2="1"><stop offset="0" stop-color="#1FC7AE" stop-opacity="0"/><stop offset=".85" stop-color="#1FC7AE" stop-opacity=".10"/><stop offset="1" stop-color="#5EEAD4" stop-opacity=".7"/></linearGradient>
-    <radialGradient id="flG"><stop offset="0" stop-color="#1FC7AE" stop-opacity=".28"/><stop offset="1" stop-color="#1FC7AE" stop-opacity="0"/></radialGradient></defs>
-    <ellipse cx="430" cy="${g}" rx="330" ry="34" fill="url(#flG)"/>
-    <ellipse class="vx-floor" cx="430" cy="${g}" rx="300" ry="26"/><ellipse class="vx-floor" cx="430" cy="${g}" rx="250" ry="19" stroke-dasharray="6 6"/>
-    <ellipse class="vx-floor" cx="430" cy="${g}" rx="340" ry="32" opacity=".4"/>
-    <g transform="translate(${VX.tx} ${VX.ty}) scale(${VX.s})">${carSideSvg()}
-      <path class="vx-dimln" d="M70 226V232M${70 + 379 * sx} 226V232M70 229H${70 + 379 * sx}"/>
-      <text class="vx-dim" x="${70 + 189 * sx}" y="240" text-anchor="middle" font-size="7">${fmtNum(dm.L)} mm${dm.WB ? ' · ENTRE-EIXOS ' + fmtNum(dm.WB) : ''}</text>
-      <path class="vx-dimln" d="M${72 + 392 * sx} ${212 - 154 * sy}V212M${68 + 392 * sx} ${212 - 154 * sy}H${76 + 392 * sx}M${68 + 392 * sx} 212H${76 + 392 * sx}"/><text class="vx-dim" x="${78 + 392 * sx}" y="138" font-size="7" transform="rotate(90 ${78 + 392 * sx} 138)">${fmtNum(dm.H)}</text>
-    </g>
-    <rect class="scanl" x="0" y="${VX.ty + 50 * VX.s}" width="46" height="${170 * VX.s}" fill="url(#scanG)"/>
-    ${leads}${pts}${labels}`;
-  if (dm.generic) $('#vxSvg').querySelectorAll('.vx-dim,.vx-dimln').forEach(e => e.remove());
-  $('#vxMt').innerHTML = CALLOUTS.map(c => `<div class="h" id="vxM-${c.id}"><div class="t">${c.t}</div><div class="v">—<small></small></div><div class="s"></div></div>`).join('');
+  // os dados da varredura ficam junto da foto/desenho do carro, na tela inicial
+  $('#shScan').innerHTML = CALLOUTS.map(c => `<div class="sh-sc na" id="vxM-${c.id}"><div class="t">${c.t}</div><div class="v">—<small></small></div><div class="s"></div></div>`).join('');
   renderVxSpec();
 }
 function vxSet(id, v, u, s, st) {
-  const g = document.getElementById('vxB-' + id); if (!g) return;
-  g.setAttribute('class', 'lb ' + (st || '')); g.querySelector('.v').textContent = v; g.querySelector('.u').textContent = u; g.querySelector('.s').textContent = s;
-  document.getElementById('vxP-' + id).setAttribute('class', 'pt ' + (st || (v === '—' ? 'na' : '')));
-  document.getElementById('vxL-' + id).setAttribute('class', 'ld ' + (st || (v === '—' ? 'na' : '')));
-  const m = document.getElementById('vxM-' + id); m.className = 'h ' + (st || '');
+  const m = document.getElementById('vxM-' + id); if (!m) return;
+  m.className = 'sh-sc ' + (st || (v === '—' ? 'na' : ''));
   m.querySelector('.v').firstChild.textContent = v; m.querySelector('.v small').textContent = u; m.querySelector('.s').textContent = s;
 }
 // faixa da sonda nos últimos 30 s (sonda boa oscila bastante)
@@ -3611,10 +3638,8 @@ function renderVx() {
   if (!codes) vxSet('ecu', S.connected ? '—' : '—', '', 'toque em Falhas › Ler', '');
   else { const n = codes.filter(x => !x.p).length, p = codes.length - n; vxSet('ecu', codes.length ? codes.map(x => x.c).slice(0, 2).join(' ') : '0', codes.length ? '' : 'falhas', codes.length ? `${n} confirmada${n === 1 ? '' : 's'}${p ? ` · ${p} pendente${p === 1 ? '' : 's'}` : ''}` : 'nenhum código', n ? 'bad' : p ? 'warn' : ''); }
   // código de falha acende o ponto onde ele fica no carro
-  if (codes) for (const { c, p } of codes) { const cl = { id: SPOT_CALLOUT[dtcSpot(c)] || 'temp' }; { const el = document.getElementById('vxP-' + cl.id); if (!el.classList.contains('bad')) el.setAttribute('class', 'pt ' + (p ? 'warn' : 'bad')); } }
-  $('#vxStage').classList.toggle('scanning', !!(S.connected && S.polling && !S.waiting));
-  const vb = matchMedia('(max-width:767px) and (orientation:portrait)').matches && !$('#cockpit').classList.contains('ck-full') ? '160 110 540 250' : '0 0 860 400';
-  if ($('#vxSvg').getAttribute('viewBox') !== vb) $('#vxSvg').setAttribute('viewBox', vb);
+  // código de falha destaca o cartão da parte do carro onde ele fica
+  if (codes) for (const { c, p } of codes) { const el = document.getElementById('vxM-' + (SPOT_CALLOUT[dtcSpot(c)] || 'ecu')); if (el && !el.classList.contains('bad')) el.className = 'sh-sc ' + (p ? 'warn' : 'bad'); }
 }
 // onde cada código de falha fica no carro (aproximado, pelos grupos SAE)
 function dtcSpot(code) {
@@ -3852,6 +3877,7 @@ $('#alTest').onclick = () => {
 alertForm(); renderAlertList();
 
 buildVx(); buildDx(); renderDx(); buildShow();
+document.body.classList.toggle('on-dash', !!document.querySelector('#tab-dash.active'));
 buildDash(); renderDash(); setInterval(renderDash, 500);
 
 renderMetrics(); setEnabled(); C.env = envCheck(); compatPreview();
@@ -3859,12 +3885,14 @@ document.querySelector('nav button[data-tab="compat"]').addEventListener('click'
 document.querySelector('nav button[data-tab="live"]').addEventListener('click', () => { fabPreview(); renderRef(); });
 $('#btnFab').onclick = fabScan;
 $('#shFuses').onclick = openFuses; $('#fuseClose').onclick = () => $('#fuseDlg').close();
-$('#shPhoto').onclick = $('#shStage').onclick = () => $('#shFile').click();
+$('#shStage').onclick = () => $('#shFile').click();
+document.querySelectorAll('.sh-app[data-go]').forEach(b => b.onclick = () => showTab(b.dataset.go));
+$('#shMore').onclick = () => document.querySelector('nav button[data-tab="more"]').click();
 $('#shFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) shrinkImage(f, 1400, r => { if (r && saveImg(myKey(getCar()), r)) renderShowCar(); }); };
 $('#shPhotoDel').onclick = e => { e.stopPropagation(); if (confirm('Tirar a foto do carro?')) { store.set(myKey(getCar()), null); store.set(logoKey(getCar()), null); renderShowCar(); } };
-$('#shLogo').onclick = () => $('#shLogoFile').click();
+$('#shLogo').onclick = $('#shBrand').onclick = () => $('#shLogoFile').click();
 $('#shLogoFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) shrinkImage(f, 400, r => { if (r && saveImg(logoKey(getCar()), r)) renderShowCar(); }); };
-$('#shColor').onclick = () => { store.set('showColor', (store.get('showColor', 0) + 1) % SH_COLORS.length); const i = shColor(); $('#shColor').title = 'Cor do brilho: ' + SH_COLORS[i][1]; };
+$('#shColor').onclick = () => { store.set('showColor', (store.get('showColor', 0) + 1) % SH_COLORS.length); const i = shColor(); $('#shColor').title = 'Cor de destaque: ' + SH_COLORS[i][1]; };
 $('#shFull').onclick = () => ckFull(!$('#show').classList.contains('ck-full'), $('#show'));
 
 if (location.protocol === 'https:' && !NATIVE) {
