@@ -2371,7 +2371,7 @@ async function sr3dDraw(cv, yaw, fast) {
   }
   const s = cv.getContext('2d'), u = W / 100; s.globalAlpha = 1; s.globalCompositeOperation = 'source-over'; s.filter = 'none'; s.drawImage(SR.room.r, 0, 0);
   const path = p => { s.beginPath(); p.forEach(q => s.lineTo(q[0], q[1])); s.fill(); };
-  lib.render({ fw, fh, x, y, W, H }, yaw, paintCol(), col, Math.min(2.86, 1.9 + .6 * asp) - 1.35 * wide, (im, layer, foot) => {
+  lib.render({ fw, fh, x, y, W, H }, yaw, paintCol(), col, Math.min(2.86, 1.9 + .6 * asp) - .5 * wide, (im, layer, foot) => {
     if (layer === 'reflexo') { const t = mkCanvas(W, H), g = t.getContext('2d'); g.filter = `brightness(0) blur(${(u * .5).toFixed(1)}px)`; g.drawImage(im, 0, 0); g.filter = 'none'; s.globalAlpha = .55; s.drawImage(t, 0, 0); s.globalAlpha = .42; s.filter = fast ? 'none' : `blur(${(u * .28).toFixed(1)}px)`; s.drawImage(im, 0, 0); s.filter = 'none'; s.globalAlpha = 1; }
     else if (layer === 'sombra') { s.fillStyle = 'rgba(0,0,0,.6)'; s.filter = `blur(${(u * 1.5).toFixed(1)}px)`; path(foot(.12)); s.fillStyle = 'rgba(0,0,0,.85)'; s.filter = `blur(${(u * .6).toFixed(1)}px)`; path(foot(-.04)); s.filter = 'none'; }
     else s.drawImage(im, 0, 0);
