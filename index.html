@@ -237,7 +237,7 @@ a.btn{height:auto;min-height:40px;padding:8px 16px;text-align:center}.ref.fuse t
 @media (max-height:540px) and (orientation:landscape){
 .sh{padding:10px 16px}.sh-grid{gap:10px 18px;grid-template-columns:minmax(200px,250px) 1fr}.sh-side{gap:8px}.sh-clock{font-size:50px;margin-top:2px}.sh-date{font-size:12px;margin-bottom:0}
 .sh-card{padding:8px 12px}.sh-card .big{font-size:30px}.sh-spark{height:20px;margin-top:2px}.sh-card .s{min-height:0}
-.sh-stage{min-height:120px;padding-bottom:16px}.sh-stage img{max-height:170px}.sh-m{padding:6px 12px}.sh-m b{font-size:18px}
+.sh-stage{min-height:120px;padding-bottom:16px}.sh-stage img{max-height:170px}.sh-car{max-height:130px}.sh.ck-full .sh-car{max-height:calc(100vh - 262px)}.sh.ck-full .sh-stage{min-height:0}.sh.ck-full .sh-hint{display:none}.sh.ck-full .sh-card svg{display:none}.sh.ck-full .sh-clock{font-size:38px}.sh.ck-full .sh-cards{gap:6px}.sh.ck-full .sh-card{padding:6px 12px}.sh.ck-full .sh-card .big{font-size:24px;margin:0}.sh.ck-full .sh-card .s{margin-top:0;white-space:nowrap}.sh.ck-full .sh-dock{margin-top:8px;padding:4px 8px}.sh.ck-full .sh-app .ic{width:32px;height:32px}.sh-m{padding:6px 12px}.sh-m b{font-size:18px}
 .sh-dock{margin-top:10px;padding:6px 8px}.sh-app .ic{width:38px;height:38px;border-radius:11px}.sh-app .ic svg{width:19px;height:19px}.sh-app{font-size:10.5px;gap:4px}
 .sh.ck-full .sh-stage img{max-height:calc(100vh - 230px)}}
 .dtc-more{margin-top:8px}.dtc-more summary{cursor:pointer;color:var(--primary);font-size:13px}
@@ -500,7 +500,7 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
 </head>
 <body>
 <header>
-  <div class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="#1c2934" stroke-width="3.5" stroke-dasharray="56.5 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><circle cx="16" cy="16" r="12" fill="none" stroke="#1FC7AE" stroke-width="3.5" stroke-dasharray="38 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><path d="M16 16l5-5" stroke="#F4B942" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="16" r="2.2" fill="#F4B942"/></svg><h1>AutoScan OBD<small id="verTag">WEB 0.14.1</small></h1></div>
+  <div class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="#1c2934" stroke-width="3.5" stroke-dasharray="56.5 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><circle cx="16" cy="16" r="12" fill="none" stroke="#1FC7AE" stroke-width="3.5" stroke-dasharray="38 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><path d="M16 16l5-5" stroke="#F4B942" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="16" r="2.2" fill="#F4B942"/></svg><h1>AutoScan OBD<small id="verTag">WEB 0.14.2</small></h1></div>
   <span class="badge-sim" id="simBadge">SIMULADO<span class="hide-m"> — DADOS FICTÍCIOS</span></span>
   <span class="chip" id="connChip"><span class="dot"></span><span id="connText">Desconectado</span></span>
 </header>
@@ -992,7 +992,7 @@ const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hex2 = n => n.toString(16).toUpperCase().padStart(2, '0');
 const SPP = '00001101-0000-1000-8000-00805f9b34fb';
-const APP_VER = '0.14.1';
+const APP_VER = '0.14.2';
 document.getElementById('footVer').textContent = APP_VER;
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const Obd = NATIVE ? window.Capacitor.Plugins.Obd : null;
@@ -1498,6 +1498,7 @@ function isCAN() {
 /* =================== UI GERAL =================== */
 function showTab(name) {
   document.body.classList.toggle('on-dash', name === 'dash');
+  if (name !== 'dash' && document.querySelector('.ck-full')) ckFull(false, document.querySelector('.ck-full')); // sai do Modo carro ao abrir outra tela
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x.dataset.tab === name));
   document.querySelectorAll('main > section').forEach(s => s.classList.toggle('active', s.id === 'tab-' + name));
   if (name === 'dash') setTimeout(drawCharts, 30);
