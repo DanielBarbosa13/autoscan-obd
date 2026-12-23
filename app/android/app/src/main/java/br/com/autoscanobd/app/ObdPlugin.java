@@ -858,11 +858,12 @@ public class ObdPlugin extends Plugin {
         String name = call.getString("name", "autoscan.txt").replaceAll("[^\\w.\\-]+", "_");
         String text = call.getString("text", "");
         String mime = call.getString("mime", "text/plain");
+        String b64 = call.getString("base64"); // arquivo binário (PDF)
         try {
             File dir = new File(getContext().getCacheDir(), "share");
             dir.mkdirs();
             File f = new File(dir, name);
-            try (FileOutputStream fo = new FileOutputStream(f)) { fo.write(text.getBytes(StandardCharsets.UTF_8)); }
+            try (FileOutputStream fo = new FileOutputStream(f)) { fo.write(b64 != null ? android.util.Base64.decode(b64, android.util.Base64.DEFAULT) : text.getBytes(StandardCharsets.UTF_8)); }
             Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", f);
             Intent send = new Intent(Intent.ACTION_SEND);
             send.setType(mime);

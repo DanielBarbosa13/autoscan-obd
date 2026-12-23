@@ -3,7 +3,7 @@ name: App Android (APK)
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'catalogo.json', 'obdb.json', 'dtc/**', 'app/**', '.github/workflows/android.yml']
+    paths: ['index.html', 'catalogo.json', 'obdb.json', 'dtc/**', 'showroom/**', 'app/**', '.github/workflows/android.yml']
   workflow_dispatch:
 
 permissions:
@@ -40,6 +40,7 @@ jobs:
           cp ../catalogo.json www/catalogo.json
           cp ../obdb.json www/obdb.json
           cp -r ../dtc www/dtc
+          cp -r ../showroom www/showroom
           npx cap sync android
 
       - name: Montar o APK

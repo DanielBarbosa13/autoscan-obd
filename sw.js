@@ -1,7 +1,7 @@
 // AutoScan OBD - funciona offline depois da primeira abertura.
 // Busca sempre a versão mais nova na internet; sem internet, usa a cópia guardada.
-const CACHE = 'autoscan-v0.14.2';
-const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './catalogo.json', './obdb.json', './dtc/g.json'];
+const CACHE = 'autoscan-v0.15.0';
+const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './catalogo.json', './obdb.json', './dtc/g.json', './showroom/frente-base.jpg', './showroom/frente-luz.jpg', './showroom/alto-base.jpg', './showroom/alto-luz.jpg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))));

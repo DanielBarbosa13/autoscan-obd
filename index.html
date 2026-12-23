@@ -128,7 +128,7 @@ label{font-size:14px}
 .kv{display:grid;grid-template-columns:max-content 1fr;gap:8px 24px;font-size:14px}
 .kv>div:nth-child(odd){color:var(--muted)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px}.cols>*{min-width:0}
 dialog{background:var(--surface2);color:var(--text);border:1px solid var(--line2);border-radius:var(--r-lg);max-width:520px;padding:24px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 dialog::backdrop{background:rgba(0,0,0,.6);backdrop-filter:blur(4px)}
 dialog h3{font-size:18px;font-weight:600;letter-spacing:-.01em}
@@ -193,10 +193,18 @@ a.btn{height:auto;min-height:40px;padding:8px 16px;text-align:center}.ref.fuse t
 .sh-pill i{width:7px;height:7px;border-radius:50%;background:#5d6672}.sh-pill.ok i{background:#22C55E;box-shadow:0 0 8px #22C55E}.sh-pill.busy i{background:#F59E0B}
 .sh-stage{position:relative;flex:1;min-height:250px;display:flex;align-items:flex-end;justify-content:center;cursor:pointer;padding:6px 0 26px}
 .sh-stage::before{content:"";position:absolute;left:12%;right:12%;top:8%;bottom:14%;background:radial-gradient(closest-side,color-mix(in srgb,var(--glow) 16%,transparent),transparent);filter:blur(10px);pointer-events:none}
-.sh-stage img{display:none;position:relative;z-index:2;max-width:100%;max-height:310px;object-fit:contain}
-.sh-stage.has img{display:block}.sh-stage.has .sh-empty{display:none}
-.sh-stage.has:not(.cut) img{border-radius:14px;-webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 55%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 72% 70% at 50% 55%,#000 55%,transparent 100%)}
-.sh-stage.cut img{filter:drop-shadow(0 22px 18px rgba(0,0,0,.75))}
+.sh-stage canvas{display:none;position:absolute;inset:0;width:100%;height:100%;z-index:2;-webkit-mask-image:linear-gradient(transparent,#000 12%,#000 90%,transparent),linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(transparent,#000 12%,#000 90%,transparent),linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-composite:intersect}
+.sh-stage.has canvas{display:block}.sh-stage.has .sh-empty,.sh-stage.has .sh-floor,.sh-stage.has::before{display:none}.sh-stage.has{min-height:360px}
+.sh-busy{position:absolute;z-index:4;bottom:14px;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:999px;background:rgba(0,0,0,.7);font-size:12px;white-space:nowrap}
+.sh-status{pointer-events:none}
+#tab-conn select{max-width:100%}#tab-conn label{max-width:100%;min-width:0}
+#srDlg{width:min(680px,calc(100vw - 16px));max-width:none;max-height:calc(100dvh - 16px);padding:18px;overflow:auto}
+.sr-view{position:relative;border-radius:12px;overflow:hidden;background:#07090d;touch-action:none}.sr-view canvas{display:block;width:100%;height:auto;max-height:52dvh;object-fit:contain}
+.sr-busy{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);font-size:14px}.sr-busy[hidden],.sr-opts[hidden]{display:none}
+.seg{display:flex;gap:4px;padding:4px;border:1px solid var(--line2);border-radius:12px;background:var(--surface)}.seg button{flex:1;min-height:40px;padding:4px 8px;border:0;border-radius:9px;background:none;color:var(--muted);font:500 13px var(--font);cursor:pointer}.seg button.on{background:var(--surface3);color:var(--text)}
+.sr-seg{margin-top:12px}.sr-opts{display:flex;flex-direction:column;gap:12px;margin-top:12px}.sr-opts p{margin:0}.sr-opts label{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted)}.sr-opts input[type=range]{flex:1}
+.sr-act{margin-top:14px;gap:8px;display:flex;flex-wrap:wrap}.sr-act .btn{flex:1 1 40%}
+.sr-cols{display:flex;gap:4px;margin:8px 0}.sr-cols button{width:44px;height:44px;border:0;border-radius:50%;background:none;padding:8px;cursor:pointer}.sr-cols button::before{content:"";display:block;width:100%;height:100%;border-radius:50%;background:var(--c)}.sr-cols button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--c)}
 .sh-floor{position:absolute;left:14%;right:14%;bottom:14px;height:44px;z-index:1;background:radial-gradient(ellipse at center,rgba(0,0,0,.85) 0%,transparent 70%)}
 .sh-floor::after{content:"";position:absolute;left:10%;right:10%;bottom:12px;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--glow) 55%,transparent),transparent)}
 .sh-empty{position:relative;z-index:2;width:100%;display:flex;flex-direction:column;align-items:center;gap:6px}
@@ -209,7 +217,6 @@ a.btn{height:auto;min-height:40px;padding:8px 16px;text-align:center}.ref.fuse t
 .sh-sc .s{font-size:11px;color:var(--sh-lbl,#9aa3ad);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sh-sc.na .v{opacity:.5}.sh-sc.warn{border-color:rgba(245,158,11,.55)}.sh-sc.warn .s{color:#F59E0B}.sh-sc.bad{border-color:rgba(239,68,68,.7);background:rgba(60,10,10,.35)}.sh-sc.bad .s{color:#F87171}
 .sh.ck-full .sh-scan{display:none}
 .sh-hint{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--sh-lbl,#9aa3ad)}.sh-hint svg{width:16px;height:16px;color:var(--glow)}
-.sh-del{position:absolute;right:4px;bottom:4px;z-index:3;background:rgba(0,0,0,.6);color:#C3CAD3;border:1px solid var(--sh-line);border-radius:8px;font-size:11px;padding:4px 8px;cursor:pointer}
 .sh-strip{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--sh-line);border-radius:14px;background:var(--sh-card)}
 .sh-m{padding:10px 16px;min-width:0}.sh-m+.sh-m{border-left:1px solid var(--sh-line)}
 .sh-m .v{display:flex;align-items:baseline;gap:6px;margin-top:2px}.sh-m b{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
@@ -225,10 +232,10 @@ a.btn{height:auto;min-height:40px;padding:8px 16px;text-align:center}.ref.fuse t
 .sh-app span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .sh-app .bd{position:absolute;top:0;left:calc(50% + 14px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#EF4444;color:#fff;font:700 11px/18px var(--font);text-align:center}
 #shFull .exit{display:none}.sh.ck-full #shFull .exit{display:inline}.sh.ck-full #shFull .enter{display:none}
-.sh.ck-full{background:radial-gradient(60% 75% at 66% 52%,color-mix(in srgb,var(--glow) 9%,#101722) 0%,#0b1018 55%,#07090d 100%)}.sh.ck-full .sh-grid{flex:1;min-height:0}.sh.ck-full .sh-stage img{max-height:calc(100vh - 290px)}.sh.ck-full .sh-del{display:none}
+.sh.ck-full{background:radial-gradient(60% 75% at 66% 52%,color-mix(in srgb,var(--glow) 9%,#101722) 0%,#0b1018 55%,#07090d 100%)}.sh.ck-full .sh-grid{flex:1;min-height:0}
 @media (max-width:900px) and (orientation:portrait),(max-width:640px){
 .sh{padding:16px 14px 14px}.sh-grid{display:flex;flex-direction:column;gap:12px}.sh-side,.sh-main{display:contents}
-.sh-head{order:1;display:flex;flex-direction:column}.sh-status{order:0;position:absolute;top:16px;right:14px}.sh-stage{order:2;min-height:180px;padding-bottom:20px}.sh-stage img{max-height:220px}
+.sh-head{order:1;display:flex;flex-direction:column}.sh-status{order:0;position:absolute;top:16px;right:14px}.sh-stage{order:2;min-height:180px;padding-bottom:20px}.sh-stage.has{flex:none;height:min(78vw,440px);min-height:0;margin:0 -14px;padding:0}.sh.ck-full .sh-stage.has{flex:1;height:auto;margin:0 -20px}
 .sh-cards{order:3;display:grid;grid-template-columns:1fr 1fr;gap:10px}.sh-strip{order:4}.sh-scan{order:5;margin:0;grid-template-columns:1fr 1fr}
 .sh-clock{font-size:60px}.sh-card{padding:12px}.sh-card .big{font-size:34px}.sh-card .tag2{display:none}.sh-spark{height:26px}
 .sh-m{padding:8px 10px}.sh-m b{font-size:20px}
@@ -237,9 +244,8 @@ a.btn{height:auto;min-height:40px;padding:8px 16px;text-align:center}.ref.fuse t
 @media (max-height:540px) and (orientation:landscape){
 .sh{padding:10px 16px}.sh-grid{gap:10px 18px;grid-template-columns:minmax(200px,250px) 1fr}.sh-side{gap:8px}.sh-clock{font-size:50px;margin-top:2px}.sh-date{font-size:12px;margin-bottom:0}
 .sh-card{padding:8px 12px}.sh-card .big{font-size:30px}.sh-spark{height:20px;margin-top:2px}.sh-card .s{min-height:0}
-.sh-stage{min-height:120px;padding-bottom:16px}.sh-stage img{max-height:170px}.sh-car{max-height:130px}.sh.ck-full .sh-car{max-height:calc(100vh - 262px)}.sh.ck-full .sh-stage{min-height:0}.sh.ck-full .sh-hint{display:none}.sh.ck-full .sh-card svg{display:none}.sh.ck-full .sh-clock{font-size:38px}.sh.ck-full .sh-cards{gap:6px}.sh.ck-full .sh-card{padding:6px 12px}.sh.ck-full .sh-card .big{font-size:24px;margin:0}.sh.ck-full .sh-card .s{margin-top:0;white-space:nowrap}.sh.ck-full .sh-dock{margin-top:8px;padding:4px 8px}.sh.ck-full .sh-app .ic{width:32px;height:32px}.sh-m{padding:6px 12px}.sh-m b{font-size:18px}
-.sh-dock{margin-top:10px;padding:6px 8px}.sh-app .ic{width:38px;height:38px;border-radius:11px}.sh-app .ic svg{width:19px;height:19px}.sh-app{font-size:10.5px;gap:4px}
-.sh.ck-full .sh-stage img{max-height:calc(100vh - 230px)}}
+.sh-stage{min-height:120px;padding-bottom:16px}.sh-stage.has{min-height:210px}.sh.ck-full .sh-stage.has{min-height:0}.sh-car{max-height:130px}.sh.ck-full .sh-car{max-height:calc(100vh - 262px)}.sh.ck-full .sh-stage{min-height:0}.sh.ck-full .sh-hint{display:none}.sh.ck-full .sh-card svg{display:none}.sh.ck-full .sh-clock{font-size:38px}.sh.ck-full .sh-cards{gap:6px}.sh.ck-full .sh-card{padding:6px 12px}.sh.ck-full .sh-card .big{font-size:24px;margin:0}.sh.ck-full .sh-card .s{margin-top:0;white-space:nowrap}.sh.ck-full .sh-dock{margin-top:8px;padding:4px 8px}.sh.ck-full .sh-app .ic{width:32px;height:32px}.sh-m{padding:6px 12px}.sh-m b{font-size:18px}
+.sh-dock{margin-top:10px;padding:6px 8px}.sh-app .ic{width:38px;height:38px;border-radius:11px}.sh-app .ic svg{width:19px;height:19px}.sh-app{font-size:10.5px;gap:4px}}
 .dtc-more{margin-top:8px}.dtc-more summary{cursor:pointer;color:var(--primary);font-size:13px}
 .dtc-det{margin-top:8px;color:var(--text)}.dtc-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.dtc-chips .tag{margin:0}
 .dtc-list{margin:4px 0 8px;padding-left:18px}.dtc-list li{margin:2px 0}
@@ -259,6 +265,10 @@ canvas.lchart{width:100%;height:200px;display:block;cursor:crosshair;touch-actio
 .chk .fix{color:var(--text);margin-top:4px}
 th.r,td.r{text-align:right}
 .tablewrap{overflow-x:auto}
+.trip-tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.trip-tools[hidden]{display:none}.trip-tools select{flex:1 1 160px}
+@media (max-width:600px){.trip-tools select{flex-basis:100%}.trip-tools .btn{flex:1}
+.trips,.trips tbody{display:block}.trips thead{display:none}.trips tr{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}.trips td{display:block;border:0;padding:0;height:auto;white-space:nowrap}
+.trips td:nth-child(1){grid-column:1/4;grid-row:1;color:var(--text);font-weight:600}.trips td:nth-child(5){grid-column:4;grid-row:1;text-align:right;color:var(--text);font-weight:600}.trips td:nth-child(n+2):not(:nth-child(5)){grid-row:2;font-size:13px}.trips td:nth-child(6){grid-column:4;text-align:right}.trips td[data-u]::after{content:" " attr(data-u);color:var(--dim);font-size:11px}}
 table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{text-align:left;height:48px;padding:0 12px;border-bottom:1px solid var(--line)}
 th{color:var(--muted);font-weight:500;font-size:12px;height:40px}
@@ -500,7 +510,7 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
 </head>
 <body>
 <header>
-  <div class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="#1c2934" stroke-width="3.5" stroke-dasharray="56.5 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><circle cx="16" cy="16" r="12" fill="none" stroke="#1FC7AE" stroke-width="3.5" stroke-dasharray="38 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><path d="M16 16l5-5" stroke="#F4B942" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="16" r="2.2" fill="#F4B942"/></svg><h1>AutoScan OBD<small id="verTag">WEB 0.14.2</small></h1></div>
+  <div class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="#1c2934" stroke-width="3.5" stroke-dasharray="56.5 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><circle cx="16" cy="16" r="12" fill="none" stroke="#1FC7AE" stroke-width="3.5" stroke-dasharray="38 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><path d="M16 16l5-5" stroke="#F4B942" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="16" r="2.2" fill="#F4B942"/></svg><h1>AutoScan OBD<small id="verTag">WEB 0.15</small></h1></div>
   <span class="badge-sim" id="simBadge">SIMULADO<span class="hide-m"> — DADOS FICTÍCIOS</span></span>
   <span class="chip" id="connChip"><span class="dot"></span><span id="connText">Desconectado</span></span>
 </header>
@@ -544,7 +554,7 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
       </div>
       <div class="sh-main">
         <div class="sh-status"><span class="sh-pill" id="shObd"><i></i>OBD2</span></div>
-        <div class="sh-stage" id="shStage" title="Tocar para trocar a foto do carro"><img id="shImg" alt="Foto do seu carro"><div class="sh-floor"></div><button class="sh-del" id="shPhotoDel" hidden>Remover foto</button>
+        <div class="sh-stage" id="shStage" title="Tocar para colocar ou ajustar a foto do carro"><canvas id="shCanvas" role="img" aria-label="Seu carro no showroom"></canvas><div class="sh-busy" id="shBusy" hidden>Preparando o showroom…</div><div class="sh-floor"></div>
           <div class="sh-empty"><svg class="sh-car" id="shCar" aria-label="Desenho do seu carro"></svg><div class="sh-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg>Toque para usar a foto do seu carro</div></div></div>
         <div class="sh-scan" id="shScan"></div>
         <div class="sh-strip">
@@ -683,6 +693,7 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
       <li><b>Códigos de falha genéricos</b> (títulos, causas, sintomas, reparo): <a href="https://github.com/foerbsnavi/obdex" target="_blank" rel="noopener">OBDex</a>, domínio público (CC0). Títulos traduzidos automaticamente pelo AutoScan; causas e sintomas em português nos códigos mais comuns.</li>
       <li><b>Códigos de fábrica por marca</b>: <a href="https://github.com/autodiag2/database" target="_blank" rel="noopener">autodiag2 database</a>, licença ODbL 1.0 (conteúdo DbCL 1.0). A base derivada usada pelo app segue a mesma licença.</li>
       <li><b>Leituras de fábrica</b>: <a href="https://github.com/OBDb" target="_blank" rel="noopener">OBDb</a>, de seus colaboradores, licença CC BY-SA 4.0. Os valores são de voluntários e podem conter erros.</li>
+      <li><b>Recorte do carro na foto</b>: <a href="https://github.com/google-ai-edge/mediapipe" target="_blank" rel="noopener">MediaPipe</a>, do Google, licença Apache 2.0. Roda dentro do aparelho: a foto não é enviada para lugar nenhum.</li>
       <li><b>Etios saudável de referência</b>: dataset <a href="https://github.com/eron93br/carOBD" target="_blank" rel="noopener">carOBD</a> (Toyota Etios 1.5 2014, UFPE), citado como pede o autor: “Detecting Anomalies in the Engine Coolant Sensor Using One-Class Classifiers”, IEEE, 2019.</li>
       <li><b>Catálogo de carros</b>: tabela FIPE e <a href="https://github.com/gor3a/vehicle-makes-models" target="_blank" rel="noopener">vehicle-makes-models</a> (autoevolution.com), licença ODbL.</li>
     </ul>
@@ -833,7 +844,7 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
       </div>
       <p class="muted small">Etanol no tanque: 0% = só gasolina comum, 100% = só etanol. Ele se atualiza sozinho quando você registra um abastecimento de tanque cheio. Cilindrada: o padrão é 1,5 (Etios); em outro carro, coloque a do seu motor (ex.: 1.0, 1.6). Eficiência volumétrica: deixe como está. O fator de calibração é ajustado pelos abastecimentos.</p>
     </div>
-    <div class="card"><h2>Viagens salvas</h2><div id="tripHist" class="muted">Nenhuma viagem salva.</div></div>
+    <div class="card"><h2>Viagens salvas</h2><div class="trip-tools" id="tripTools" hidden><select id="tripPer" aria-label="Período das viagens"></select><button class="btn sec" id="tripPdf">Exportar PDF</button><button class="btn sec" id="tripCsv">Exportar CSV</button></div><div id="tripHist" class="muted">Nenhuma viagem salva.</div></div>
   </div>
 </section>
 
@@ -941,6 +952,24 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
   <button class="mi" data-go="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 17 6-6-6-6M12 19h8"/></svg><span>Log técnico<small>Comandos enviados e respostas do scanner</small></span></button>
 </dialog>
 
+<dialog id="srDlg" aria-label="Foto do carro no showroom">
+  <h2 style="margin-top:0">Seu carro no showroom</h2>
+  <div class="sr-view"><canvas id="srCanvas"></canvas><div class="sr-busy" id="srBusy" hidden><span></span></div></div>
+  <div class="seg sr-seg" id="srTabs"><button data-t="show" class="on">Showroom</button><button data-t="cut">Ajustar recorte</button><button data-t="full">Foto inteira</button></div>
+  <div id="srShow" class="sr-opts">
+    <div class="seg" id="srCam"><button data-c="frente">Foto na altura do carro</button><button data-c="alto">Foto tirada de cima</button></div>
+    <label>Tamanho<input type="range" id="srSize" min="60" max="135" step="1" value="100"></label>
+    <div class="sr-cols" id="srCols" role="group" aria-label="Cor da luz do showroom"></div>
+  </div>
+  <div id="srCut" class="sr-opts" hidden>
+    <div class="seg" id="srTool"><button data-m="add" class="on">Incluir</button><button data-m="del">Apagar</button></div>
+    <p class="muted small" id="srHint"></p>
+    <button class="btn sec" id="srRedo">Refazer recorte</button>
+  </div>
+  <p class="muted small" id="srFull" hidden>Mostra a foto como ela é, ocupando a tela. Use quando a imagem já for de um showroom.</p>
+  <p class="muted small" id="srTip">Melhor resultado: agache até a altura do farol, celular deitado, carro inteiro na foto, de frente em diagonal. A foto não sai do seu celular.</p>
+  <div class="sr-act"><button class="btn sec" id="srDel">Remover</button><button class="btn sec" id="srNew">Outra foto</button><button class="btn sec" id="srCancel">Cancelar</button><button class="btn" id="srSave">Salvar</button></div>
+</dialog>
 <dialog id="fuseDlg" aria-label="Fusíveis do carro"><h2 style="margin-top:0">Fusíveis</h2><div id="fuseBody"></div><div class="row" style="justify-content:flex-end"><button class="btn sec" id="fuseClose">Fechar</button></div></dialog>
 <dialog id="carDlg" aria-label="Escolha seu carro">
   <h3 style="margin-top:0">Escolha seu carro</h3>
@@ -992,7 +1021,7 @@ const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hex2 = n => n.toString(16).toUpperCase().padStart(2, '0');
 const SPP = '00001101-0000-1000-8000-00805f9b34fb';
-const APP_VER = '0.14.2';
+const APP_VER = '0.15.0';
 document.getElementById('footVer').textContent = APP_VER;
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const Obd = NATIVE ? window.Capacitor.Plugins.Obd : null;
@@ -1531,12 +1560,16 @@ function setEnabled() {
   $('#btnCsv').disabled = S.rec.length === 0; $('#btnReport').disabled = !S.report;
   const bt = document.getElementById('btnTrip'); if (bt) bt.disabled = !c && !(typeof T !== 'undefined' && T.active);
 }
+const saveBlob = (name, blob) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
 function download(name, text, type = 'text/plain') {
-  if (NATIVE) { Obd.shareFile({ name, text, mime: type, title: 'Salvar ou enviar ' + name }).catch(e => alert(e.message)); return; }
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['﻿' + text], { type: type + ';charset=utf-8' }));
-  a.download = name; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  // a marca no começo faz o Excel abrir os acentos certos
+  if (NATIVE) { Obd.shareFile({ name, text: (type === 'text/csv' ? '\ufeff' : '') + text, mime: type, title: 'Salvar ou enviar ' + name }).catch(e => alert(e.message)); return; }
+  saveBlob(name, new Blob(['\ufeff' + text], { type: type + ';charset=utf-8' }));
+}
+// arquivo binário (PDF): bin tem 1 caractere por byte
+function downloadBin(name, bin, type) {
+  if (NATIVE) { Obd.shareFile({ name, base64: btoa(bin), mime: type, title: 'Salvar ou enviar ' + name }).catch(e => alert(e.message)); return; }
+  saveBlob(name, new Blob([Uint8Array.from(bin, c => c.charCodeAt(0))], { type }));
 }
 const stamp = () => { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`; };
 
@@ -2190,38 +2223,247 @@ function partsUrl() { const v = S.vin || store.get('lastVin', ''); return v && v
 const SH_COLORS = [['#1FC7AE', 'verde-água'], ['#4DA3FF', 'azul'], ['#E5303A', 'vermelho'], ['#E76624', 'laranja'], ['#A855F7', 'roxo'], ['#E8E8E8', 'branco']];
 const myKey = c => 'myPhoto:' + (c ? c.makeKey + '|' + nrm(c.modelo) : 'livre');
 const logoKey = c => 'myLogo:' + (c ? c.makeKey : 'livre');
-// guarda a imagem reduzida; PNG com fundo transparente continua PNG (carro recortado)
-function shrinkImage(file, max, cb) {
-  const url = URL.createObjectURL(file), im = new Image();
-  im.onload = () => {
-    const k = Math.min(1, max / Math.max(im.width, im.height)), cv = document.createElement('canvas');
-    cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
-    const g = cv.getContext('2d'); g.drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
-    let cut = false;
-    try { const px = g.getImageData(0, 0, cv.width, cv.height).data; let n = 0; for (let i = 3; i < px.length; i += 4 * 97) if (px[i] < 200) n++; cut = n > px.length / (4 * 97) * 0.05; } catch (_) {}
-    let d = cut ? cv.toDataURL('image/png') : cv.toDataURL('image/jpeg', 0.85);
-    if (cut && d.length > 1500000) d = cv.toDataURL('image/webp', 0.9);
-    for (let q = 0.75; !cut && d.length > 700000 && q > 0.4; q -= 0.1) d = cv.toDataURL('image/jpeg', q);
-    cb({ d, cut });
-  };
-  im.onerror = () => { URL.revokeObjectURL(url); cb(null); };
-  im.src = url;
+// Foto -> showroom. Tudo acontece no aparelho: o carro é recortado (MediaPipe, pasta showroom/recorte) e
+// colocado num salão próprio (tools/gerar_showroom.py), com luz na cor de destaque, sombra e reflexo no piso.
+const SR = { ph: null, bg: {}, ed: null, seg: null };
+const mkCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
+const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('imagem não abriu')); i.src = src; });
+const isCut = cv => { const px = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let n = 0, t = 0; for (let i = 3; i < px.length; i += 4 * 97) { t++; if (px[i] < 200) n++; } return n > t * 0.05; };
+async function fileCanvas(file, max) {
+  const url = URL.createObjectURL(file);
+  try { const im = await loadImg(url), k = Math.min(1, max / Math.max(im.width, im.height)), cv = mkCanvas(im.width * k, im.height * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); return cv; }
+  finally { URL.revokeObjectURL(url); }
 }
+function encodeImg(cv, cut, lim = 700000) {
+  let d = '';
+  for (let q = 0.88; q > 0.35; q -= 0.1) { d = cv.toDataURL(cut ? 'image/webp' : 'image/jpeg', q); if (d.length <= lim) break; }
+  return d;
+}
+async function shrinkImage(file, max) {
+  try { const cv = await fileCanvas(file, max), cut = isCut(cv); return { d: cut ? cv.toDataURL('image/png') : encodeImg(cv, false), cut }; } catch (_) { return null; }
+}
+/* --- recorte --- */
+async function srSegmenter() {
+  return SR.seg ||= (async () => {
+    const base = new URL('showroom/recorte/', location.href).href, { InteractiveSegmenter } = await import(base + 'vision.js');
+    return InteractiveSegmenter.createFromOptions({ wasmLoaderPath: base + 'vision_wasm_internal.js', wasmBinaryPath: base + 'vision_wasm_internal.wasm' },
+      { baseOptions: { modelAssetPath: base + 'magic_touch.tflite', delegate: 'CPU' }, outputConfidenceMasks: true, outputCategoryMask: false });
+  })().catch(e => { SR.seg = null; throw e; });
+}
+async function srSegAt(cv, x, y) {
+  const seg = await srSegmenter(), r = seg.segment(cv, { keypoint: { x, y } }), m = r.confidenceMasks[0], a = new Float32Array(m.getAsFloat32Array()); r.close(); return a;
+}
+// fica só com o pedaço maior e fecha os buracos (vidro e reflexo no capô costumam sair furados)
+function srClean(a, w, h) {
+  const n = w * h, lab = new Int32Array(n), q = new Int32Array(n); let best = 0, bestN = 0, id = 0;
+  const flood = (start, ok, mark) => { let s = 0, e = 0; q[e++] = start; lab[start] = mark; while (s < e) { const i = q[s++], x = i % w; for (const j of [x ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w, i + w]) if (j >= 0 && j < n && !lab[j] && ok(j)) { lab[j] = mark; q[e++] = j; } } return e; };
+  for (let i = 0; i < n; i++) if (!lab[i] && a[i] >= 0.5) { const c = flood(i, j => a[j] >= 0.5, ++id); if (c > bestN) { bestN = c; best = id; } }
+  if (!best) return 0;
+  const car = Uint8Array.from(lab, v => v === best ? 1 : 0); lab.fill(0);
+  for (let x = 0; x < w; x++) for (const i of [x, n - w + x]) if (!lab[i] && !car[i]) flood(i, j => !car[j], 1);
+  for (let y = 0; y < h; y++) for (const i of [y * w, y * w + w - 1]) if (!lab[i] && !car[i]) flood(i, j => !car[j], 1);
+  let area = 0;
+  for (let i = 0; i < n; i++) { if (!lab[i] && !car[i]) a[i] = 1; else if (!car[i] && a[i] >= 0.5) a[i] = 0; if (a[i] >= 0.5) area++; }
+  return area / n;
+}
+async function srAuto(cv) {
+  const w = cv.width, h = cv.height, masks = [];
+  for (const [x, y] of [[.5, .55], [.5, .42], [.5, .68], [.36, .55], [.64, .55]]) {
+    const a = await srSegAt(cv, x, y); let n = 0; for (let i = 0; i < a.length; i++) if (a[i] >= 0.5) n++;
+    masks.push({ a, n: n / a.length }); await new Promise(r => setTimeout(r));
+  }
+  const ok = masks.filter(m => m.n > 0.04 && m.n < 0.88).sort((p, q) => q.n - p.n);
+  if (!ok.length) return null;
+  // a que mais concorda com as outras manda; as que ficam quase todas dentro dela só completam
+  const iou = (p, q) => { let i = 0, u = 0; for (let k = 0; k < p.length; k += 7) { const a = p[k] >= .5, b = q[k] >= .5; if (a && b) i++; if (a || b) u++; } return u ? i / u : 0; };
+  let ref = ok[0], top = -1; for (const m of ok) { const s = ok.reduce((t, o) => t + iou(m.a, o.a), 0) + m.n; if (s > top) { top = s; ref = m; } }
+  const out = ref.a.slice();
+  for (const m of ok) if (m !== ref && iou(m.a, ref.a) > 0.7) for (let k = 0; k < out.length; k++) out[k] = Math.max(out[k], m.a[k]);
+  return srClean(out, w, h) > 0.04 ? out : null;
+}
+// aplica a máscara com a borda alisada (sem serrilhado); foto pequena sai no dobro do tamanho
+function srApply(cv, a) {
+  const w = cv.width, h = cv.height, k = Math.max(w, h) < 800 ? 2 : 1, W = w * k, H = h * k, raw = mkCanvas(w, h), rg = raw.getContext('2d'), d = rg.createImageData(w, h);
+  for (let i = 0; i < a.length; i++) d.data[i * 4 + 3] = 255 * a[i];
+  rg.putImageData(d, 0, 0);
+  const m = mkCanvas(W, H), mg = m.getContext('2d'); mg.imageSmoothingQuality = 'high'; mg.filter = `blur(${(Math.max(W, H) / 260).toFixed(1)}px)`; mg.drawImage(raw, 0, 0, W, H);
+  const e = mg.getImageData(0, 0, W, H), p = e.data; for (let i = 3; i < p.length; i += 4) { const t = Math.min(1, Math.max(0, (p[i] / 255 - .45) / .3)); p[i] = 255 * t * t * (3 - 2 * t); }
+  mg.filter = 'none'; mg.putImageData(e, 0, 0);
+  const o = mkCanvas(W, H), g = o.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(cv, 0, 0, W, H); g.globalCompositeOperation = 'destination-in'; g.drawImage(m, 0, 0); return o;
+}
+/* --- salão --- */
+const srBg = cam => SR.bg[cam] ||= Promise.all(['base', 'luz'].map(n => loadImg(`showroom/${cam}-${n}.jpg`))).catch(e => { delete SR.bg[cam]; throw e; });
+// recorta a sobra transparente e mede onde o carro toca o chão
+function srProfile(cv) {
+  const { width: w, height: h } = cv, px = cv.getContext('2d').getImageData(0, 0, w, h).data; let x0 = w, x1 = -1, y0 = h, y1 = -1; const bot = new Int32Array(w).fill(-1);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (px[(y * w + x) * 4 + 3] > 128) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; y1 = y; bot[x] = y; }
+  if (x1 - x0 < 8) return null;
+  // contorno de baixo "esticado" entre as rodas: é a linha de contato com o piso
+  const hull = []; for (let x = x0; x <= x1; x++) { if (bot[x] < 0) continue; const p = [x, bot[x]]; while (hull.length > 1) { const [a, b] = hull.slice(-2); if ((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) >= 0) hull.pop(); else break; } hull.push(p); }
+  const line = new Float32Array(x1 - x0 + 1); for (let k = 0; k < hull.length - 1; k++) { const [a, b] = [hull[k], hull[k + 1]]; for (let x = a[0]; x <= b[0]; x++) line[x - x0] = a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]) - y0; }
+  const c = mkCanvas(x1 - x0 + 1, y1 - y0 + 1); c.getContext('2d').drawImage(cv, -x0, -y0); return { c, line };
+}
+const srCamOf = p => p && p.c.height / p.c.width > 0.92 ? 'alto' : 'frente';
+async function srDraw(cv, src, o) {
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height, col = SH_COLORS[store.get('showColor', 0) % SH_COLORS.length][0];
+  const cover = (g2, im) => { const k = Math.max(W / im.width, H / im.height); g2.drawImage(im, (W - im.width * k) / 2, (H - im.height * k) * .6, im.width * k, im.height * k); };
+  if (o.mode === 'full') { g.clearRect(0, 0, W, H); cover(g, src); return; }
+  const p = src.prof !== undefined ? src.prof : (src.prof = srProfile(src)); if (!p) return;
+  const cam = o.cam || srCamOf(p), [base, luz] = await srBg(cam);
+  const scene = mkCanvas(W, H), s = scene.getContext('2d'); cover(s, base);
+  const l = mkCanvas(W, H), lg = l.getContext('2d'); cover(lg, luz); lg.globalCompositeOperation = 'multiply'; lg.fillStyle = col; lg.fillRect(0, 0, W, H);
+  s.globalCompositeOperation = 'lighter'; s.drawImage(l, 0, 0); s.globalCompositeOperation = 'source-over';
+  // tamanho e lugar do carro
+  const alto = cam === 'alto', k = Math.min(W * (alto ? .62 : .74) / p.c.width, H * (alto ? .74 : .62) / p.c.height) * (o.size || 1), cw = p.c.width * k, ch = p.c.height * k, x = (W - cw) / 2, y = H * (alto ? .9 : .86) - ch, u = cw / 100;
+  const line = i => p.line[Math.min(p.line.length - 1, Math.max(0, Math.round(i / k)))] * k;
+  // luz do salão sobre a lataria: menos cor do quintal, teto frio, base escura e recorte na cor de destaque
+  const car = mkCanvas(cw, ch), c = car.getContext('2d'); c.imageSmoothingQuality = 'high'; c.filter = 'saturate(.78) contrast(1.12) brightness(.94)'; c.drawImage(p.c, 0, 0, cw, ch); c.filter = 'none';
+  c.globalCompositeOperation = 'source-atop';
+  let gr = c.createLinearGradient(0, 0, 0, ch); gr.addColorStop(0, 'rgba(200,225,255,.16)'); gr.addColorStop(.45, 'rgba(120,140,170,0)'); gr.addColorStop(.7, 'rgba(0,0,0,.05)'); gr.addColorStop(1, 'rgba(0,0,0,.5)'); c.fillStyle = gr; c.fillRect(0, 0, cw, ch);
+  const rim = mkCanvas(cw, ch), r = rim.getContext('2d'); r.drawImage(p.c, 0, 0, cw, ch); r.globalCompositeOperation = 'source-in'; r.fillStyle = col; r.fillRect(0, 0, cw, ch);
+  r.globalCompositeOperation = 'destination-out'; r.filter = `blur(${(u * 1.6).toFixed(1)}px)`; r.drawImage(p.c, u * .8, u * 1.1, cw - u * 1.6, ch - u * 1.1); r.filter = 'none';
+  r.globalCompositeOperation = 'destination-in'; gr = r.createLinearGradient(0, ch * .45, 0, ch * .85); gr.addColorStop(0, '#000'); gr.addColorStop(1, 'rgba(0,0,0,.08)'); r.fillStyle = gr; r.fillRect(0, 0, cw, ch);
+  c.globalCompositeOperation = 'screen'; c.globalAlpha = .75; c.drawImage(rim, 0, 0); c.globalAlpha = 1; c.globalCompositeOperation = 'destination-in'; c.drawImage(p.c, 0, 0, cw, ch);
+  // reflexo no piso polido: cada coluna espelha a partir de onde o carro toca o chão
+  const rh = Math.min(ch * .5, H - y), ref = mkCanvas(cw, ch + rh), f = ref.getContext('2d');
+  for (let i = 0; i < cw; i += 2) { const b = line(i); f.save(); f.beginPath(); f.rect(i, b, 2, rh); f.clip(); f.translate(0, 2 * b); f.scale(1, -1); f.drawImage(car, i, 0, 2, ch, i, 0, 2, ch); f.restore(); }
+  f.globalCompositeOperation = 'destination-in'; gr = f.createLinearGradient(0, ch * .8, 0, ch + rh); gr.addColorStop(0, 'rgba(0,0,0,.42)'); gr.addColorStop(.55, 'rgba(0,0,0,.14)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); f.fillStyle = gr; f.fillRect(0, 0, cw, ch + rh);
+  // sombra: larga e fraca em volta, estreita e forte no contato
+  const shade = (up, dn, bl, al) => { s.save(); s.filter = `blur(${bl.toFixed(1)}px)`; s.fillStyle = `rgba(0,0,0,${al})`; s.beginPath(); for (let i = 0; i <= 40; i++) s.lineTo(x + cw * i / 40, y + line(cw * i / 40) - up); for (let i = 40; i >= 0; i--) s.lineTo(x + cw * i / 40, y + line(cw * i / 40) + dn * Math.sin(Math.PI * i / 40)); s.fill(); s.restore(); };
+  shade(u * 9, u * 5, u * 3, .75);
+  s.filter = `blur(${(u * .45).toFixed(1)}px)`; s.drawImage(ref, x, y); s.filter = 'none';
+  shade(u * 5, u * 1.6, u * .9, .9);
+  s.drawImage(car, x, y);
+  // leve halo de luz e cantos escuros, para carro e salão parecerem a mesma foto
+  s.globalCompositeOperation = 'screen'; s.globalAlpha = .22; s.filter = `blur(${(W / 60).toFixed(0)}px)`; s.drawImage(l, 0, 0); s.filter = 'none'; s.globalAlpha = 1; s.globalCompositeOperation = 'source-over';
+  gr = s.createRadialGradient(W / 2, H * .55, H * .35, W / 2, H * .55, W * .72); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.45)'); s.fillStyle = gr; s.fillRect(0, 0, W, H);
+  g.clearRect(0, 0, W, H); g.drawImage(scene, 0, 0);
+}
+// pinta o carro salvo no Painel (refaz ao mudar cor, tamanho da tela ou foto)
+let srJob = 0;
+async function srPaint() {
+  const ph = SR.ph, st = $('#shStage'), cv = $('#shCanvas'); if (!ph) return;
+  const job = ++srJob, w = st.clientWidth, h = st.clientHeight; if (!w || !h) return;
+  try {
+    if (SR.srcOf !== ph.d) { const im = await loadImg(ph.d), c = mkCanvas(im.width, im.height); c.getContext('2d').drawImage(im, 0, 0); if (job !== srJob) return; SR.src = c; SR.srcOf = ph.d; }
+    const dpr = Math.min(2, devicePixelRatio || 1), t = mkCanvas(w * dpr, h * dpr);
+    await srDraw(t, SR.src, { mode: ph.cut ? 'show' : 'full', cam: ph.cam, size: ph.size });
+    if (job !== srJob) return; cv.width = t.width; cv.height = t.height; cv.getContext('2d').drawImage(t, 0, 0);
+  } catch (e) { log('er', 'Showroom: ' + e.message); }
+}
+new ResizeObserver(() => { clearTimeout(SR.rz); SR.rz = setTimeout(srPaint, 120); }).observe($('#shStage'));
+// foto colocada antes da 0.15 (com o fundo original): vira showroom sozinha, uma vez
+async function srUpgrade() {
+  const ph = SR.ph, key = myKey(getCar()); if (!ph || ph.cut || ph.full || SR.up) return;
+  SR.up = true; $('#shBusy').hidden = false;
+  try {
+    const im = await loadImg(ph.d), cv = mkCanvas(im.width, im.height); cv.getContext('2d').drawImage(im, 0, 0);
+    const a = await srAuto(cv), v = a ? { d: encodeImg(srApply(cv, a), true), cut: true, o: ph.d } : { ...ph, full: true };
+    if (SR.ph && SR.ph.d === ph.d && key === myKey(getCar())) { srStore(key, v); renderShowCar(); }
+  } catch (e) { log('er', 'Recorte da foto: ' + e.message); }
+  SR.up = false; $('#shBusy').hidden = true;
+}
+// guarda também a foto original, para ajustar depois; se não couber, guarda só o resultado
+function srStore(key, v) {
+  try { localStorage.setItem('autoscan.' + key, JSON.stringify(v)); return true; } catch (_) {}
+  const { o, ...rest } = v; return saveImg(key, rest);
+}
+/* --- janela de ajuste --- */
+const srBusy = t => { $('#srBusy').hidden = !t; $('#srBusy span').textContent = t || ''; $('#srSave').disabled = !!t; };
+async function srOpen(file) {
+  const ph = SR.ph, E = SR.ed = { key: myKey(getCar()), tab: 'show', tool: 'add', size: 1, cam: '', a: null, src: null, cut: null };
+  if (!$('#srDlg').open) $('#srDlg').showModal();
+  $('#srDel').hidden = !ph; srBusy('Abrindo a foto…');
+  try {
+    if (file) E.src = await fileCanvas(file, 1280);
+    else { const im = await loadImg(ph.o || ph.d); E.src = mkCanvas(im.width, im.height); E.src.getContext('2d').drawImage(im, 0, 0); E.size = ph.size || 1; E.cam = ph.cam || ''; if (!ph.cut) E.tab = 'full'; }
+    if (SR.ed !== E) return;
+    if (!file && ph.cut) { const im = await loadImg(ph.d); E.cut = mkCanvas(im.width, im.height); E.cut.getContext('2d').drawImage(im, 0, 0); E.fixed = !ph.o; E.keep = true; }
+    else if (isCut(E.src)) { E.cut = E.src; E.fixed = true; }
+    else if (E.tab !== 'full') await srRecut(E);
+  } catch (e) { if (SR.ed !== E) return; log('er', 'Foto: ' + e.message); srBusy(''); if (!E.src) { $('#srDlg').close(); alert('Não consegui abrir essa imagem. Tente outra foto.'); return; } E.tab = 'full'; srMsg('Não consegui recortar o carro neste aparelho. Mostrei a foto inteira.'); }
+  srBusy(''); srTab(E.tab);
+}
+const srMsg = t => { $('#srTip').textContent = t; $('#srTip').hidden = !t; };
+async function srRecut(E) {
+  srBusy('Recortando o carro…'); await new Promise(r => setTimeout(r, 60));
+  const a = await srAuto(E.src); if (SR.ed !== E) return;
+  if (a) { E.a = a; E.cut = srApply(E.src, a); E.keep = false; } else { E.a = new Float32Array(E.src.width * E.src.height); E.cut = null; E.tab = 'cut'; }
+  srBusy('');
+}
+// máscara para editar: a do recorte atual ou, numa foto já salva, a transparência guardada
+function srMask(E) {
+  if (E.a) return E.a;
+  const w = E.src.width, h = E.src.height, t = mkCanvas(w, h), g = t.getContext('2d'); E.a = new Float32Array(w * h);
+  if (E.cut) { g.drawImage(E.cut, 0, 0, w, h); const d = g.getImageData(0, 0, w, h).data; for (let i = 0; i < E.a.length; i++) E.a[i] = d[i * 4 + 3] / 255; }
+  return E.a;
+}
+async function srTab(t) {
+  const E = SR.ed; if (!E) return; if (t === 'show' && !E.cut) t = 'cut';
+  E.tab = t; document.querySelectorAll('#srTabs button').forEach(b => { b.classList.toggle('on', b.dataset.t === t); b.hidden = b.dataset.t === 'cut' && !!E.fixed || b.dataset.t === 'full' && !!E.fixed; });
+  $('#srTip').hidden = t === 'cut' && !!E.cut; $('#srShow').hidden = t !== 'show'; $('#srCut').hidden = t !== 'cut'; $('#srFull').hidden = t !== 'full'; $('#srSave').disabled = t === 'cut' && !E.cut;
+  srView();
+}
+async function srView() {
+  const E = SR.ed, cv = $('#srCanvas'); if (!E) return; const job = E.job = (E.job || 0) + 1;
+  if (E.tab === 'cut') {
+    const a = srMask(E), w = E.src.width, h = E.src.height; cv.width = w; cv.height = h; const g = cv.getContext('2d'); g.drawImage(E.src, 0, 0); const d = g.getImageData(0, 0, w, h), p = d.data;
+    for (let i = 0; i < a.length; i++) if (a[i] < 0.5) { p[i * 4] = p[i * 4] * .25; p[i * 4 + 1] = p[i * 4 + 1] * .25; p[i * 4 + 2] = p[i * 4 + 2] * .25; } g.putImageData(d, 0, 0);
+    $('#srHint').textContent = E.tool === 'add' ? 'A parte clara é o que vai para o showroom. Toque na parte do carro que ficou escura.' : 'Passe o dedo sobre o que não é do carro.';
+    document.querySelectorAll('#srTool button').forEach(b => b.classList.toggle('on', b.dataset.m === E.tool)); return;
+  }
+  const t = mkCanvas(1120, 700); if (E.cut && E.cut.prof === undefined) E.cut.prof = srProfile(E.cut);
+  const cam = E.cam || srCamOf(E.cut?.prof); document.querySelectorAll('#srCam button').forEach(b => b.classList.toggle('on', b.dataset.c === cam)); $('#srSize').value = Math.round(E.size * 100);
+  try { await srDraw(t, E.tab === 'full' ? E.src : E.cut, { mode: E.tab === 'full' ? 'full' : 'show', cam, size: E.size }); } catch (e) { log('er', 'Showroom: ' + e.message); }
+  if (SR.ed !== E || E.job !== job) return; cv.width = t.width; cv.height = t.height; cv.getContext('2d').drawImage(t, 0, 0);
+}
+function srEditDone(E) { E.keep = false; E.cut = E.a.some(v => v >= 0.5) ? srApply(E.src, E.a) : null; $('#srSave').disabled = !E.cut; srView(); }
+function srPoint(e) { const cv = $('#srCanvas'), b = cv.getBoundingClientRect(), k = Math.min(b.width / cv.width, b.height / cv.height), x = (e.clientX - b.left - (b.width - cv.width * k) / 2) / k, y = (e.clientY - b.top - (b.height - cv.height * k) / 2) / k; return x >= 0 && y >= 0 && x < cv.width && y < cv.height ? [x, y, 14 / k] : null; }
+function srErase(E, q) { const [x, y, r] = q, w = E.src.width, h = E.src.height, a = srMask(E); for (let j = Math.max(0, y - r | 0); j < Math.min(h, y + r); j++) for (let i = Math.max(0, x - r | 0); i < Math.min(w, x + r); i++) if ((i - x) ** 2 + (j - y) ** 2 < r * r) a[j * w + i] = 0; const g = $('#srCanvas').getContext('2d'); g.fillStyle = 'rgba(0,0,0,.72)'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+function srSaveEdit() {
+  const E = SR.ed, full = E.tab === 'full'; let v;
+  if (full) v = { d: encodeImg(E.src, false), cut: false, full: true };
+  else { const old = SR.ph; v = E.keep ? { ...old } : { d: encodeImg(E.cut, true), cut: true, ...(E.fixed ? {} : { o: encodeImg(E.src, false) }) }; v.size = E.size; if (E.cam) v.cam = E.cam; }
+  if (srStore(E.key, v)) { SR.ed = null; $('#srDlg').close(); renderShowCar(); }
+}
+$('#srTabs').onclick = async e => { const t = e.target.dataset.t, E = SR.ed; if (!t || !E) return; if (t === 'show' && !E.cut && !E.a) { try { await srRecut(E); } catch (_) { srBusy(''); srMsg('Não consegui recortar o carro neste aparelho.'); return; } } srTab(t); };
+$('#srCam').onclick = e => { if (e.target.dataset.c) { SR.ed.cam = e.target.dataset.c; srView(); } };
+$('#srSize').oninput = e => { SR.ed.size = e.target.value / 100; clearTimeout(SR.sz); SR.sz = setTimeout(srView, 60); };
+$('#srTool').onclick = e => { if (e.target.dataset.m) { SR.ed.tool = e.target.dataset.m; srView(); } };
+$('#srRedo').onclick = async () => { const E = SR.ed; try { await srRecut(E); srView(); } catch (_) { srBusy(''); } };
+$('#srCanvas').onpointerdown = async e => {
+  const E = SR.ed, q = srPoint(e); if (!E || E.tab !== 'cut' || !q || !$('#srBusy').hidden) return;
+  if (E.tool === 'del') { E.drag = true; $('#srCanvas').setPointerCapture(e.pointerId); srErase(E, q); return; }
+  srBusy('Incluindo…'); await new Promise(r => setTimeout(r, 40));
+  try { const n = await srSegAt(E.src, q[0] / E.src.width, q[1] / E.src.height), a = srMask(E), w = E.src.width, R = Math.max(w, E.src.height) * .06;
+    // só em volta do toque, para não puxar o fundo junto
+    for (let i = 0; i < a.length; i++) if (n[i] > a[i]) { const r = Math.hypot(i % w - q[0], (i / w | 0) - q[1]) / R; if (r < 1) a[i] = Math.max(a[i], n[i] * Math.min(1, (1 - r) * 5)); } } catch (_) {}
+  if (SR.ed === E) { srBusy(''); srEditDone(E); }
+};
+$('#srCanvas').onpointermove = e => { const E = SR.ed, q = E && E.drag && srPoint(e); if (q) srErase(E, q); };
+$('#srCanvas').onpointerup = $('#srCanvas').onpointercancel = () => { const E = SR.ed; if (E && E.drag) { E.drag = false; srEditDone(E); } };
+$('#srSave').onclick = srSaveEdit;
+$('#srCancel').onclick = () => $('#srDlg').close();
+$('#srDlg').onclose = () => { SR.ed = null; srBusy(''); };
+$('#srNew').onclick = () => $('#shFile').click();
+$('#srDel').onclick = () => { if (confirm('Tirar a foto do carro?')) { store.set(SR.ed.key, null); $('#srDlg').close(); renderShowCar(); } };
 function saveImg(key, v) { try { localStorage.setItem('autoscan.' + key, JSON.stringify(v)); return true; } catch (_) { alert('A imagem não coube na memória do app. Tente uma foto menor.'); return false; } }
-function shColor() { const i = store.get('showColor', 0) % SH_COLORS.length; $('#show').style.setProperty('--glow', SH_COLORS[i][0]); return i; }
+$('#srCols').innerHTML = SH_COLORS.map(([c, n], i) => `<button type="button" style="--c:${c}" data-i="${i}" aria-label="Luz: ${n}" title="${n}"></button>`).join('');
+$('#srCols').onclick = e => { const b = e.target.closest('[data-i]'); if (b) { store.set('showColor', +b.dataset.i); shColor(); if (SR.ed) srView(); } };
+function shColor() { document.querySelectorAll('#srCols button').forEach((b, i) => b.setAttribute('aria-pressed', i === store.get('showColor', 0) % SH_COLORS.length)); const i = store.get('showColor', 0) % SH_COLORS.length; $('#show').style.setProperty('--glow', SH_COLORS[i][0]); srPaint(); return i; }
 function buildShow() { shColor(); renderShowCar(); }
 function renderShowCar() {
   const c = getCar(), ph = store.get(myKey(c), null), lg = store.get(logoKey(c), null);
-  const st = $('#shStage'), img = $('#shImg');
-  if (ph && ph.d) { img.src = ph.d; st.classList.add('has'); st.classList.toggle('cut', !!ph.cut); }
+  const st = $('#shStage');
+  SR.ph = ph && ph.d ? ph : null;
+  st.classList.toggle('has', !!SR.ph);
+  if (SR.ph) { srPaint(); srUpgrade(); }
   else {
-    img.removeAttribute('src'); st.classList.remove('has', 'cut');
     // sem foto: desenho do carro (hatch ou sedan, na escala do modelo) aceso na cor do brilho
     const { sx, sy } = carScale(), car = $('#shCar');
     car.setAttribute('viewBox', `56 ${(212 - 162 * sy).toFixed(0)} ${(30 + 396 * sx).toFixed(0)} ${(14 + 162 * sy).toFixed(0)}`);
     car.innerHTML = carSideSvg();
   }
-  $('#shPhotoDel').hidden = !ph;
   const brand = c ? brandName(c.marca) : (carName().split(' ')[0] || 'AutoScan');
   $('#shLogo').innerHTML = lg ? `<img src="${lg.d}" alt="${escHtml(brand)}">` : '';
   $('#shLogo').classList.toggle('has', !!lg);
@@ -2517,11 +2759,70 @@ function saveTrip(tr, interrupted) {
   if (!tr.sim) { DATA.sinceFill.km += tr.km; DATA.sinceFill.rawL += tr.rawL; }
   saveAll(); renderTripHist(); return true;
 }
+/* --- exportar viagens --- */
+const TRIP_PER = { tudo: 'Todas', d7: 'Últimos 7 dias', d30: 'Últimos 30 dias', mes: 'Este mês', ant: 'Mês passado' };
+function tripsOf(per) {
+  const n = new Date(), day = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  const [a, b] = per === 'mes' ? [new Date(n.getFullYear(), n.getMonth(), 1), null] : per === 'ant' ? [new Date(n.getFullYear(), n.getMonth() - 1, 1), new Date(n.getFullYear(), n.getMonth(), 1)] : per[0] === 'd' ? [new Date(day.getFullYear(), day.getMonth(), day.getDate() - per.slice(1) + 1), null] : [null, null];
+  return DATA.trips.filter(t => { const d = new Date(t.date); return (!a || d >= a) && (!b || d < b); });
+}
+// totais sem as viagens do simulador
+function tripSum(list) { const r = list.filter(t => !t.sim), s = k => r.reduce((x, t) => x + (t[k] || 0), 0); return { n: r.length, km: s('km'), L: s('L'), cost: s('cost'), secs: s('secs'), idle: s('idle') }; }
+const tripWhen = t => { const d = new Date(t.date); return [d.toLocaleDateString('pt-BR'), d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })]; };
+const tripNote = t => [t.sim ? 'simulada' : '', t.interrupted ? 'interrompida' : ''].filter(Boolean).join(', ');
+const hm = s => { const m = Math.round(s / 60), h = Math.floor(m / 60); return h ? h + 'h' + String(m % 60).padStart(2, '0') : m + ' min'; };
+function tripCsv(list) {
+  const n = (v, d) => v.toFixed(d).replace('.', ','), rows = [['Data', 'Início', 'Carro', 'Distância (km)', 'Combustível (L)', 'Consumo (km/l)', 'Custo (R$)', 'Duração (min)', 'Marcha lenta (min)', 'Velocidade média (km/h)', 'Etanol no tanque (%)', 'Observação']];
+  const q = s => /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s, car = carName();
+  for (const t of list) rows.push([...tripWhen(t), q(car), n(t.km, 2), n(t.L, 2), t.L > 0.01 ? n(t.km / t.L, 1) : '', n(t.cost, 2), n(t.secs / 60, 1), n((t.idle || 0) / 60, 1), t.secs > 30 ? n(t.km / (t.secs / 3600), 1) : '', t.eth ?? '', tripNote(t)]);
+  return rows.map(r => r.join(';')).join('\r\n') + '\r\n';
+}
+// PDF simples escrito à mão (A4, Helvetica), sem biblioteca. Devolve texto binário (1 caractere = 1 byte).
+function tripPdf(list, per) {
+  const W1252 = { '–': '\x96', '—': '\x97', '•': '\x95', '’': '\x92', '“': '\x93', '”': '\x94' };
+  const enc = s => String(s).replace(/[\u202f\u00a0]/g, ' ').replace(/[–—•’“”]/g, c => W1252[c]).replace(/[^\x00-\xff]/g, '?').replace(/[\\()]/g, '\\$&');
+  const cw = c => /[0-9$_#?]/.test(c) ? 556 : /[ .,:;/!|]/.test(c) ? 278 : /[-()r]/.test(c) ? 333 : /[ijlI]/.test(c) ? 222 : c === 'm' ? 833 : /[ckszxyv]/.test(c) ? 500 : /[A-Z]/.test(c) ? 700 : c === '%' ? 889 : 556;
+  const wid = (s, z) => [...String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[\u202f\u00a0]/g, ' ')].reduce((a, c) => a + cw(c), 0) * z / 1000;
+  const pages = []; let o, y; const X0 = 40, X1 = 555;
+  const text = (x, yy, s, z = 9, b = 0, col = '.13 .16 .2', right = 0) => { o.push(`BT /F${b ? 2 : 1} ${z} Tf ${col} rg ${(right ? x - wid(s, z) * (b ? 1.04 : 1) : x).toFixed(1)} ${yy.toFixed(1)} Td (${enc(s)}) Tj ET`); };
+  const rect = (x, yy, w, h, col) => o.push(`${col} rg ${x} ${yy.toFixed(1)} ${w} ${h} re f`);
+  const S = tripSum(list), G = '.42 .47 .54', dates = list.map(t => +new Date(t.date)), dm = v => new Date(v).toLocaleDateString('pt-BR');
+  const cols = [['Data', 40, 0], ['Início', 100, 0], ['km', 188, 1], ['Litros', 240, 1], ['km/l', 288, 1], ['Custo', 350, 1], ['Duração', 405, 1], ['km/h', 447, 1], ['Observação', 462, 0]];
+  const head = () => { rect(X0 - 6, y - 5, X1 - X0 + 12, 18, '.9 .95 .945'); for (const [t, x, r] of cols) text(x, y, t, 8.5, 1, '.05 .35 .31', r); y -= 19; };
+  const page = () => { o = []; pages.push(o); y = 800; };
+  page(); rect(0, 768, 595, 74, '.04 .07 .09'); text(X0, 806, 'Relatório de viagens', 18, 1, '1 1 1'); text(X0, 786, carName(), 10.5, 0, '.75 .82 .86'); text(X1, 806, 'AutoScan OBD', 11, 1, '.12 .78 .68', 1); text(X1, 786, 'Emitido em ' + new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }), 9, 0, '.75 .82 .86', 1);
+  y = 744; text(X0, y, `${TRIP_PER[per]}${list.length ? ' • ' + dm(Math.min(...dates)) + ' a ' + dm(Math.max(...dates)) : ''}`, 10, 0, G);
+  const box = [['Viagens', String(S.n)], ['Distância', fmtNum(S.km, 1) + ' km'], ['Combustível', fmtNum(S.L, 1) + ' L'], ['Consumo médio', S.L > 0.01 ? fmtNum(S.km / S.L, 1) + ' km/l' : '-'], ['Custo', brl(S.cost)], ['Tempo rodando', hm(S.secs)]];
+  box.forEach(([t, v], i) => { const x = X0 + i % 3 * 173, yy = 690 - (i / 3 | 0) * 50; rect(x, yy, 165, 42, '.955 .965 .975'); text(x + 10, yy + 27, t, 8.5, 0, G); text(x + 10, yy + 10, v, 14, 1); });
+  y = 612; head();
+  for (const [i, t] of list.entries()) {
+    if (y < 52) { page(); head(); }
+    if (i % 2) rect(X0 - 6, y - 5, X1 - X0 + 12, 16, '.975 .98 .985');
+    const [d, h] = tripWhen(t), v = [d, h, fmtNum(t.km, 1), fmtNum(t.L, 2), t.L > 0.01 ? fmtNum(t.km / t.L, 1) : '-', brl(t.cost), hm(t.secs), t.secs > 30 ? fmtNum(t.km / (t.secs / 3600), 0) : '-', tripNote(t)];
+    v.forEach((s, k) => s && text(cols[k][1], y, s, 9, 0, undefined, cols[k][2])); y -= 16;
+  }
+  pages.forEach((p, i) => { o = p; text(X0, 26, 'Consumo e custo estimados pelo AutoScan a partir dos sensores do carro.' + (list.some(t => t.sim) ? ' Viagens simuladas não entram nos totais.' : ''), 7.5, 0, G); text(X1, 26, `Página ${i + 1} de ${pages.length}`, 7.5, 0, G, 1); });
+  const objs = ['<< /Type /Catalog /Pages 2 0 R >>', `<< /Type /Pages /Kids [${pages.map((_, i) => 5 + i * 2 + ' 0 R').join(' ')}] /Count ${pages.length} >>`, ...['Helvetica', 'Helvetica-Bold'].map(f => `<< /Type /Font /Subtype /Type1 /BaseFont /${f} /Encoding /WinAnsiEncoding >>`)];
+  pages.forEach((p, i) => { const st = p.join('\n'); objs.push(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6 + i * 2} 0 R >>`, `<< /Length ${st.length} >>\nstream\n${st}\nendstream`); });
+  let out = '%PDF-1.4\n%\xe2\xe3\xcf\xd3\n'; const off = objs.map((b, i) => { const p = out.length; out += `${i + 1} 0 obj\n${b}\nendobj\n`; return p; }), xr = out.length;
+  return out + `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n${off.map(p => String(p).padStart(10, '0') + ' 00000 n \n').join('')}trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`;
+}
+function tripExport(kind) {
+  const per = $('#tripPer').value, list = tripsOf(per);
+  if (!list.length) { alert('Não há viagens salvas nesse período.'); return; }
+  const name = 'autoscan_viagens_' + stamp() + '.' + kind;
+  if (kind === 'csv') download(name, tripCsv(list), 'text/csv'); else downloadBin(name, tripPdf(list, per), 'application/pdf');
+}
+$('#tripPer').innerHTML = Object.entries(TRIP_PER).map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
+$('#tripPer').onchange = renderTripHist; $('#tripPdf').onclick = () => tripExport('pdf'); $('#tripCsv').onclick = () => tripExport('csv');
 function renderTripHist() {
-  if (!DATA.trips.length) { $('#tripHist').innerHTML = 'Nenhuma viagem salva.'; return; }
-  $('#tripHist').innerHTML = '<div class="tablewrap"><table><tr><th>Data</th><th>km</th><th>Litros</th><th>km/l</th><th>Custo</th><th>Duração</th></tr>' +
-    DATA.trips.slice(0, 50).map(t => `<tr><td>${new Date(t.date).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}${t.sim ? ' <span class="tag">simulada</span>' : ''}${t.interrupted ? ' <span class="tag">interrompida</span>' : ''}</td><td>${fmtNum(t.km, 1)}</td><td>${fmtNum(t.L, 2)}</td><td>${t.L > 0.01 ? fmtNum(t.km / t.L, 1) : '—'}</td><td>${brl(t.cost)}</td><td>${hms(t.secs)}</td></tr>`).join('') +
-    '</table></div>' + `<p class="muted small">Desde o último tanque cheio o AutoScan registrou ${fmtNum(DATA.sinceFill.km, 1)} km.</p>`;
+  const any = DATA.trips.length > 0; $('#tripTools').hidden = !any;
+  if (!any) { $('#tripHist').innerHTML = 'Nenhuma viagem salva.'; return; }
+  const list = tripsOf($('#tripPer').value), S = tripSum(list);
+  $('#tripHist').innerHTML = `<p class="small">${S.n} ${S.n === 1 ? 'viagem' : 'viagens'} · ${fmtNum(S.km, 1)} km · ${fmtNum(S.L, 1)} L · ${S.L > 0.01 ? fmtNum(S.km / S.L, 1) : '—'} km/l · ${brl(S.cost)}</p>` +
+    '<table class="trips"><thead><tr><th>Data</th><th>km</th><th>Litros</th><th>km/l</th><th>Custo</th><th>Duração</th></tr></thead><tbody>' +
+    list.slice(0, 50).map(t => `<tr><td>${tripWhen(t).join(', ')}${t.sim ? ' <span class="tag">simulada</span>' : ''}${t.interrupted ? ' <span class="tag">interrompida</span>' : ''}</td><td data-u="km">${fmtNum(t.km, 1)}</td><td data-u="L">${fmtNum(t.L, 2)}</td><td data-u="km/l">${t.L > 0.01 ? fmtNum(t.km / t.L, 1) : '—'}</td><td>${brl(t.cost)}</td><td>${hm(t.secs)}</td></tr>`).join('') +
+    '</tbody></table>' + (list.length > 50 ? `<p class="muted small">Mostrando as 50 mais recentes. A exportação leva todas as ${list.length}.</p>` : '') + `<p class="muted small">Desde o último tanque cheio o AutoScan registrou ${fmtNum(DATA.sinceFill.km, 1)} km.</p>`;
 }
 $('#btnTrip').onclick = () => {
   if (!T.active) {
@@ -3886,13 +4187,12 @@ document.querySelector('nav button[data-tab="compat"]').addEventListener('click'
 document.querySelector('nav button[data-tab="live"]').addEventListener('click', () => { fabPreview(); renderRef(); });
 $('#btnFab').onclick = fabScan;
 $('#shFuses').onclick = openFuses; $('#fuseClose').onclick = () => $('#fuseDlg').close();
-$('#shStage').onclick = () => $('#shFile').click();
+$('#shStage').onclick = () => SR.ph ? srOpen() : $('#shFile').click();
 document.querySelectorAll('.sh-app[data-go]').forEach(b => b.onclick = () => showTab(b.dataset.go));
 $('#shMore').onclick = () => document.querySelector('nav button[data-tab="more"]').click();
-$('#shFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) shrinkImage(f, 1400, r => { if (r && saveImg(myKey(getCar()), r)) renderShowCar(); }); };
-$('#shPhotoDel').onclick = e => { e.stopPropagation(); if (confirm('Tirar a foto do carro?')) { store.set(myKey(getCar()), null); store.set(logoKey(getCar()), null); renderShowCar(); } };
+$('#shFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) srOpen(f); };
 $('#shLogo').onclick = $('#shBrand').onclick = () => $('#shLogoFile').click();
-$('#shLogoFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) shrinkImage(f, 400, r => { if (r && saveImg(logoKey(getCar()), r)) renderShowCar(); }); };
+$('#shLogoFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) shrinkImage(f, 400).then(r => { if (r && saveImg(logoKey(getCar()), r)) renderShowCar(); }); };
 $('#shColor').onclick = () => { store.set('showColor', (store.get('showColor', 0) + 1) % SH_COLORS.length); const i = shColor(); $('#shColor').title = 'Cor de destaque: ' + SH_COLORS[i][1]; };
 $('#shFull').onclick = () => ckFull(!$('#show').classList.contains('ck-full'), $('#show'));
 
