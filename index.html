@@ -189,8 +189,11 @@ a.btn{height:auto;min-height:40px;padding:8px 16px;text-align:center}.ref.fuse t
 .sh-stage.has:not(.cut) img{border-radius:12px;-webkit-mask-image:radial-gradient(ellipse 72% 70% at 50% 55%,#000 55%,transparent 100%);mask-image:radial-gradient(ellipse 72% 70% at 50% 55%,#000 55%,transparent 100%)}
 .sh-stage.cut img{filter:drop-shadow(0 18px 14px #000c);-webkit-box-reflect:below -6px linear-gradient(transparent 72%,#ffffff2a)}
 .sh-floor{position:absolute;left:8%;right:8%;bottom:4px;height:70px;z-index:1;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--glow) 65%,transparent) 0%,transparent 70%);filter:blur(6px)}
-.sh-empty{position:relative;z-index:2;align-self:center;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;max-width:300px;padding:18px;border:1px dashed color-mix(in srgb,var(--glow) 60%,#555);border-radius:12px;background:#0007}
-.sh-empty svg{width:40px;height:40px;color:var(--glow)}.sh-empty span{font-size:12px;color:#bbb}
+.sh-empty{position:relative;z-index:2;width:100%;display:flex;flex-direction:column;align-items:center;gap:4px}
+.sh-car{width:100%;max-width:520px;max-height:230px;overflow:visible;-webkit-box-reflect:below 2px linear-gradient(transparent 70%,#ffffff22)}
+.sh-car .cw{stroke:color-mix(in srgb,var(--glow) 70%,#fff)}.sh-car .cw.body{fill:color-mix(in srgb,var(--glow) 14%,transparent);stroke:var(--glow);stroke-width:2;filter:drop-shadow(0 0 5px var(--glow))}
+.sh-car .cw.glass{fill:color-mix(in srgb,var(--glow) 10%,#0000);stroke:color-mix(in srgb,var(--glow) 55%,#fff)}.sh-car .cw.xr{display:none}.sh-car .cw.tire{fill:#08080a;stroke:color-mix(in srgb,var(--glow) 80%,#fff)}.sh-car .cw.rim{stroke:color-mix(in srgb,var(--glow) 45%,#fff)}
+.sh-hint{display:flex;align-items:center;gap:6px;font-size:12px;color:#aaa;margin-top:2px}.sh-hint svg{width:16px;height:16px;color:var(--glow)}
 .sh-btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .sh-btns button,.sh-btns a{flex:1 1 110px;height:44px;display:flex;align-items:center;justify-content:center;background:#0009;color:#fff;font:700 13px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;border:2px solid var(--glow);cursor:pointer;transform:skewX(-14deg);box-shadow:0 0 10px color-mix(in srgb,var(--glow) 35%,transparent)}
 .sh-btns button>*,.sh-btns a>*{transform:skewX(14deg)}.sh-btns button:hover,.sh-btns a:hover{background:color-mix(in srgb,var(--glow) 25%,#000)}
@@ -502,11 +505,10 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
     <div class="sh-mid">
       <div class="sh-panel l"><div class="t">Velocidade</div><div class="big"><span id="shSpd">0</span><small>KM/H</small></div><div class="s" id="shRpm"></div></div>
       <div class="sh-stage" id="shStage" title="Tocar para trocar a foto do carro"><img id="shImg" alt="Foto do seu carro"><div class="sh-floor"></div><button class="sh-del" id="shPhotoDel" hidden>Remover foto</button>
-        <div class="sh-empty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg><b>Toque para colocar a foto do seu carro</b><span>De lado ou de frente em 3/4. Com o fundo recortado fica igual a um showroom.</span></div></div>
+        <div class="sh-empty"><svg class="sh-car" id="shCar" aria-label="Desenho do seu carro"></svg><div class="sh-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg>Toque para usar a foto do seu carro</div></div></div>
       <div class="sh-panel r"><div class="t">Consumo</div><div class="big"><span id="shCon">--,-</span><small id="shConU">KM/L</small></div><div class="s" id="shConS"></div></div>
     </div>
     <div class="sh-btns">
-      <button data-go="dtc">Falhas</button><button data-go="live">Sensores</button>
       <a id="shParts" href="https://partsouq.com/en" target="_blank" rel="noopener">Peças</a>
       <button id="shFuses">Fusíveis</button><button id="shPhoto">Foto</button>
       <button id="shColor" title="Cor do brilho">Cor</button><button id="shFull"><span class="enter">Modo carro</span><span class="exit">Sair</span></button>
@@ -940,7 +942,7 @@ const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hex2 = n => n.toString(16).toUpperCase().padStart(2, '0');
 const SPP = '00001101-0000-1000-8000-00805f9b34fb';
-const APP_VER = '0.13.2';
+const APP_VER = '0.13.3';
 document.getElementById('footVer').textContent = APP_VER;
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const Obd = NATIVE ? window.Capacitor.Plugins.Obd : null;
@@ -2169,7 +2171,13 @@ function renderShowCar() {
   const c = getCar(), ph = store.get(myKey(c), null), lg = store.get(logoKey(c), null);
   const st = $('#shStage'), img = $('#shImg');
   if (ph && ph.d) { img.src = ph.d; st.classList.add('has'); st.classList.toggle('cut', !!ph.cut); }
-  else { img.removeAttribute('src'); st.classList.remove('has', 'cut'); }
+  else {
+    img.removeAttribute('src'); st.classList.remove('has', 'cut');
+    // sem foto: desenho do carro (hatch ou sedan, na escala do modelo) aceso na cor do brilho
+    const { sx, sy } = carScale(), car = $('#shCar');
+    car.setAttribute('viewBox', `56 ${(212 - 162 * sy).toFixed(0)} ${(30 + 396 * sx).toFixed(0)} ${(14 + 162 * sy).toFixed(0)}`);
+    car.innerHTML = carSideSvg();
+  }
   $('#shPhotoDel').hidden = !ph;
   const brand = c ? brandName(c.marca) : (carName().split(' ')[0] || 'AUTOSCAN');
   $('#shLogo').innerHTML = lg ? `<img src="${lg.d}" alt="${escHtml(brand)}">` : `<span style="font-size:${brand.length > 8 ? 13 : brand.length > 5 ? 17 : 22}px">${escHtml(brand.toUpperCase())}</span>`;
@@ -3519,8 +3527,7 @@ function renderVxSpec() {
   const vw = vinWmi(S.vin), vy = vinYear(S.vin);
   const hint = S.vin && (!c || (vw && c.makeKey !== vw[0]) || (vy && c.ano && String(c.ano) !== vy)) ? `<div class="note" style="color:var(--warn)">O VIN indica ${[vw ? vw[1] : '', vy ? 'ano ' + vy : ''].filter(Boolean).join(', ')}. Toque no nome para conferir.</div>` : '';
   $('#vxSpec').innerHTML = `<h3>Ficha do modelo</h3><div class="vx-list">${rows.map(([k, v]) => `<div class="r"><span>${k}</span><b>${escHtml(v)}</b></div>`).join('')}</div><div class="note">${note}</div>${hint}
-    <h3 style="margin-top:14px">Lido do carro</h3><div class="vx-list">${live.map(([k, v]) => `<div class="r"><span>${k}</span><b>${escHtml(v)}</b></div>`).join('')}</div>
-    <div class="vx-views"><div><svg viewBox="-80 -64 160 112">${carFrontSvg()}</svg>FRENTE</div><div><svg viewBox="-60 -92 120 180" style="transform:rotate(-90deg)">${carTopSvg()}</svg>TOPO</div></div>`;
+    <h3 style="margin-top:14px">Lido do carro</h3><div class="vx-list">${live.map(([k, v]) => `<div class="r"><span>${k}</span><b>${escHtml(v)}</b></div>`).join('')}</div>`;
   const parts = c ? [c.body.charAt(0).toUpperCase() + c.body.slice(1), [c.disp ? fmtNum(c.disp, 1) : '', c.valves ? c.valves + 'V' : '', et ? ETIOS_HATCH.vvt : ''].filter(Boolean).join(' '), c.fuel.charAt(0).toUpperCase() + c.fuel.slice(1)].filter(Boolean) : [fmtNum(CFG.disp, 1) + ' L', 'toque no nome para escolher o carro'];
   if (S.vin) parts.push('VIN ' + S.vin);
   $('#vxSub').textContent = parts.join(' · ');
@@ -3859,7 +3866,6 @@ $('#shLogo').onclick = () => $('#shLogoFile').click();
 $('#shLogoFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) shrinkImage(f, 400, r => { if (r && saveImg(logoKey(getCar()), r)) renderShowCar(); }); };
 $('#shColor').onclick = () => { store.set('showColor', (store.get('showColor', 0) + 1) % SH_COLORS.length); const i = shColor(); $('#shColor').title = 'Cor do brilho: ' + SH_COLORS[i][1]; };
 $('#shFull').onclick = () => ckFull(!$('#show').classList.contains('ck-full'), $('#show'));
-document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => document.querySelector(`nav button[data-tab="${b.dataset.go}"]`).click());
 
 if (location.protocol === 'https:' && !NATIVE) {
   const ln = document.createElement('link'); ln.rel = 'manifest'; ln.href = 'manifest.webmanifest'; document.head.appendChild(ln);
