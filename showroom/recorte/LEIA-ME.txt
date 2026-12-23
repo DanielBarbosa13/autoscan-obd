@@ -1,0 +1,3 @@
+Recorte do carro no próprio aparelho (nenhuma foto sai do celular).
+MediaPipe Tasks Vision 0.10.21 (npm @mediapipe/tasks-vision) e modelo Magic Touch float32 v1, do Google, licença Apache 2.0.
+vision.js = vision_bundle.mjs, só renomeado.

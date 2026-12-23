@@ -18,7 +18,13 @@ import android.bluetooth.le.ScanResult;
 import android.bluetooth.le.ScanSettings;
 import android.content.Context;
 import android.content.Intent;
+import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
 import android.net.Uri;
+import android.os.Bundle;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
@@ -73,7 +79,18 @@ public class ObdPlugin extends Plugin {
     private BluetoothGattCharacteristic wChar, nChar;
     private final ArrayDeque<byte[]> wQueue = new ArrayDeque<>();
     private boolean writing = false;
-    private PluginCall pendingConnect;
+    // quem espera o fim de uma conexão: uma chamada do JavaScript ou a reconexão nativa
+    interface ConnCb { void ok(String link); void fail(String msg, String code); }
+    private ConnCb pendingConnect;
+    private static ConnCb cbOf(PluginCall call) {
+        return new ConnCb() {
+            public void ok(String link) { JSObject r = new JSObject(); r.put("link", link); call.resolve(r); }
+            public void fail(String m, String code) { call.reject(m, code); }
+        };
+    }
+    private volatile String lastAddr = null, lastType = "ble";
+    private volatile boolean linkDown = false, needInit = false;
+    private Thread reThread;
 
     // SPP
     private BluetoothSocket socket;
@@ -86,6 +103,69 @@ public class ObdPlugin extends Plugin {
     public void load() {
         BluetoothManager bm = (BluetoothManager) getContext().getSystemService(Context.BLUETOOTH_SERVICE);
         adapter = bm != null ? bm.getAdapter() : null;
+        ttsInit();
+    }
+
+    /* ---------------- voz dos alertas ---------------- */
+    private TextToSpeech tts;
+    private volatile boolean ttsReady = false;
+    private AudioFocusRequest focusReq;
+    private int ttsSeq = 0;
+
+    private void ttsInit() {
+        try {
+            tts = new TextToSpeech(getContext().getApplicationContext(), st -> {
+                if (st != TextToSpeech.SUCCESS) return;
+                int r = tts.setLanguage(new java.util.Locale("pt", "BR"));
+                if (r < 0) tts.setLanguage(java.util.Locale.getDefault());
+                tts.setAudioAttributes(new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build());
+                tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                    @Override public void onStart(String id) {}
+                    @Override public void onDone(String id) { releaseFocus(); }
+                    @Override public void onError(String id) { releaseFocus(); }
+                });
+                ttsReady = true;
+            });
+        } catch (Exception ignored) {}
+    }
+
+    private void releaseFocus() {
+        if (tts != null && tts.isSpeaking()) return;
+        AudioManager am = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+        if (am == null) return;
+        if (Build.VERSION.SDK_INT >= 26) { if (focusReq != null) am.abandonAudioFocusRequest(focusReq); }
+        else am.abandonAudioFocus(null);
+    }
+
+    /** Fala o texto por cima do que estiver tocando (a música abaixa enquanto fala). */
+    boolean speak(String text) {
+        if (tts == null || !ttsReady || text == null || text.isEmpty()) return false;
+        AudioManager am = (AudioManager) getContext().getSystemService(Context.AUDIO_SERVICE);
+        if (am != null) {
+            if (Build.VERSION.SDK_INT >= 26) {
+                focusReq = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
+                        .setAudioAttributes(new AudioAttributes.Builder()
+                                .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
+                                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()).build();
+                am.requestAudioFocus(focusReq);
+            } else am.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK);
+        }
+        Bundle b = new Bundle();
+        b.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1f);
+        return tts.speak(text, TextToSpeech.QUEUE_ADD, b, "autoscan-" + (ttsSeq++)) == TextToSpeech.SUCCESS;
+    }
+
+    @PluginMethod
+    public void say(PluginCall call) {
+        String text = call.getString("text", "");
+        if (!ttsReady) {
+            // a voz do Android pode demorar alguns segundos para ficar pronta na primeira vez
+            main.postDelayed(() -> { if (speak(text)) call.resolve(); else call.reject("A voz do Android não está disponível. Confira em Configurações > Sistema > Idiomas > Saída de texto para fala."); }, 2500);
+            return;
+        }
+        if (speak(text)) call.resolve(); else call.reject("Não consegui falar o alerta.");
     }
 
     /* ---------------- permissões ---------------- */
@@ -218,10 +298,11 @@ public class ObdPlugin extends Plugin {
         closing = false;
         BluetoothDevice dev;
         try { dev = adapter.getRemoteDevice(addr); } catch (Exception e) { call.reject("Endereço inválido."); return; }
-        if ("spp".equals(type)) connectSpp(dev, call); else connectBle(dev, call);
+        lastAddr = addr; lastType = type; linkDown = false;
+        if ("spp".equals(type)) connectSpp(dev, cbOf(call)); else connectBle(dev, cbOf(call));
     }
 
-    private void connectSpp(BluetoothDevice dev, PluginCall call) {
+    private void connectSpp(BluetoothDevice dev, ConnCb call) {
         new Thread(() -> {
             try { adapter.cancelDiscovery(); } catch (Exception ignored) {}
             BluetoothSocket s = null;
@@ -240,13 +321,14 @@ public class ObdPlugin extends Plugin {
                 }
             }
             if (s == null) {
-                call.reject("O scanner não aceitou a conexão. Confira se ele está encaixado, com a ignição ligada, e se não está conectado em outro aparelho." + (last != null ? " (" + last.getMessage() + ")" : ""), "CONNECT");
+                call.fail("O scanner não aceitou a conexão. Confira se ele está encaixado, com a ignição ligada, e se não está conectado em outro aparelho." + (last != null ? " (" + last.getMessage() + ")" : ""), "CONNECT");
                 return;
             }
+            final BluetoothSocket sock = s;
             try {
-                socket = s;
-                out = s.getOutputStream();
-                final InputStream in = s.getInputStream();
+                socket = sock;
+                out = sock.getOutputStream();
+                final InputStream in = sock.getInputStream();
                 reader = new Thread(() -> {
                     byte[] buf = new byte[1024];
                     try {
@@ -256,26 +338,24 @@ public class ObdPlugin extends Plugin {
                             if (n > 0) emitData(new String(buf, 0, n, StandardCharsets.ISO_8859_1));
                         }
                     } catch (Exception ignored) {}
-                    emitClosed("Bluetooth desconectado");
+                    if (socket == sock) linkLost("Bluetooth desconectado");
                 });
                 reader.start();
-                JSObject r = new JSObject();
-                r.put("link", "Bluetooth comum (" + (dev.getName() == null ? dev.getAddress() : dev.getName()) + ")");
-                call.resolve(r);
+                call.ok("Bluetooth comum (" + (dev.getName() == null ? dev.getAddress() : dev.getName()) + ")");
             } catch (Exception e) {
-                call.reject("Falha ao abrir o canal com o scanner: " + e.getMessage(), "CONNECT");
+                call.fail("Falha ao abrir o canal com o scanner: " + e.getMessage(), "CONNECT");
             }
         }).start();
     }
 
-    private void connectBle(BluetoothDevice dev, PluginCall call) {
+    private void connectBle(BluetoothDevice dev, ConnCb call) {
         pendingConnect = call;
         wQueue.clear(); writing = false; wChar = null; nChar = null;
         main.postDelayed(() -> {
             if (pendingConnect == call) {
                 pendingConnect = null;
                 closeInternal();
-                call.reject("O scanner não respondeu em 15 segundos. Confira se ele está ligado e perto do celular, e se não está conectado em outro aparelho.", "TIMEOUT");
+                call.fail("O scanner não respondeu em 15 segundos. Confira se ele está ligado e perto do celular, e se não está conectado em outro aparelho.", "TIMEOUT");
             }
         }, 15000);
         main.post(() -> {
@@ -292,9 +372,9 @@ public class ObdPlugin extends Plugin {
                 try { g.close(); } catch (Exception ignored) {}
                 if (gatt == g) gatt = null;
                 if (pendingConnect != null) {
-                    PluginCall c = pendingConnect; pendingConnect = null;
-                    c.reject("O scanner recusou a conexão (código " + status + "). Normalmente ele está conectado em outro aparelho, ou precisa ser tirado e encaixado de novo.", "CONNECT");
-                } else emitClosed("Bluetooth LE desconectado");
+                    ConnCb c = pendingConnect; pendingConnect = null;
+                    c.fail("O scanner recusou a conexão (código " + status + "). Normalmente ele está conectado em outro aparelho, ou precisa ser tirado e encaixado de novo.", "CONNECT");
+                } else if (gatt == null) linkLost("Bluetooth LE desconectado");
             }
         }
 
@@ -349,15 +429,13 @@ public class ObdPlugin extends Plugin {
 
     private void connected(BluetoothGatt g) {
         if (pendingConnect == null) return;
-        PluginCall c = pendingConnect; pendingConnect = null;
+        ConnCb c = pendingConnect; pendingConnect = null;
         BluetoothDevice d = g.getDevice();
-        JSObject r = new JSObject();
-        r.put("link", "Bluetooth LE (" + (d.getName() == null ? d.getAddress() : d.getName()) + ")");
-        c.resolve(r);
+        c.ok("Bluetooth LE (" + (d.getName() == null ? d.getAddress() : d.getName()) + ")");
     }
 
     private void failConnect(String m) {
-        if (pendingConnect != null) { PluginCall c = pendingConnect; pendingConnect = null; c.reject(m, "NO_CHANNEL"); }
+        if (pendingConnect != null) { ConnCb c = pendingConnect; pendingConnect = null; c.fail(m, "NO_CHANNEL"); }
         closeInternal();
     }
 
@@ -406,7 +484,7 @@ public class ObdPlugin extends Plugin {
     }
 
     @PluginMethod
-    public void disconnect(PluginCall call) { closing = true; if (bg) stopBg(); bgCfg = null; closeInternal(); call.resolve(); }
+    public void disconnect(PluginCall call) { closing = true; linkDown = false; lastAddr = null; if (bg) stopBg(); bgCfg = null; closeInternal(); call.resolve(); }
 
     private void closeInternal() {
         try { if (gatt != null) { gatt.disconnect(); gatt.close(); } } catch (Exception ignored) {}
@@ -435,7 +513,11 @@ public class ObdPlugin extends Plugin {
     private final List<String> bgIds = new ArrayList<>();
     private double tKm, tRawL, tSecs, tIdle, tCut, tMaxRpm; private long tLast;
     private long bgSince; private int bgReads, bgFails; private boolean bgWaiting;
-    private static final String[] BG_PIDS = { "0C", "0D", "05", "0B", "10", "0F", "44", "11", "04", "06", "07", "42", "2F" };
+    private AlertEngine bgAl;
+    private static final String[] BG_PIDS = { "0C", "0D", "05", "0B", "10", "0F", "44", "11", "04", "06", "07", "42", "2F", "49", "0E", "14", "15", "3C", "2E" };
+    // gravação (botão Gravar) continua em segundo plano: uma linha por rodada
+    private final List<Object[]> bgRows = new ArrayList<>();
+    private List<String> bgRowIds = new ArrayList<>();
 
     @PluginMethod
     public void bgConfig(PluginCall call) { bgCfg = call.getData(); call.resolve(); }
@@ -458,7 +540,7 @@ public class ObdPlugin extends Plugin {
         super.handleOnStop();
         // rede de segurança: se o JavaScript não passou a leitura a tempo, o nativo assume
         main.postDelayed(() -> {
-            if (!bg && bgCfg != null && ObdService.isRunning() && (socket != null || gatt != null) && !getActivity().hasWindowFocus()) startBg();
+            if (!bg && bgCfg != null && ObdService.isRunning() && (socket != null || gatt != null || lastAddr != null) && !getActivity().hasWindowFocus()) startBg();
         }, 3000);
     }
 
@@ -469,15 +551,19 @@ public class ObdPlugin extends Plugin {
     }
 
     private synchronized void startBg() {
-        if (bg || bgCfg == null || (socket == null && gatt == null)) return;
-        bgVals.clear(); bgSamples.clear(); bgIds.clear();
+        boolean down = socket == null && (gatt == null || wChar == null);
+        if (bg || bgCfg == null || (down && lastAddr == null)) return;
+        bgVals.clear(); bgSamples.clear(); bgIds.clear(); bgRows.clear();
         tKm = tRawL = tSecs = tIdle = tCut = tMaxRpm = 0; tLast = 0;
         bgSince = System.currentTimeMillis(); bgReads = 0; bgFails = 0; bgWaiting = false;
+        bgWaiting = bgCfg.optBoolean("waiting", false);
+        bgAl = new AlertEngine(bgCfg.optJSONObject("alerts"), bgCfg.optJSONObject("alState"));
         synchronized (bgLock) { bgBuf.setLength(0); }
         bg = true;
         notifyListeners("bgState", new JSObject().put("on", true));
         bgThread = new Thread(this::bgLoop, "AutoScan-bg");
         bgThread.start();
+        if (down) startNativeReconnect();
     }
 
     private synchronized JSObject stopBg() {
@@ -488,6 +574,7 @@ public class ObdPlugin extends Plugin {
         try { if (bgThread != null) bgThread.join(2500); } catch (InterruptedException ignored) {}
         bgThread = null;
         r.put("was", was);
+        r.put("link", !linkDown && (socket != null || (gatt != null && wChar != null)));
         if (!was) return r;
         try {
             JSONObject vals = new JSONObject();
@@ -502,6 +589,13 @@ public class ObdPlugin extends Plugin {
             trip.put("km", tKm); trip.put("rawL", tRawL); trip.put("secs", tSecs); trip.put("idle", tIdle); trip.put("cut", tCut); trip.put("maxRpm", tMaxRpm);
             r.put("trip", trip);
             r.put("since", bgSince); r.put("reads", bgReads); r.put("waiting", bgWaiting);
+            if (bgAl != null) { r.put("alerts", bgAl.fired); r.put("alState", bgAl.state()); }
+            if (!bgRows.isEmpty()) {
+                JSONArray ri = new JSONArray(); for (String id : bgRowIds) ri.put(id);
+                JSONArray rows = new JSONArray();
+                for (Object[] row : bgRows) { JSONArray a = new JSONArray(); for (Object o : row) a.put(o == null ? JSONObject.NULL : o); rows.put(a); }
+                r.put("rowIds", ri); r.put("rows", rows);
+            }
         } catch (Exception ignored) {}
         notifyListeners("bgState", new JSObject().put("on", false));
         return r;
@@ -543,7 +637,10 @@ public class ObdPlugin extends Plugin {
             case "05": case "0F": return d[0] - 40.0;
             case "10": return d.length < 2 ? null : (256.0 * d[0] + d[1]) / 100;
             case "44": return d.length < 2 ? null : 2 * (256.0 * d[0] + d[1]) / 65536;
-            case "11": case "04": case "2F": return d[0] * 100.0 / 255;
+            case "11": case "04": case "2F": case "49": case "2E": return d[0] * 100.0 / 255;
+            case "0E": return d[0] / 2.0 - 64;
+            case "14": case "15": return d[0] / 200.0;
+            case "3C": return d.length < 2 ? null : (256.0 * d[0] + d[1]) / 10 - 40;
             case "06": case "07": return (d[0] - 128) * 100.0 / 128;
             case "42": return d.length < 2 ? null : (256.0 * d[0] + d[1]) / 1000;
         }
@@ -557,7 +654,8 @@ public class ObdPlugin extends Plugin {
         bgSamples.add(new double[] { t, ix, v });
     }
 
-    private Double bgFresh(String id, long now) { double[] x = bgVals.get(id); return x != null && now - (long) x[1] < 4000 ? x[0] : null; }
+    private Double bgFresh(String id, long now) { return bgFresh(id, now, 4000); }
+    private Double bgFresh(String id, long now, long maxAge) { double[] x = bgVals.get(id); return x != null && now - (long) x[1] < maxAge ? x[0] : null; }
 
     private void bgTick(long now) {
         Double rpm = bgFresh("0C", now), map = bgFresh("0B", now), spd = bgFresh("0D", now), maf = bgFresh("10", now);
@@ -594,6 +692,7 @@ public class ObdPlugin extends Plugin {
             t.append(t.length() > 0 ? " · " : "").append("viagem ").append(nf.format(km)).append(" km");
             if (L > 0.05) t.append(" · ").append(nf.format(km / L)).append(" km/l");
         }
+        if (linkDown) { ObdService.update(getContext(), "AutoScan reconectando o scanner", "O Bluetooth do scanner caiu. Tentando de novo sozinho…"); return; }
         ObdService.update(getContext(), bgWaiting ? "AutoScan aguardando o carro" : "AutoScan lendo o carro",
                 bgWaiting ? "Ligue a ignição para continuar a leitura" : (t.length() > 0 ? t.toString() : "Lendo em segundo plano"));
     }
@@ -606,37 +705,132 @@ public class ObdPlugin extends Plugin {
             if (want != null) for (int i = 0; i < want.length(); i++) if (p.equals(want.optString(i))) ok = true;
             if (ok) pids.add(p);
         }
-        boolean tripOn = bgCfg.optBoolean("trip", false);
-        long lastNotif = 0;
+        boolean milOk = bgCfg.optBoolean("mil", false);
+        boolean rec = bgCfg.optBoolean("rec", false);
+        bgRowIds = new ArrayList<>(pids);
+        JSONObject alCfg = bgCfg.optJSONObject("alerts");
+        boolean voice = alCfg == null || alCfg.optBoolean("voice", true);
+        AlertEngine.Out alOut = (id, lvl, title, text) -> {
+            if (voice) main.post(() -> speak(text));
+            ObdService.alert(getContext(), id, lvl, title, text);
+        };
+        long lastNotif = 0; int loops = 0, waitTries = 0, deadRounds = 0;
         try { Thread.sleep(300); } catch (InterruptedException ignored) {}
         synchronized (bgLock) { bgBuf.setLength(0); }
         while (bg) {
             long t0 = System.currentTimeMillis();
+            if (linkDown) {
+                if (t0 - lastNotif > 5000) { bgNotify(t0); lastNotif = t0; }
+                sleepBg(1000); continue;
+            }
+            if (needInit) { needInit = false; waitTries = 0; bgReinit(); }
             if (bgWaiting) {
-                String r = bgCmd("0100", 5000);
-                if (r != null && bgFind(r, "4100") != null) { bgWaiting = false; bgFails = 0; }
+                // a cada 3 tentativas reinicia o adaptador (alguns travam ou reiniciam na partida do motor)
+                if (++waitTries % 3 == 0) bgReinit();
+                // tempo longo: no protocolo automático o adaptador pode levar ~10 s procurando o carro
+                String r = bgCmd("0100", 12000);
+                if (r != null && bgFind(r, "4100") != null) { bgWaiting = false; bgFails = 0; waitTries = 0; deadRounds = 0; }
                 else { if (t0 - lastNotif > 5000) { bgNotify(t0); lastNotif = t0; } sleepBg(4000); continue; }
             }
+            int okRound = 0;
             for (String pid : pids) {
                 if (!bg) break;
                 String r = bgCmd("01" + pid, 2000);
                 long now = System.currentTimeMillis();
-                if (r == null) { if (++bgFails >= 5) { bgWaiting = true; break; } continue; }
+                if (r == null) {
+                    if (++bgFails >= 5) {
+                        double[] sp = bgVals.get("0D");
+                        if (bgAl != null) bgAl.lost(now, sp != null && now - (long) sp[1] < 15000 ? sp[0] : null, alOut);
+                        bgWaiting = true; waitTries = 0; break;
+                    }
+                    continue;
+                }
                 bgFails = 0;
                 Double v = bgDecode(pid, bgFind(r, "41" + pid));
-                if (v != null) { bgPut(pid, v, now); bgReads++; }
+                if (v != null) { bgPut(pid, v, now); bgReads++; okRound++; }
+            }
+            // rodada inteira sem nenhum sensor (NO DATA, CAN ERROR…): carro desligado
+            if (!bgWaiting && !pids.isEmpty()) {
+                deadRounds = okRound > 0 ? 0 : deadRounds + 1;
+                if (deadRounds >= 2) {
+                    long n2 = System.currentTimeMillis(); double[] sp = bgVals.get("0D");
+                    if (bgAl != null) bgAl.lost(n2, sp != null && n2 - (long) sp[1] < 15000 ? sp[0] : null, alOut);
+                    bgWaiting = true; deadRounds = 0; waitTries = 0;
+                }
             }
             long now = System.currentTimeMillis();
-            if (tripOn) bgTick(now);
+            if (rec && !bgWaiting && bgRows.size() < 30000) {
+                Object[] row = new Object[pids.size() + 1];
+                row[0] = now;
+                boolean any = false;
+                for (int i = 0; i < pids.size(); i++) { Double v = bgFresh(pids.get(i), now, 8000); row[i + 1] = v == null ? null : Math.round(v * 1000) / 1000.0; any |= v != null; }
+                if (any) bgRows.add(row);
+            }
+            bgTick(now); // soma sempre: alimenta a viagem (se aberta) e o trajeto do dia
+            if (bgAl != null && !bgWaiting) {
+                bgAl.tick(now, bgFresh("05", now, 10000), bgFresh("0C", now), bgFresh("0D", now), bgFresh("42", now, 15000),
+                        bgFresh("06", now, 15000), bgFresh("07", now, 15000), bgFresh("2F", now, 60000), bgFresh("11", now), alOut);
+                if (milOk && bgAl.on() && loops % 30 == 1) {
+                    String mr = bgCmd("0101", 2000);
+                    int[] d = mr == null ? null : bgFind(mr, "4101");
+                    if (d != null && d.length > 0) bgAl.mil(now, (d[0] & 0x80) != 0, d[0] & 0x7f, alOut);
+                }
+            }
+            loops++;
             if (now - lastNotif > 5000) { bgNotify(now); lastNotif = now; }
             long wait = 1000 - (System.currentTimeMillis() - t0); // uma rodada por segundo poupa bateria
             if (wait > 0) sleepBg(wait);
         }
     }
 
+    private void bgReinit() {
+        bgCmd("ATZ", 6000);
+        sleepBg(500);
+        String sp = bgCfg != null ? bgCfg.optString("sp", "ATSP0") : "ATSP0";
+        for (String c : new String[] { "ATE0", "ATL0", "ATS0", "ATH0", "ATAT1", sp }) { if (!bg || linkDown) return; bgCmd(c, 2500); }
+    }
+
     private void sleepBg(long ms) {
         long end = System.currentTimeMillis() + ms;
         while (bg && System.currentTimeMillis() < end) { try { Thread.sleep(Math.min(200, end - System.currentTimeMillis() + 1)); } catch (InterruptedException e) { return; } }
+    }
+
+    // O Bluetooth caiu sem o usuário pedir (comum na partida do motor: a tensão cai e o scanner reinicia).
+    // Com o app fora da tela o JavaScript está congelado, então o próprio nativo reconecta.
+    private void linkLost(String why) {
+        if (closing) return;
+        if (bg && lastAddr != null) startNativeReconnect();
+        else emitClosed(why);
+    }
+
+    private synchronized void startNativeReconnect() {
+        linkDown = true;
+        if (reThread != null && reThread.isAlive()) return;
+        reThread = new Thread(() -> {
+            long t0 = System.currentTimeMillis(); int n = 0;
+            while (bg && !closing && linkDown) {
+                sleepBg(n == 0 ? 2000 : System.currentTimeMillis() - t0 < 120000 ? 3000 : 15000);
+                if (!bg || closing) break;
+                n++;
+                final java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
+                final boolean[] ok = { false };
+                ConnCb cb = new ConnCb() {
+                    public void ok(String link) { ok[0] = true; done.countDown(); }
+                    public void fail(String m, String code) { done.countDown(); }
+                };
+                try {
+                    closeInternal();
+                    BluetoothDevice dev = adapter.getRemoteDevice(lastAddr);
+                    if ("spp".equals(lastType)) connectSpp(dev, cb); else connectBle(dev, cb);
+                    done.await(20, java.util.concurrent.TimeUnit.SECONDS);
+                } catch (Exception ignored) {}
+                if (ok[0] && !closing) { linkDown = false; needInit = true; bgWaiting = true; break; }
+                if (pendingConnect == cb) { pendingConnect = null; closeInternal(); }
+            }
+            // a tela voltou com o Bluetooth ainda fora: o JavaScript assume a reconexão
+            if (linkDown && !closing && !bg) { linkDown = false; emitClosed("Bluetooth desconectado"); }
+        }, "AutoScan-reconnect");
+        reThread.start();
     }
 
     private void emitClosed(String why) {
@@ -664,11 +858,12 @@ public class ObdPlugin extends Plugin {
         String name = call.getString("name", "autoscan.txt").replaceAll("[^\\w.\\-]+", "_");
         String text = call.getString("text", "");
         String mime = call.getString("mime", "text/plain");
+        String b64 = call.getString("base64"); // arquivo binário (PDF)
         try {
             File dir = new File(getContext().getCacheDir(), "share");
             dir.mkdirs();
             File f = new File(dir, name);
-            try (FileOutputStream fo = new FileOutputStream(f)) { fo.write(text.getBytes(StandardCharsets.UTF_8)); }
+            try (FileOutputStream fo = new FileOutputStream(f)) { fo.write(b64 != null ? android.util.Base64.decode(b64, android.util.Base64.DEFAULT) : text.getBytes(StandardCharsets.UTF_8)); }
             Uri uri = FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", f);
             Intent send = new Intent(Intent.ACTION_SEND);
             send.setType(mime);
@@ -690,5 +885,7 @@ public class ObdPlugin extends Plugin {
         scanStopInternal();
         closeInternal();
         ObdService.stop(getContext());
+        try { if (tts != null) tts.shutdown(); } catch (Exception ignored) {}
+        tts = null; ttsReady = false;
     }
 }
