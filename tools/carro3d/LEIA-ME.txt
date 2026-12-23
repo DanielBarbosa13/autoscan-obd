@@ -1,0 +1,4 @@
+Carros 3D do Painel (modelos próprios, sem marca).
+1. python tools/carro3d/gerar_carro3d.py PASTA [sedan hatch perua suv picape]   gera os .glb
+2. npx gltf-transform weld X.glb Y.glb && npx gltf-transform meshopt Y.glb showroom/3d/X.glb --level high
+3. npm i three esbuild && npx esbuild tools/carro3d/carro3d.src.js --bundle --minify --format=esm --outfile=showroom/3d/carro3d.js

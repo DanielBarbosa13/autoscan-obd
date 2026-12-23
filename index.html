@@ -203,8 +203,11 @@ a.btn{height:auto;min-height:40px;padding:8px 16px;text-align:center}.ref.fuse t
 .sr-busy{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.55);font-size:14px}.sr-busy[hidden],.sr-opts[hidden]{display:none}
 .seg{display:flex;gap:4px;padding:4px;border:1px solid var(--line2);border-radius:12px;background:var(--surface)}.seg button{flex:1;min-height:40px;padding:4px 8px;border:0;border-radius:9px;background:none;color:var(--muted);font:500 13px var(--font);cursor:pointer}.seg button.on{background:var(--surface3);color:var(--text)}
 .sr-seg{margin-top:12px}.sr-opts{display:flex;flex-direction:column;gap:12px;margin-top:12px}.sr-opts p{margin:0}.sr-opts label{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted)}.sr-opts input[type=range]{flex:1}
-.sr-act{margin-top:14px;gap:8px;display:flex;flex-wrap:wrap}.sr-act .btn{flex:1 1 40%}
-.sr-cols{display:flex;gap:4px;margin:8px 0}.sr-cols button{width:44px;height:44px;border:0;border-radius:50%;background:none;padding:8px;cursor:pointer}.sr-cols button::before{content:"";display:block;width:100%;height:100%;border-radius:50%;background:var(--c)}.sr-cols button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--c)}
+#srSub{margin-top:12px}#srSub[hidden]{display:none}.sr-steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:12px;font-size:13px;color:var(--muted)}.sr-steps .btn{display:block;width:100%;margin-bottom:6px}
+.sh-stage.d3{touch-action:pan-y}
+.sr-act{margin-top:14px;gap:8px;display:flex;flex-wrap:wrap}.sr-act .btn{flex:1 1 40%}.sr-act .btn[hidden]{display:none}
+.sh-tip3{display:none;position:absolute;z-index:4;bottom:6px;left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:999px;background:rgba(0,0,0,.55);font-size:12px;color:#C3CAD3;white-space:nowrap;pointer-events:none}.d3.tip .sh-tip3{display:block}
+.sr-cols{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}.sr-cols button{width:44px;height:44px;border:0;border-radius:50%;background:none;padding:8px;cursor:pointer}.sr-cols button::before{content:"";display:block;width:100%;height:100%;border-radius:50%;background:var(--c)}.sr-cols button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--c)}
 .sh-floor{position:absolute;left:14%;right:14%;bottom:14px;height:44px;z-index:1;background:radial-gradient(ellipse at center,rgba(0,0,0,.85) 0%,transparent 70%)}
 .sh-floor::after{content:"";position:absolute;left:10%;right:10%;bottom:12px;height:1px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--glow) 55%,transparent),transparent)}
 .sh-empty{position:relative;z-index:2;width:100%;display:flex;flex-direction:column;align-items:center;gap:6px}
@@ -510,7 +513,7 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
 </head>
 <body>
 <header>
-  <div class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="#1c2934" stroke-width="3.5" stroke-dasharray="56.5 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><circle cx="16" cy="16" r="12" fill="none" stroke="#1FC7AE" stroke-width="3.5" stroke-dasharray="38 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><path d="M16 16l5-5" stroke="#F4B942" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="16" r="2.2" fill="#F4B942"/></svg><h1>AutoScan OBD<small id="verTag">WEB 0.15</small></h1></div>
+  <div class="brand"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12" fill="none" stroke="#1c2934" stroke-width="3.5" stroke-dasharray="56.5 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><circle cx="16" cy="16" r="12" fill="none" stroke="#1FC7AE" stroke-width="3.5" stroke-dasharray="38 75.4" transform="rotate(135 16 16)" stroke-linecap="round"/><path d="M16 16l5-5" stroke="#F4B942" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="16" r="2.2" fill="#F4B942"/></svg><h1>AutoScan OBD<small id="verTag">WEB 0.16</small></h1></div>
   <span class="badge-sim" id="simBadge">SIMULADO<span class="hide-m"> — DADOS FICTÍCIOS</span></span>
   <span class="chip" id="connChip"><span class="dot"></span><span id="connText">Desconectado</span></span>
 </header>
@@ -554,7 +557,7 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
       </div>
       <div class="sh-main">
         <div class="sh-status"><span class="sh-pill" id="shObd"><i></i>OBD2</span></div>
-        <div class="sh-stage" id="shStage" title="Tocar para colocar ou ajustar a foto do carro"><canvas id="shCanvas" role="img" aria-label="Seu carro no showroom"></canvas><div class="sh-busy" id="shBusy" hidden>Preparando o showroom…</div><div class="sh-floor"></div>
+        <div class="sh-stage" id="shStage" title="Tocar para personalizar o carro"><canvas id="shCanvas" role="img" aria-label="Seu carro no showroom"></canvas><div class="sh-busy" id="shBusy" hidden>Preparando o showroom…</div><div class="sh-tip3">Arraste para girar, toque para trocar</div><div class="sh-floor"></div>
           <div class="sh-empty"><svg class="sh-car" id="shCar" aria-label="Desenho do seu carro"></svg><div class="sh-hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3.5"/></svg>Toque para usar a foto do seu carro</div></div></div>
         <div class="sh-scan" id="shScan"></div>
         <div class="sh-strip">
@@ -693,6 +696,7 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
       <li><b>Códigos de falha genéricos</b> (títulos, causas, sintomas, reparo): <a href="https://github.com/foerbsnavi/obdex" target="_blank" rel="noopener">OBDex</a>, domínio público (CC0). Títulos traduzidos automaticamente pelo AutoScan; causas e sintomas em português nos códigos mais comuns.</li>
       <li><b>Códigos de fábrica por marca</b>: <a href="https://github.com/autodiag2/database" target="_blank" rel="noopener">autodiag2 database</a>, licença ODbL 1.0 (conteúdo DbCL 1.0). A base derivada usada pelo app segue a mesma licença.</li>
       <li><b>Leituras de fábrica</b>: <a href="https://github.com/OBDb" target="_blank" rel="noopener">OBDb</a>, de seus colaboradores, licença CC BY-SA 4.0. Os valores são de voluntários e podem conter erros.</li>
+      <li><b>Carro 3D do Painel</b>: modelos próprios do AutoScan, mostrados com <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a>, licença MIT.</li>
       <li><b>Recorte do carro na foto</b>: <a href="https://github.com/google-ai-edge/mediapipe" target="_blank" rel="noopener">MediaPipe</a>, do Google, licença Apache 2.0. Roda dentro do aparelho: a foto não é enviada para lugar nenhum.</li>
       <li><b>Etios saudável de referência</b>: dataset <a href="https://github.com/eron93br/carOBD" target="_blank" rel="noopener">carOBD</a> (Toyota Etios 1.5 2014, UFPE), citado como pede o autor: “Detecting Anomalies in the Engine Coolant Sensor Using One-Class Classifiers”, IEEE, 2019.</li>
       <li><b>Catálogo de carros</b>: tabela FIPE e <a href="https://github.com/gor3a/vehicle-makes-models" target="_blank" rel="noopener">vehicle-makes-models</a> (autoevolution.com), licença ODbL.</li>
@@ -955,19 +959,27 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
 <dialog id="srDlg" aria-label="Foto do carro no showroom">
   <h2 style="margin-top:0">Seu carro no showroom</h2>
   <div class="sr-view"><canvas id="srCanvas"></canvas><div class="sr-busy" id="srBusy" hidden><span></span></div></div>
-  <div class="seg sr-seg" id="srTabs"><button data-t="show" class="on">Showroom</button><button data-t="cut">Ajustar recorte</button><button data-t="full">Foto inteira</button></div>
-  <div id="srShow" class="sr-opts">
+  <div class="seg sr-seg" id="srTabs"><button data-t="3d">Modelo 3D</button><button data-t="ai">Desenho IA</button><button data-t="show">Só a foto</button></div>
+  <div id="sr3d" class="sr-opts" hidden>
+    <div><div class="muted small">Cor da pintura</div><div class="sr-cols" id="srPaints" role="group" aria-label="Cor da pintura"></div></div>
+    <p class="muted small">Arraste o carro para girar. O modelo segue o tipo e as medidas do seu carro, mas não copia os detalhes da marca.</p>
+  </div>
+  <div id="srAi" class="sr-opts" hidden>
+    <ol class="sr-steps"><li><button class="btn" id="srAiSend">Enviar foto para a IA</button><span>Escolha o Gemini ou o ChatGPT. A foto e o pedido vão juntos. Se o pedido não aparecer, segure o dedo no campo de texto e toque em Colar.</span></li><li><span>Quando o desenho ficar pronto, salve a imagem na galeria e volte para cá.</span></li><li><button class="btn sec" id="srAiPick">Inserir o desenho pronto</button></li></ol>
+    <p class="muted small">Grátis, dentro do limite da sua conta no Gemini ou no ChatGPT. Nesse envio a foto sai do celular, com a placa, para o aplicativo que você escolher.</p>
+  </div>
+  <div class="seg" id="srSub" hidden><button data-t="show">Recortada</button><button data-t="cut">Ajustar recorte</button><button data-t="full">Inteira</button></div>
+  <div id="srShow" class="sr-opts" hidden>
     <div class="seg" id="srCam"><button data-c="frente">Foto na altura do carro</button><button data-c="alto">Foto tirada de cima</button></div>
     <label>Tamanho<input type="range" id="srSize" min="60" max="135" step="1" value="100"></label>
-    <div class="sr-cols" id="srCols" role="group" aria-label="Cor da luz do showroom"></div>
   </div>
   <div id="srCut" class="sr-opts" hidden>
     <div class="seg" id="srTool"><button data-m="add" class="on">Incluir</button><button data-m="del">Apagar</button></div>
     <p class="muted small" id="srHint"></p>
     <button class="btn sec" id="srRedo">Refazer recorte</button>
   </div>
-  <p class="muted small" id="srFull" hidden>Mostra a foto como ela é, ocupando a tela. Use quando a imagem já for de um showroom.</p>
-  <p class="muted small" id="srTip">Melhor resultado: agache até a altura do farol, celular deitado, carro inteiro na foto, de frente em diagonal. A foto não sai do seu celular.</p>
+  <div id="srLuz" class="sr-opts"><div><div class="muted small">Luz do salão e destaque do app</div><div class="sr-cols" id="srCols" role="group" aria-label="Cor da luz do showroom"></div></div></div>
+  <p class="muted small" id="srTip" hidden></p>
   <div class="sr-act"><button class="btn sec" id="srDel">Remover</button><button class="btn sec" id="srNew">Outra foto</button><button class="btn sec" id="srCancel">Cancelar</button><button class="btn" id="srSave">Salvar</button></div>
 </dialog>
 <dialog id="fuseDlg" aria-label="Fusíveis do carro"><h2 style="margin-top:0">Fusíveis</h2><div id="fuseBody"></div><div class="row" style="justify-content:flex-end"><button class="btn sec" id="fuseClose">Fechar</button></div></dialog>
@@ -1021,7 +1033,7 @@ const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hex2 = n => n.toString(16).toUpperCase().padStart(2, '0');
 const SPP = '00001101-0000-1000-8000-00805f9b34fb';
-const APP_VER = '0.15.0';
+const APP_VER = '0.16.0';
 document.getElementById('footVer').textContent = APP_VER;
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 const Obd = NATIVE ? window.Capacitor.Plugins.Obd : null;
@@ -2225,7 +2237,7 @@ const myKey = c => 'myPhoto:' + (c ? c.makeKey + '|' + nrm(c.modelo) : 'livre');
 const logoKey = c => 'myLogo:' + (c ? c.makeKey : 'livre');
 // Foto -> showroom. Tudo acontece no aparelho: o carro é recortado (MediaPipe, pasta showroom/recorte) e
 // colocado num salão próprio (tools/gerar_showroom.py), com luz na cor de destaque, sombra e reflexo no piso.
-const SR = { ph: null, bg: {}, ed: null, seg: null };
+const SR = { yaw: 34, ph: null, bg: {}, ed: null, seg: null };
 const mkCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; };
 const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('imagem não abriu')); i.src = src; });
 const isCut = cv => { const px = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data; let n = 0, t = 0; for (let i = 3; i < px.length; i += 4 * 97) { t++; if (px[i] < 200) n++; } return n > t * 0.05; };
@@ -2339,30 +2351,58 @@ async function srDraw(cv, src, o) {
   gr = s.createRadialGradient(W / 2, H * .55, H * .35, W / 2, H * .55, W * .72); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.45)'); s.fillStyle = gr; s.fillRect(0, 0, W, H);
   g.clearRect(0, 0, W, H); g.drawImage(scene, 0, 0);
 }
+/* --- carro 3D (quando não há foto ou desenho) --- */
+const PAINTS = [['#3A4048', 'grafite'], ['#B9BFC6', 'prata'], ['#EEF0F2', 'branco'], ['#0D0F12', 'preto'], ['#A3101C', 'vermelho'], ['#173F7A', 'azul'], ['#6B5B4B', 'bege'], ['#1E4D38', 'verde'], ['#E2A712', 'amarelo'], ['#D9560F', 'laranja']];
+const paintCol = () => PAINTS[store.get('carPaint', 0) % PAINTS.length][0];
+const sr3dLib = () => SR.lib ||= import('./showroom/3d/carro3d.js').catch(e => { SR.lib = null; throw e; });
+// fotos de versões antigas (recorte) voltam para o modelo 3D até a pessoa escolher de novo
+const sr3dOn = () => !SR.ph || (SR.ph.view ? SR.ph.view === '3d' : !SR.ph.full);
+function sr3dKind() { const c = getCar(), b = c ? c.body : 'hatch', n = c ? c.modelo : carName(); return b === 'SUV' ? 'suv' : ['sedan', 'perua', 'picape'].includes(b) ? b : /sedan/i.test(n) ? 'sedan' : 'hatch'; }
+const sr3dPlate = () => { const c = getCar(), n = c ? c.modelo : carName(); return (n || 'AutoScan').split(/\s+/).filter(w => !/^(sedan|hatch|novo|nova|new)$/i.test(w)).slice(0, 2).join(' ').slice(0, 12).toUpperCase() || 'AUTOSCAN'; };
+async function sr3dDraw(cv, yaw, fast) {
+  const lib = await sr3dLib(), W = cv.width, H = cv.height, col = SH_COLORS[store.get('showColor', 0) % SH_COLORS.length][0], [base, luz] = await srBg('frente');
+  await lib.setCar(sr3dKind(), carDims(), sr3dPlate());
+  // o fundo e a câmera 3D usam o mesmo recorte da mesma cena, por isso o carro pisa no lugar certo
+  const asp = W / H, wide = Math.min(1.2, Math.max(0, asp - 1.6)), k = Math.max(W / base.width, H / base.height) * (1.36 - .3 * wide), fw = base.width * k, fh = base.height * k, x = (fw - W) / 2, y = (fh - H) * .93, key = [W, H, col].join();
+  if (SR.room?.key !== key) {
+    const r = mkCanvas(W, H), g = r.getContext('2d'), l = mkCanvas(W, H), lg = l.getContext('2d'); g.imageSmoothingQuality = lg.imageSmoothingQuality = 'high';
+    g.drawImage(base, -x, -y, fw, fh); lg.drawImage(luz, -x, -y, fw, fh); lg.globalCompositeOperation = 'multiply'; lg.fillStyle = col; lg.fillRect(0, 0, W, H); g.globalCompositeOperation = 'lighter'; g.drawImage(l, 0, 0);
+    const b = mkCanvas(W / 4, H / 4), bg = b.getContext('2d'); bg.filter = `blur(${(W / 240).toFixed(1)}px)`; bg.drawImage(l, 0, 0, b.width, b.height); SR.room = { key, r, b };
+  }
+  const s = cv.getContext('2d'), u = W / 100; s.globalAlpha = 1; s.globalCompositeOperation = 'source-over'; s.filter = 'none'; s.drawImage(SR.room.r, 0, 0);
+  const path = p => { s.beginPath(); p.forEach(q => s.lineTo(q[0], q[1])); s.fill(); };
+  lib.render({ fw, fh, x, y, W, H }, yaw, paintCol(), col, Math.min(2.86, 1.9 + .6 * asp) - 1.35 * wide, (im, layer, foot) => {
+    if (layer === 'reflexo') { const t = mkCanvas(W, H), g = t.getContext('2d'); g.filter = `brightness(0) blur(${(u * .5).toFixed(1)}px)`; g.drawImage(im, 0, 0); g.filter = 'none'; s.globalAlpha = .55; s.drawImage(t, 0, 0); s.globalAlpha = .42; s.filter = fast ? 'none' : `blur(${(u * .28).toFixed(1)}px)`; s.drawImage(im, 0, 0); s.filter = 'none'; s.globalAlpha = 1; }
+    else if (layer === 'sombra') { s.fillStyle = 'rgba(0,0,0,.6)'; s.filter = `blur(${(u * 1.5).toFixed(1)}px)`; path(foot(.12)); s.fillStyle = 'rgba(0,0,0,.85)'; s.filter = `blur(${(u * .6).toFixed(1)}px)`; path(foot(-.04)); s.filter = 'none'; }
+    else s.drawImage(im, 0, 0);
+  });
+  s.globalCompositeOperation = 'screen'; s.globalAlpha = .28; s.drawImage(SR.room.b, 0, 0, W, H); s.globalAlpha = 1; s.globalCompositeOperation = 'source-over';
+  const gr = s.createRadialGradient(W / 2, H * .55, H * .35, W / 2, H * .55, Math.max(W, H) * .72); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(0,0,0,.45)'); s.fillStyle = gr; s.fillRect(0, 0, W, H);
+}
+// girar com o dedo (Painel e janela). tap() roda quando foi só um toque
+function srSpin(el, on, draw, tap) {
+  let d = null, moved = false, raf = 0; const req = fast => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => draw(fast)); };
+  el.addEventListener('pointerdown', e => { moved = false; if (on()) d = { x: e.clientX, yaw: SR.yaw }; });
+  el.addEventListener('pointermove', e => { if (!d) return; const dx = e.clientX - d.x; if (!moved && Math.abs(dx) < 7) return; if (!moved) { moved = true; try { el.setPointerCapture(e.pointerId); } catch (_) {} } SR.yaw = d.yaw - dx * .45; req(true); });
+  const end = () => { if (d && moved) req(false); d = null; }; el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  if (tap) el.addEventListener('click', () => { if (!moved) tap(); moved = false; });
+}
 // pinta o carro salvo no Painel (refaz ao mudar cor, tamanho da tela ou foto)
 let srJob = 0;
-async function srPaint() {
-  const ph = SR.ph, st = $('#shStage'), cv = $('#shCanvas'); if (!ph) return;
+async function srPaint(fast) {
+  const ph = SR.ph, st = $('#shStage'), cv = $('#shCanvas'), d3 = sr3dOn(); if (SR.no3d && d3) return;
   const job = ++srJob, w = st.clientWidth, h = st.clientHeight; if (!w || !h) return;
+  const dpr = Math.min(2, devicePixelRatio || 1) * (fast === true ? .7 : 1), t = mkCanvas(w * dpr, h * dpr);
   try {
-    if (SR.srcOf !== ph.d) { const im = await loadImg(ph.d), c = mkCanvas(im.width, im.height); c.getContext('2d').drawImage(im, 0, 0); if (job !== srJob) return; SR.src = c; SR.srcOf = ph.d; }
-    const dpr = Math.min(2, devicePixelRatio || 1), t = mkCanvas(w * dpr, h * dpr);
-    await srDraw(t, SR.src, { mode: ph.cut ? 'show' : 'full', cam: ph.cam, size: ph.size });
+    if (d3) await sr3dDraw(t, SR.yaw, fast === true);
+    else {
+      if (SR.srcOf !== ph.d) { const im = await loadImg(ph.d), c = mkCanvas(im.width, im.height); c.getContext('2d').drawImage(im, 0, 0); if (job !== srJob) return; SR.src = c; SR.srcOf = ph.d; }
+      await srDraw(t, SR.src, { mode: ph.cut ? 'show' : 'full', cam: ph.cam, size: ph.size });
+    }
     if (job !== srJob) return; cv.width = t.width; cv.height = t.height; cv.getContext('2d').drawImage(t, 0, 0);
-  } catch (e) { log('er', 'Showroom: ' + e.message); }
+  } catch (e) { log('er', 'Showroom: ' + e.message); if (d3) { SR.no3d = true; renderShowCar(); } }
 }
 new ResizeObserver(() => { clearTimeout(SR.rz); SR.rz = setTimeout(srPaint, 120); }).observe($('#shStage'));
-// foto colocada antes da 0.15 (com o fundo original): vira showroom sozinha, uma vez
-async function srUpgrade() {
-  const ph = SR.ph, key = myKey(getCar()); if (!ph || ph.cut || ph.full || SR.up) return;
-  SR.up = true; $('#shBusy').hidden = false;
-  try {
-    const im = await loadImg(ph.d), cv = mkCanvas(im.width, im.height); cv.getContext('2d').drawImage(im, 0, 0);
-    const a = await srAuto(cv), v = a ? { d: encodeImg(srApply(cv, a), true), cut: true, o: ph.d } : { ...ph, full: true };
-    if (SR.ph && SR.ph.d === ph.d && key === myKey(getCar())) { srStore(key, v); renderShowCar(); }
-  } catch (e) { log('er', 'Recorte da foto: ' + e.message); }
-  SR.up = false; $('#shBusy').hidden = true;
-}
 // guarda também a foto original, para ajustar depois; se não couber, guarda só o resultado
 function srStore(key, v) {
   try { localStorage.setItem('autoscan.' + key, JSON.stringify(v)); return true; } catch (_) {}
@@ -2370,19 +2410,25 @@ function srStore(key, v) {
 }
 /* --- janela de ajuste --- */
 const srBusy = t => { $('#srBusy').hidden = !t; $('#srBusy span').textContent = t || ''; $('#srSave').disabled = !!t; };
-async function srOpen(file) {
-  const ph = SR.ph, E = SR.ed = { key: myKey(getCar()), tab: 'show', tool: 'add', size: 1, cam: '', a: null, src: null, cut: null };
+// file = foto nova; ready = desenho que a IA devolveu
+async function srOpen(file, ready) {
+  const ph = SR.ph, old = SR.ed, E = SR.ed = { key: myKey(getCar()), tab: file ? 'ai' : !ph || sr3dOn() ? '3d' : ph.ai ? 'ai' : ph.cut ? 'show' : 'full', tool: 'add', size: 1, cam: '', a: null, src: null, cut: null, ai: null };
   if (!$('#srDlg').open) $('#srDlg').showModal();
-  $('#srDel').hidden = !ph; srBusy('Abrindo a foto…');
-  try {
-    if (file) E.src = await fileCanvas(file, 1280);
-    else { const im = await loadImg(ph.o || ph.d); E.src = mkCanvas(im.width, im.height); E.src.getContext('2d').drawImage(im, 0, 0); E.size = ph.size || 1; E.cam = ph.cam || ''; if (!ph.cut) E.tab = 'full'; }
-    if (SR.ed !== E) return;
-    if (!file && ph.cut) { const im = await loadImg(ph.d); E.cut = mkCanvas(im.width, im.height); E.cut.getContext('2d').drawImage(im, 0, 0); E.fixed = !ph.o; E.keep = true; }
-    else if (isCut(E.src)) { E.cut = E.src; E.fixed = true; }
-    else if (E.tab !== 'full') await srRecut(E);
-  } catch (e) { if (SR.ed !== E) return; log('er', 'Foto: ' + e.message); srBusy(''); if (!E.src) { $('#srDlg').close(); alert('Não consegui abrir essa imagem. Tente outra foto.'); return; } E.tab = 'full'; srMsg('Não consegui recortar o carro neste aparelho. Mostrei a foto inteira.'); }
-  srBusy(''); srTab(E.tab);
+  srMsg(''); $('#srDel').hidden = !ph;
+  if (file || ph) {
+    srBusy('Abrindo a foto…');
+    try {
+      const toCv = async u => { const im = await loadImg(u), c = mkCanvas(im.width, im.height); c.getContext('2d').drawImage(im, 0, 0); return c; };
+      if (ready) { E.ai = await fileCanvas(file, 1280); E.src = old && old.src || (ph && (ph.o || !ph.ai) ? await toCv(ph.o || ph.d) : null); }
+      else if (file) E.src = await fileCanvas(file, 1280);
+      else { if (ph.ai) { E.ai = await toCv(ph.d); if (ph.o) E.src = await toCv(ph.o); } else E.src = await toCv(ph.o || ph.d); E.size = ph.size || 1; E.cam = ph.cam || ''; }
+      if (SR.ed !== E) return;
+      if (!file && ph.cut) { E.cut = await toCv(ph.d); E.fixed = !ph.o; E.keep = true; }
+      else if (E.src && isCut(E.src)) { E.cut = E.src; E.fixed = true; }
+    } catch (e) { if (SR.ed !== E) return; log('er', 'Foto: ' + e.message); srBusy(''); if (file) { $('#srDlg').close(); alert('Não consegui abrir essa imagem. Tente outra foto.'); return; } }
+    if (SR.ed !== E) return; srBusy('');
+  }
+  srTab(E.tab);
 }
 const srMsg = t => { $('#srTip').textContent = t; $('#srTip').hidden = !t; };
 async function srRecut(E) {
@@ -2399,9 +2445,15 @@ function srMask(E) {
   return E.a;
 }
 async function srTab(t) {
-  const E = SR.ed; if (!E) return; if (t === 'show' && !E.cut) t = 'cut';
-  E.tab = t; document.querySelectorAll('#srTabs button').forEach(b => { b.classList.toggle('on', b.dataset.t === t); b.hidden = b.dataset.t === 'cut' && !!E.fixed || b.dataset.t === 'full' && !!E.fixed; });
-  $('#srTip').hidden = t === 'cut' && !!E.cut; $('#srShow').hidden = t !== 'show'; $('#srCut').hidden = t !== 'cut'; $('#srFull').hidden = t !== 'full'; $('#srSave').disabled = t === 'cut' && !E.cut;
+  const E = SR.ed; if (!E) return; const photo = ['show', 'cut', 'full'].includes(t);
+  if (photo && !E.src) { SR.pick = t; $('#shFile').click(); return; }
+  if ((t === 'show' || t === 'cut') && !E.cut && !E.a) { try { await srRecut(E); if (SR.ed !== E) return; if (!E.cut) t = 'cut'; } catch (e) { log('er', 'Recorte: ' + e.message); srBusy(''); srMsg('Não consegui recortar o carro neste aparelho.'); t = 'full'; } }
+  if (t === 'show' && !E.cut) t = 'cut';
+  E.tab = t; document.querySelectorAll('#srTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === (photo ? 'show' : t)));
+  document.querySelectorAll('#srSub button').forEach(b => { b.classList.toggle('on', b.dataset.t === t); b.hidden = !!E.fixed && b.dataset.t === 'cut'; });
+  $('#sr3d').hidden = t !== '3d'; $('#srAi').hidden = t !== 'ai'; $('#srSub').hidden = !photo; $('#srShow').hidden = t !== 'show'; $('#srCut').hidden = t !== 'cut'; $('#srLuz').hidden = t === 'cut';
+  $('#srAiSend').textContent = E.src ? 'Enviar foto para a IA' : 'Escolher a foto do carro'; $('#srNew').hidden = !E.src || t === '3d'; $('#srNew').textContent = t === 'ai' ? 'Trocar a foto' : 'Outra foto';
+  $('#srSave').disabled = t === 'cut' && !E.cut || t === 'ai' && !E.ai; $('#srCanvas').style.touchAction = t === '3d' ? 'pan-y' : t === 'cut' ? 'none' : 'auto'; $('#srCanvas').parentNode.style.touchAction = $('#srCanvas').style.touchAction;
   srView();
 }
 async function srView() {
@@ -2412,7 +2464,13 @@ async function srView() {
     $('#srHint').textContent = E.tool === 'add' ? 'A parte clara é o que vai para o showroom. Toque na parte do carro que ficou escura.' : 'Passe o dedo sobre o que não é do carro.';
     document.querySelectorAll('#srTool button').forEach(b => b.classList.toggle('on', b.dataset.m === E.tool)); return;
   }
-  const t = mkCanvas(1120, 700); if (E.cut && E.cut.prof === undefined) E.cut.prof = srProfile(E.cut);
+  const t = mkCanvas(1120, 700);
+  if (E.tab === '3d') { try { await sr3dDraw(t, SR.yaw, !!E.fast); } catch (e) { log('er', 'Carro 3D: ' + e.message); srMsg('Este aparelho não conseguiu mostrar o modelo 3D.'); } if (SR.ed === E && E.job === job) { cv.width = t.width; cv.height = t.height; cv.getContext('2d').drawImage(t, 0, 0); } return; }
+  if (E.tab === 'ai') {
+    const im = E.ai || E.src; cv.width = t.width; cv.height = t.height; const g = cv.getContext('2d'); g.fillStyle = '#07090d'; g.fillRect(0, 0, 1120, 700);
+    if (im) { const k = (E.ai ? Math.max : Math.min)(1120 / im.width, 700 / im.height); g.drawImage(im, (1120 - im.width * k) / 2, (700 - im.height * k) / 2, im.width * k, im.height * k); } else { g.fillStyle = '#8b95a1'; g.font = '500 34px Inter, sans-serif'; g.textAlign = 'center'; g.fillText('Escolha uma foto do seu carro para começar', 560, 360); } return;
+  }
+  if (E.cut && E.cut.prof === undefined) E.cut.prof = srProfile(E.cut);
   const cam = E.cam || srCamOf(E.cut?.prof); document.querySelectorAll('#srCam button').forEach(b => b.classList.toggle('on', b.dataset.c === cam)); $('#srSize').value = Math.round(E.size * 100);
   try { await srDraw(t, E.tab === 'full' ? E.src : E.cut, { mode: E.tab === 'full' ? 'full' : 'show', cam, size: E.size }); } catch (e) { log('er', 'Showroom: ' + e.message); }
   if (SR.ed !== E || E.job !== job) return; cv.width = t.width; cv.height = t.height; cv.getContext('2d').drawImage(t, 0, 0);
@@ -2421,12 +2479,39 @@ function srEditDone(E) { E.keep = false; E.cut = E.a.some(v => v >= 0.5) ? srApp
 function srPoint(e) { const cv = $('#srCanvas'), b = cv.getBoundingClientRect(), k = Math.min(b.width / cv.width, b.height / cv.height), x = (e.clientX - b.left - (b.width - cv.width * k) / 2) / k, y = (e.clientY - b.top - (b.height - cv.height * k) / 2) / k; return x >= 0 && y >= 0 && x < cv.width && y < cv.height ? [x, y, 14 / k] : null; }
 function srErase(E, q) { const [x, y, r] = q, w = E.src.width, h = E.src.height, a = srMask(E); for (let j = Math.max(0, y - r | 0); j < Math.min(h, y + r); j++) for (let i = Math.max(0, x - r | 0); i < Math.min(w, x + r); i++) if ((i - x) ** 2 + (j - y) ** 2 < r * r) a[j * w + i] = 0; const g = $('#srCanvas').getContext('2d'); g.fillStyle = 'rgba(0,0,0,.72)'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
 function srSaveEdit() {
-  const E = SR.ed, full = E.tab === 'full'; let v;
-  if (full) v = { d: encodeImg(E.src, false), cut: false, full: true };
-  else { const old = SR.ph; v = E.keep ? { ...old } : { d: encodeImg(E.cut, true), cut: true, ...(E.fixed ? {} : { o: encodeImg(E.src, false) }) }; v.size = E.size; if (E.cam) v.cam = E.cam; }
-  if (srStore(E.key, v)) { SR.ed = null; $('#srDlg').close(); renderShowCar(); }
+  const E = SR.ed, t = E.tab, ph = SR.ph; let v;
+  if (t === '3d') v = ph ? { ...ph, view: '3d' } : null;
+  else if (t === 'ai') v = { d: encodeImg(E.ai, false), cut: false, full: true, ai: true, view: 'photo', ...(E.src ? { o: encodeImg(E.src, false, 350000) } : {}) };
+  else if (t === 'full') v = { d: encodeImg(E.src, false), cut: false, full: true, view: 'photo' };
+  else { v = E.keep ? { ...ph } : { d: encodeImg(E.cut, true), cut: true, ...(E.fixed ? {} : { o: encodeImg(E.src, false) }) }; v.size = E.size; v.view = 'photo'; if (E.cam) v.cam = E.cam; }
+  if (!v || srStore(E.key, v)) { SR.ed = null; $('#srDlg').close(); renderShowCar(); }
 }
-$('#srTabs').onclick = async e => { const t = e.target.dataset.t, E = SR.ed; if (!t || !E) return; if (t === 'show' && !E.cut && !E.a) { try { await srRecut(E); } catch (_) { srBusy(''); srMsg('Não consegui recortar o carro neste aparelho.'); return; } } srTab(t); };
+// pedido que vai junto com a foto para o Gemini ou o ChatGPT
+function aiPrompt() {
+  const luz = SH_COLORS[store.get('showColor', 0) % SH_COLORS.length][1];
+  return `Transforme esta foto em um desenho 3D realista do mesmo carro (${carName()}), em um showroom. Mantenha o modelo, a cor, os faróis, a grade e as rodas iguais aos da foto. Mostre o carro inteiro, de frente em diagonal, na altura do farol. Cenário: salão futurista escuro, com faixas de luz LED na cor ${luz} nas paredes, teto de luz branca em formato de colmeia e piso preto brilhante com o reflexo do carro. Tire o fundo original, pessoas e outros carros. No lugar da placa, escreva apenas "${sr3dPlate()}". Imagem na horizontal, proporção 4:3, sem nenhum outro texto.`;
+}
+async function aiSend() {
+  const E = SR.ed; if (!E) return; if (!E.src) { SR.pick = 'send'; $('#shFile').click(); return; }
+  const text = aiPrompt(), url = E.src.toDataURL('image/jpeg', .9); let copied = false;
+  try { await navigator.clipboard.writeText(text); copied = true; } catch (_) {}
+  try {
+    if (NATIVE) await Obd.shareFile({ name: 'meu_carro.jpg', base64: url.split(',')[1], mime: 'image/jpeg', text, withText: true, title: 'Escolha o Gemini ou o ChatGPT' });
+    else {
+      const f = new File([await (await fetch(url)).blob()], 'meu_carro.jpg', { type: 'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], text });
+      else { saveBlob('meu_carro.jpg', f); if (SR.ed === E) srMsg('Baixei a foto' + (copied ? ' e copiei o pedido' : '') + '. Abra o Gemini ou o ChatGPT, anexe a foto e cole o pedido.'); return; }
+    }
+    if (SR.ed === E && copied) srMsg('O pedido também foi copiado, caso precise colar.');
+  } catch (e) { if (e.name !== 'AbortError' && SR.ed === E) srMsg('Não consegui abrir o envio: ' + e.message); }
+}
+$('#srAiSend').onclick = aiSend;
+$('#srAiPick').onclick = () => { SR.pick = 'ai'; $('#shFile').click(); };
+$('#srTabs').onclick = $('#srSub').onclick = e => { const t = e.target.dataset.t; if (t && SR.ed && $('#srBusy').hidden) { srMsg(''); srTab(t === 'show' && e.currentTarget.id === 'srTabs' && SR.ed.src && ['show', 'cut', 'full'].includes(SR.ed.tab) ? SR.ed.tab : t); } };
+$('#srPaints').innerHTML = PAINTS.map(([c, n], i) => `<button type="button" style="--c:${c}" data-i="${i}" aria-label="Pintura: ${n}" title="${n}"></button>`).join('');
+const srPaintSel = () => document.querySelectorAll('#srPaints button').forEach((b, i) => b.setAttribute('aria-pressed', i === store.get('carPaint', 0) % PAINTS.length));
+$('#srPaints').onclick = e => { const b = e.target.closest('[data-i]'); if (b) { store.set('carPaint', +b.dataset.i); srPaintSel(); srView(); if (sr3dOn()) srPaint(); } };
+srSpin($('#srCanvas'), () => SR.ed && SR.ed.tab === '3d', fast => { if (SR.ed) { SR.ed.fast = fast; srView(); } if (!fast && sr3dOn()) srPaint(); });
 $('#srCam').onclick = e => { if (e.target.dataset.c) { SR.ed.cam = e.target.dataset.c; srView(); } };
 $('#srSize').oninput = e => { SR.ed.size = e.target.value / 100; clearTimeout(SR.sz); SR.sz = setTimeout(srView, 60); };
 $('#srTool').onclick = e => { if (e.target.dataset.m) { SR.ed.tool = e.target.dataset.m; srView(); } };
@@ -2445,21 +2530,21 @@ $('#srCanvas').onpointerup = $('#srCanvas').onpointercancel = () => { const E = 
 $('#srSave').onclick = srSaveEdit;
 $('#srCancel').onclick = () => $('#srDlg').close();
 $('#srDlg').onclose = () => { SR.ed = null; srBusy(''); };
-$('#srNew').onclick = () => $('#shFile').click();
+$('#srNew').onclick = () => { SR.pick = SR.ed && SR.ed.tab !== 'ai' ? SR.ed.tab : 'send'; $('#shFile').click(); };
 $('#srDel').onclick = () => { if (confirm('Tirar a foto do carro?')) { store.set(SR.ed.key, null); $('#srDlg').close(); renderShowCar(); } };
 function saveImg(key, v) { try { localStorage.setItem('autoscan.' + key, JSON.stringify(v)); return true; } catch (_) { alert('A imagem não coube na memória do app. Tente uma foto menor.'); return false; } }
 $('#srCols').innerHTML = SH_COLORS.map(([c, n], i) => `<button type="button" style="--c:${c}" data-i="${i}" aria-label="Luz: ${n}" title="${n}"></button>`).join('');
 $('#srCols').onclick = e => { const b = e.target.closest('[data-i]'); if (b) { store.set('showColor', +b.dataset.i); shColor(); if (SR.ed) srView(); } };
-function shColor() { document.querySelectorAll('#srCols button').forEach((b, i) => b.setAttribute('aria-pressed', i === store.get('showColor', 0) % SH_COLORS.length)); const i = store.get('showColor', 0) % SH_COLORS.length; $('#show').style.setProperty('--glow', SH_COLORS[i][0]); srPaint(); return i; }
+function shColor() { srPaintSel(); document.querySelectorAll('#srCols button').forEach((b, i) => b.setAttribute('aria-pressed', i === store.get('showColor', 0) % SH_COLORS.length)); const i = store.get('showColor', 0) % SH_COLORS.length; $('#show').style.setProperty('--glow', SH_COLORS[i][0]); srPaint(); return i; }
 function buildShow() { shColor(); renderShowCar(); }
 function renderShowCar() {
   const c = getCar(), ph = store.get(myKey(c), null), lg = store.get(logoKey(c), null);
   const st = $('#shStage');
   SR.ph = ph && ph.d ? ph : null;
-  st.classList.toggle('has', !!SR.ph);
-  if (SR.ph) { srPaint(); srUpgrade(); }
+  const line = sr3dOn() && SR.no3d; st.classList.toggle('has', !line); st.classList.toggle('d3', sr3dOn() && !line); st.classList.toggle('tip', !store.get('tip3d', false));
+  if (!line) srPaint();
   else {
-    // sem foto: desenho do carro (hatch ou sedan, na escala do modelo) aceso na cor do brilho
+    // aparelho sem 3D: desenho do carro (hatch ou sedan, na escala do modelo) aceso na cor do brilho
     const { sx, sy } = carScale(), car = $('#shCar');
     car.setAttribute('viewBox', `56 ${(212 - 162 * sy).toFixed(0)} ${(30 + 396 * sx).toFixed(0)} ${(14 + 162 * sy).toFixed(0)}`);
     car.innerHTML = carSideSvg();
@@ -4187,10 +4272,10 @@ document.querySelector('nav button[data-tab="compat"]').addEventListener('click'
 document.querySelector('nav button[data-tab="live"]').addEventListener('click', () => { fabPreview(); renderRef(); });
 $('#btnFab').onclick = fabScan;
 $('#shFuses').onclick = openFuses; $('#fuseClose').onclick = () => $('#fuseDlg').close();
-$('#shStage').onclick = () => SR.ph ? srOpen() : $('#shFile').click();
+srSpin($('#shStage'), () => sr3dOn() && !SR.no3d, fast => { if (!fast) { store.set('tip3d', true); $('#shStage').classList.remove('tip'); } srPaint(fast); }, () => { store.set('tip3d', true); $('#shStage').classList.remove('tip'); srOpen(); });
 document.querySelectorAll('.sh-app[data-go]').forEach(b => b.onclick = () => showTab(b.dataset.go));
 $('#shMore').onclick = () => document.querySelector('nav button[data-tab="more"]').click();
-$('#shFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) srOpen(f); };
+$('#shFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; const k = SR.pick; SR.pick = ''; srOpen(f, k === 'ai').then(() => { if (['show', 'cut', 'full'].includes(k) && SR.ed) srTab(k === 'full' ? k : 'show'); }); };
 $('#shLogo').onclick = $('#shBrand').onclick = () => $('#shLogoFile').click();
 $('#shLogoFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) shrinkImage(f, 400).then(r => { if (r && saveImg(logoKey(getCar()), r)) renderShowCar(); }); };
 $('#shColor').onclick = () => { store.set('showColor', (store.get('showColor', 0) + 1) % SH_COLORS.length); const i = shColor(); $('#shColor').title = 'Cor de destaque: ' + SH_COLORS[i][1]; };
