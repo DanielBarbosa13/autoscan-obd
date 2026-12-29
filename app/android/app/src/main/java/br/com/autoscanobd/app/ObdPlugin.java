@@ -16,8 +16,12 @@ import android.bluetooth.le.BluetoothLeScanner;
 import android.bluetooth.le.ScanCallback;
 import android.bluetooth.le.ScanResult;
 import android.bluetooth.le.ScanSettings;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.PackageManager;
+import android.location.LocationManager;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
@@ -28,7 +32,9 @@ import android.speech.tts.UtteranceProgressListener;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
+import androidx.core.location.LocationManagerCompat;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
@@ -169,7 +175,35 @@ public class ObdPlugin extends Plugin {
     }
 
     /* ---------------- permissões ---------------- */
-    private String permAlias() { return Build.VERSION.SDK_INT >= 31 ? "bt" : "loc"; }
+    // Centrais multimídia baratas anunciam um Android mais novo do que o real. Por isso não basta olhar a versão:
+    // se a permissão nova não existe no sistema, pedir por ela é negado na hora, sem nenhum aviso na tela.
+    private Boolean newBtPerm;
+    private boolean usesNewBtPerm() {
+        if (newBtPerm == null) {
+            boolean ok = Build.VERSION.SDK_INT >= 31;
+            if (ok) try { getContext().getPackageManager().getPermissionInfo("android.permission.BLUETOOTH_SCAN", 0); } catch (Exception e) { ok = false; }
+            newBtPerm = ok;
+        }
+        return newBtPerm;
+    }
+    private String permAlias() { return usesNewBtPerm() ? "bt" : "loc"; }
+
+    private boolean locationOn() {
+        try {
+            LocationManager lm = (LocationManager) getContext().getSystemService(Context.LOCATION_SERVICE);
+            return lm != null && LocationManagerCompat.isLocationEnabled(lm);
+        } catch (Exception e) { return false; }
+    }
+
+    @PluginMethod
+    public void openLocation(PluginCall call) {
+        try {
+            Intent i = new Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+            call.resolve();
+        } catch (Exception e) { call.reject("Não consegui abrir as configurações de localização."); }
+    }
 
     @PluginMethod
     public void requestPerms(PluginCall call) {
@@ -180,14 +214,14 @@ public class ObdPlugin extends Plugin {
     @PermissionCallback
     private void permsCb(PluginCall call) {
         if (getPermissionState(permAlias()) != PermissionState.GRANTED) {
-            call.reject("Sem permissão de Bluetooth. Permita “Dispositivos próximos” para o AutoScan nas configurações do Android.", "NO_PERMISSION");
+            call.reject("Sem permissão de Bluetooth. Permita “" + (usesNewBtPerm() ? "Dispositivos próximos" : "Localização") + "” para o AutoScan nas configurações do Android.", "NO_PERMISSION");
             return;
         }
         askNotif(call);
     }
 
     private void askNotif(PluginCall call) {
-        if (Build.VERSION.SDK_INT >= 33 && getPermissionState("notif") != PermissionState.GRANTED) {
+        if (Build.VERSION.SDK_INT >= 33 && usesNewBtPerm() && getPermissionState("notif") != PermissionState.GRANTED) {
             requestPermissionForAlias("notif", call, "notifCb");
             return;
         }
@@ -203,6 +237,9 @@ public class ObdPlugin extends Plugin {
         r.put("hasBluetooth", adapter != null);
         r.put("enabled", adapter != null && adapter.isEnabled());
         r.put("permission", getPermissionState(permAlias()) == PermissionState.GRANTED);
+        r.put("ble", getContext().getPackageManager().hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE));
+        r.put("needsLocation", !usesNewBtPerm());
+        r.put("locationOn", locationOn());
         r.put("service", ObdService.isRunning());
         r.put("sdk", Build.VERSION.SDK_INT);
         r.put("model", Build.MANUFACTURER + " " + Build.MODEL);
@@ -247,9 +284,10 @@ public class ObdPlugin extends Plugin {
     public void scanStart(PluginCall call) {
         if (!ready(call)) return;
         scanStopInternal();
-        scanner = adapter.getBluetoothLeScanner();
-        if (scanner == null) { call.reject("Não consegui iniciar a busca BLE.", "SCAN"); return; }
+        final int gen = scanGen;
         final Map<String, Boolean> seen = new HashMap<>();
+        scanner = adapter.getBluetoothLeScanner();
+        if (scanner == null) { startClassic(seen, gen); call.resolve(); return; }
         scanCb = new ScanCallback() {
             @Override public void onScanResult(int type, ScanResult res) {
                 BluetoothDevice d = res.getDevice();
@@ -269,21 +307,75 @@ public class ObdPlugin extends Plugin {
             }
             @Override public void onScanFailed(int code) {
                 JSObject o = new JSObject(); o.put("code", code); notifyListeners("scanFailed", o);
+                main.post(() -> startClassic(seen, gen));
             }
         };
         ScanSettings st = new ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build();
-        scanner.startScan(null, st, scanCb);
+        try { scanner.startScan(null, st, scanCb); }
+        catch (Exception e) { startClassic(seen, gen); call.resolve(); return; }
         int ms = call.getInt("ms", 10000);
-        main.postDelayed(this::scanStopInternal, ms);
+        main.postDelayed(() -> startClassic(seen, gen), ms);
         call.resolve();
     }
 
     @PluginMethod
     public void scanStop(PluginCall call) { scanStopInternal(); call.resolve(); }
 
-    private void scanStopInternal() {
+    private int scanGen = 0; // cada busca tem um número: a parte atrasada de uma busca antiga não mexe na nova
+    private BroadcastReceiver discRx;
+
+    private void stopLe() {
         try { if (scanner != null && scanCb != null) scanner.stopScan(scanCb); } catch (Exception ignored) {}
         scanCb = null;
+    }
+
+    private void scanStopInternal() {
+        scanGen++;
+        stopLe();
+        if (discRx != null) {
+            try { getContext().unregisterReceiver(discRx); } catch (Exception ignored) {}
+            discRx = null;
+            try { adapter.cancelDiscovery(); } catch (Exception ignored) {}
+        }
+    }
+
+    /** Segunda parte da busca: Bluetooth comum. Acha scanners não pareados e serve de reserva quando a busca BLE falha. */
+    private void startClassic(Map<String, Boolean> seen, int gen) {
+        if (gen != scanGen || discRx != null) return;
+        stopLe();
+        discRx = new BroadcastReceiver() {
+            @SuppressWarnings("deprecation")
+            @Override public void onReceive(Context c, Intent i) {
+                if (gen != scanGen) return;
+                if (BluetoothAdapter.ACTION_DISCOVERY_FINISHED.equals(i.getAction())) { classicDone(gen); return; }
+                BluetoothDevice d = i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
+                if (d == null) return;
+                String name = d.getName() != null ? d.getName() : i.getStringExtra(BluetoothDevice.EXTRA_NAME);
+                if (name == null || name.isEmpty() || Boolean.TRUE.equals(seen.get(d.getAddress()))) return;
+                seen.put(d.getAddress(), true);
+                JSObject o = new JSObject();
+                o.put("name", name);
+                o.put("address", d.getAddress());
+                o.put("type", d.getType() == BluetoothDevice.DEVICE_TYPE_LE ? "ble" : "spp");
+                notifyListeners("bleDevice", o);
+            }
+        };
+        IntentFilter f = new IntentFilter(BluetoothDevice.ACTION_FOUND);
+        f.addAction(BluetoothAdapter.ACTION_DISCOVERY_FINISHED);
+        boolean ok = false;
+        try {
+            ContextCompat.registerReceiver(getContext(), discRx, f, ContextCompat.RECEIVER_EXPORTED);
+            ok = adapter.startDiscovery();
+        } catch (Exception ignored) {}
+        if (!ok) { classicDone(gen); return; }
+        notifyListeners("scanPhase", new JSObject());
+        main.postDelayed(() -> classicDone(gen), 15000); // alguns aparelhos nunca avisam que terminou
+    }
+
+    private void classicDone(int gen) {
+        if (gen != scanGen) return;
+        scanStopInternal();
+        notifyListeners("scanDone", new JSObject());
     }
 
     /* ---------------- conexão ---------------- */

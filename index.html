@@ -1011,7 +1011,9 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
 <dialog id="devDlg">
   <h3 style="margin-top:0">Escolha o scanner</h3>
   <p class="muted small" id="devState" style="margin:0">Procurando scanners Bluetooth LE…</p>
+  <div class="notice" id="devLoc" style="margin-top:12px" hidden>A <b>localização</b> deste aparelho está desligada. Nesta versão do Android, a busca Bluetooth só mostra aparelhos com ela ligada. <button class="btn sec" id="devLocBtn" style="margin-top:8px">Ligar localização</button></div>
   <div class="devlist" id="devList"></div>
+  <p class="muted small" id="devDiag" style="margin:0 0 12px"></p>
   <div class="row" style="justify-content:space-between">
     <button class="btn sec" id="devRescan">Procurar de novo</button>
     <button class="btn sec" id="devCancel">Cancelar</button>
@@ -1036,14 +1038,37 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
 </dialog>
 
 <script>
+// Escrito em JavaScript antigo de propósito: se o código principal não abrir (WebView velho), avisa na tela em vez de deixar um desenho parado.
+(function () {
+  var d = document.documentElement, S = window.CSS && CSS.supports ? function (a, b) { return CSS.supports(a, b); } : function () { return false; };
+  if (!S('appearance', 'none')) d.className += ' old-gap'; // flex com gap e appearance sem prefixo chegaram juntos, no Chrome 84
+  if (!S('color', 'color-mix(in srgb,red,blue)')) d.className += ' old-mix';
+  if (!S('width', 'min(1px,2px)')) d.className += ' old-min';
+  if (!S('height', '1dvh')) d.className += ' old-dvh';
+  var first = '';
+  window.addEventListener('error', function (e) { if (!first && e.message) first = e.message + ' (linha ' + e.lineno + ')'; });
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      if (window.AUTOSCAN_OK) return;
+      var v = (navigator.userAgent.match(/Chrome\/(\d+)/) || [])[1] || '?', b = document.createElement('div');
+      b.setAttribute('style', 'position:fixed;left:0;right:0;top:0;z-index:999;padding:16px 20px;background:#7f1d1d;color:#fff;font:16px/1.4 sans-serif');
+      b.textContent = 'O AutoScan não conseguiu iniciar neste aparelho. Mande uma foto desta mensagem. WebView ' + v + '. Erro: ' + (first || 'desconhecido');
+      document.body.appendChild(b);
+    }, 1500);
+  });
+})();
+</script>
+<script>
 'use strict';
 const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hex2 = n => n.toString(16).toUpperCase().padStart(2, '0');
 const SPP = '00001101-0000-1000-8000-00805f9b34fb';
-const APP_VER = '0.17.0';
+const APP_VER = '0.17.1';
 document.getElementById('footVer').textContent = APP_VER;
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+// import() escondido do analisador: WebView anterior ao 63 recusa o arquivo inteiro se vir a palavra
+const dynImport = u => { try { return new Function('u', 'return import(u)')(new URL(u, location.href).href); } catch (e) { return Promise.reject(e); } };
 const Obd = NATIVE ? window.Capacitor.Plugins.Obd : null;
 if (NATIVE) document.documentElement.classList.add('native');
 const fmtNum = (v, d = 0) => v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -1145,10 +1170,19 @@ class BleTransport {
 /* App Android: conversa com o scanner pelo código nativo (BLE ou Bluetooth comum) */
 class NativeTransport {
   async open() {
-    await Obd.requestPerms();
-    const st = await Obd.status();
-    if (!st.enabled) { await Obd.enableBluetooth(); throw Object.assign(new Error('Ligue o Bluetooth do celular e toque em Conectar de novo.'), { name: 'BtOff' }); }
-    this.dev = await pickDevice();
+    let st = await Obd.status();
+    log('in', 'Aparelho: ' + btDiag(st));
+    const fail = (m, name) => { throw Object.assign(new Error(m), { name, diag: btDiag(st) }); };
+    if (!st.hasBluetooth) fail('O Android deste aparelho não oferece Bluetooth para os aplicativos. Em algumas centrais multimídia o Bluetooth é um módulo separado, que só serve para telefone e música.', 'NoBt');
+    try { await Obd.requestPerms(); } catch (e) { fail(e.message, 'NoPerm'); }
+    st = await Obd.status();
+    if (!st.enabled) {
+      await Obd.enableBluetooth();
+      setConn('busy', 'Ligando o Bluetooth…');
+      for (let i = 0; i < 12 && !st.enabled; i++) { await sleep(1000); st = await Obd.status(); }
+      if (!st.enabled) fail('O Android diz que o Bluetooth está desligado. Ligue em Configurações e toque em Conectar de novo. Se ele já aparece ligado numa central multimídia, o Bluetooth dela pode ser um módulo separado, que os aplicativos não conseguem usar.', 'BtOff');
+    }
+    this.dev = await pickDevice(st);
     return this._connect();
   }
   async _connect() {
@@ -1168,14 +1202,20 @@ class NativeTransport {
   async write(s) { await Obd.write({ data: s }); }
   async close() { this.closing = true; await this._unlisten(); try { await Obd.disconnect(); } catch (_) {} }
 }
+// Resumo do aparelho: aparece nos avisos e no Log para descobrir problemas a distância
+function btDiag(st) {
+  const wv = (navigator.userAgent.match(/Chrome\/(\d+)/) || [])[1] || '?', sn = v => v ? 'sim' : 'não';
+  return [`Android ${st.android} (API ${st.sdk})`, 'WebView ' + wv, `Bluetooth: ${!st.hasBluetooth ? 'não existe' : st.enabled ? 'ligado' : 'desligado'}`, 'BLE: ' + sn(st.ble), 'permissão: ' + sn(st.permission)]
+    .concat(st.needsLocation ? ['localização: ' + (st.locationOn ? 'ligada' : 'desligada')] : [], [st.model]).join(' · ').replace(/</g, '&lt;');
+}
 // Lista de scanners: pareados (Bluetooth comum) + busca BLE
-function pickDevice() {
+function pickDevice(st = {}) {
   return new Promise(async (resolve, reject) => {
     const dlg = $('#devDlg'), list = $('#devList'), seen = new Set();
-    let done = false, scanH = null;
+    let done = false, hs = [], found = 0;
     const finish = async (dev, err) => {
       if (done) return; done = true;
-      try { await Obd.scanStop(); await scanH?.remove(); } catch (_) {}
+      try { await Obd.scanStop(); for (const h of hs) await h.remove(); } catch (_) {}
       dlg.close();
       dev ? resolve(dev) : reject(err);
     };
@@ -1187,16 +1227,23 @@ function pickDevice() {
       b.onclick = () => finish(d);
       if (likely) list.prepend(b); else list.appendChild(b);
     };
+    const say = t => { if (!done) $('#devState').textContent = t; };
     const scan = async () => {
-      $('#devState').textContent = 'Procurando scanners Bluetooth LE (10 s)…';
-      try { await Obd.scanStart({ ms: 10000 }); setTimeout(() => { if (!done) $('#devState').textContent = 'Busca terminada. Não achou? Confira se o scanner está encaixado e com a ignição ligada, e toque em Procurar de novo.'; }, 10000); }
-      catch (e) { $('#devState').textContent = e.message; }
+      found = 0;
+      $('#devLoc').hidden = !(st.needsLocation && !st.locationOn);
+      say('Procurando scanners Bluetooth…');
+      try { st = await Obd.status(); $('#devLoc').hidden = !(st.needsLocation && !st.locationOn); $('#devDiag').innerHTML = btDiag(st); await Obd.scanStart({ ms: 10000 }); }
+      catch (e) { say(e.message); }
     };
     list.innerHTML = '';
     const last = store.get('lastDev', null);
     if (last) add(Object.assign({}, last), 'último usado · ' + (last.type === 'spp' ? 'Bluetooth comum' : 'BLE'));
     try { const r = await Obd.bonded(); r.devices.filter(d => d.type === 'spp').forEach(d => add(d, 'pareado · Bluetooth comum')); } catch (_) {}
-    scanH = await Obd.addListener('bleDevice', d => add(d, 'Bluetooth LE'));
+    hs.push(await Obd.addListener('bleDevice', d => { found++; add(d, d.type === 'spp' ? 'Bluetooth comum' : 'Bluetooth LE'); }));
+    hs.push(await Obd.addListener('scanFailed', e => { log('er', 'Busca BLE falhou, código ' + e.code); say('A busca Bluetooth LE falhou neste aparelho (código ' + e.code + '). Tentando a busca comum…'); }));
+    hs.push(await Obd.addListener('scanPhase', () => say('Procurando também por Bluetooth comum…')));
+    hs.push(await Obd.addListener('scanDone', () => { log('in', 'Busca terminada: ' + found + ' aparelho(s).'); say(found ? 'Busca terminada. Toque no scanner. Se ele não está na lista, toque em Procurar de novo.' : 'Nenhum aparelho encontrado. Confira se o scanner está encaixado, com a ignição ligada, e se não está conectado no celular.'); }));
+    $('#devLocBtn').onclick = () => Obd.openLocation().catch(() => {});
     $('#devCancel').onclick = () => finish(null, Object.assign(new Error('Nenhum aparelho foi escolhido.'), { name: 'NotFoundError' }));
     $('#devRescan').onclick = scan;
     dlg.oncancel = e => { e.preventDefault(); $('#devCancel').click(); };
@@ -1622,7 +1669,7 @@ $('#btnConnect').onclick = async () => {
 $('#btnDisconnect').onclick = () => disconnect();
 function connErrorText(e, type) {
   const m = e.message || '';
-  if (NATIVE) return e.name === 'NotFoundError' ? 'Nenhum scanner foi escolhido.' : (e.message || 'Não foi possível conectar.');
+  if (NATIVE) return e.name === 'NotFoundError' ? 'Nenhum scanner foi escolhido.' : (e.message || 'Não foi possível conectar.') + (e.diag ? '<br><small>' + e.diag + '</small>' : '');
   if (e.name === 'NotFoundError') {
     if (/User cancelled|cancel/i.test(m) || type === 'serial') return type === 'ble'
       ? 'Nenhum aparelho foi escolhido. Se o scanner não apareceu na lista: confira se ele acende a luz quando encaixado, se o Bluetooth do aparelho está ligado e se o scanner <b>não</b> está conectado em outro celular ou notebook. Se ele pediu senha no pareamento, ele é Bluetooth comum, não BLE.'
@@ -2265,7 +2312,7 @@ async function shrinkImage(file, max) {
 /* --- recorte --- */
 async function srSegmenter() {
   return SR.seg ||= (async () => {
-    const base = new URL('showroom/recorte/', location.href).href, { InteractiveSegmenter } = await import(base + 'vision.js');
+    const base = new URL('showroom/recorte/', location.href).href, { InteractiveSegmenter } = await dynImport(base + 'vision.js');
     return InteractiveSegmenter.createFromOptions({ wasmLoaderPath: base + 'vision_wasm_internal.js', wasmBinaryPath: base + 'vision_wasm_internal.wasm' },
       { baseOptions: { modelAssetPath: base + 'magic_touch.tflite', delegate: 'CPU' }, outputConfidenceMasks: true, outputCategoryMask: false });
   })().catch(e => { SR.seg = null; throw e; });
@@ -2362,7 +2409,7 @@ async function srDraw(cv, src, o) {
 /* --- carro 3D (quando não há foto ou desenho) --- */
 const PAINTS = [['#3A4048', 'grafite'], ['#B9BFC6', 'prata'], ['#EEF0F2', 'branco'], ['#0D0F12', 'preto'], ['#A3101C', 'vermelho'], ['#173F7A', 'azul'], ['#6B5B4B', 'bege'], ['#1E4D38', 'verde'], ['#E2A712', 'amarelo'], ['#D9560F', 'laranja']];
 const paintCol = () => PAINTS[store.get('carPaint', 0) % PAINTS.length][0];
-const sr3dLib = () => SR.lib ||= import('./showroom/3d/carro3d.js').catch(e => { SR.lib = null; throw e; });
+const sr3dLib = () => SR.lib ||= dynImport('./showroom/3d/carro3d.js').catch(e => { SR.lib = null; throw e; });
 // fotos de versões antigas (recorte) voltam para o modelo 3D até a pessoa escolher de novo
 const sr3dOn = () => !SR.ph || (SR.ph.view ? SR.ph.view === '3d' : !SR.ph.full);
 function sr3dKind() { const c = getCar(), b = c ? c.body : 'hatch', n = c ? c.modelo : carName(); return b === 'SUV' ? 'suv' : ['sedan', 'perua', 'picape'].includes(b) ? b : /sedan/i.test(n) ? 'sedan' : 'hatch'; }
@@ -2410,7 +2457,8 @@ async function srPaint(fast) {
     if (job !== srJob) return; cv.width = t.width; cv.height = t.height; cv.getContext('2d').drawImage(t, 0, 0);
   } catch (e) { log('er', 'Showroom: ' + e.message); if (d3) { SR.no3d = true; renderShowCar(); } }
 }
-new ResizeObserver(() => { clearTimeout(SR.rz); SR.rz = setTimeout(srPaint, 120); }).observe($('#shStage'));
+const srResized = () => { clearTimeout(SR.rz); SR.rz = setTimeout(srPaint, 120); };
+if (window.ResizeObserver) new ResizeObserver(srResized).observe($('#shStage')); else window.addEventListener('resize', srResized);
 // guarda também a foto original, para ajustar depois; se não couber, guarda só o resultado
 function srStore(key, v) {
   try { localStorage.setItem('autoscan.' + key, JSON.stringify(v)); return true; } catch (_) {}
@@ -3762,7 +3810,7 @@ function drawCharts() {
   drawChart($('#ch1'), CH1); legend($('#lg1'), CH1);
   drawChart($('#ch2'), CH2, { zero: [-25, 25], band: [-10, 10, [-25, 25]] }); legend($('#lg2'), CH2);
 }
-$('#dashConnect').onclick = () => showTab('conn');
+$('#dashConnect').onclick = () => { showTab('conn'); if (NATIVE && !S.connected && !$('#btnConnect').disabled && $('#connType').value === 'native') $('#btnConnect').click(); };
 $('#dashPoll').onclick = () => $('#btnPoll').click();
 window.addEventListener('resize', () => drawCharts());
 
@@ -4387,6 +4435,7 @@ if (location.protocol === 'https:' && !NATIVE) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 log('in', 'AutoScan OBD ' + (NATIVE ? 'app Android ' : 'web ') + APP_VER + ' pronto. ' + ('serial' in navigator ? 'Porta serial disponível.' : 'Porta serial NÃO disponível neste navegador.') + (navigator.bluetooth ? ' Bluetooth LE disponível.' : ''));
+window.AUTOSCAN_OK = true;
 </script>
 </body>
 </html>
