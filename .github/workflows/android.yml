@@ -32,15 +32,10 @@ jobs:
         working-directory: app
         run: npm ci
 
-      - name: Copiar a página do AutoScan para dentro do app
+      - name: Montar a página do AutoScan para dentro do app (compatível com WebView antigo)
         working-directory: app
         run: |
-          mkdir -p www
-          cp ../index.html www/index.html
-          cp ../catalogo.json www/catalogo.json
-          cp ../obdb.json www/obdb.json
-          cp -r ../dtc www/dtc
-          cp -r ../showroom www/showroom
+          node montar-www.mjs
           npx cap sync android
 
       - name: Montar o APK

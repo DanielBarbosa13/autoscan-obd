@@ -16,8 +16,12 @@ import android.bluetooth.le.BluetoothLeScanner;
 import android.bluetooth.le.ScanCallback;
 import android.bluetooth.le.ScanResult;
 import android.bluetooth.le.ScanSettings;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.PackageManager;
+import android.location.LocationManager;
 import android.media.AudioAttributes;
 import android.media.AudioFocusRequest;
 import android.media.AudioManager;
@@ -28,7 +32,9 @@ import android.speech.tts.UtteranceProgressListener;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
+import androidx.core.location.LocationManagerCompat;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.PermissionState;
@@ -82,12 +88,6 @@ public class ObdPlugin extends Plugin {
     // quem espera o fim de uma conexão: uma chamada do JavaScript ou a reconexão nativa
     interface ConnCb { void ok(String link); void fail(String msg, String code); }
     private ConnCb pendingConnect;
-    private static ConnCb cbOf(PluginCall call) {
-        return new ConnCb() {
-            public void ok(String link) { JSObject r = new JSObject(); r.put("link", link); call.resolve(r); }
-            public void fail(String m, String code) { call.reject(m, code); }
-        };
-    }
     private volatile String lastAddr = null, lastType = "ble";
     private volatile boolean linkDown = false, needInit = false;
     private Thread reThread;
@@ -169,7 +169,35 @@ public class ObdPlugin extends Plugin {
     }
 
     /* ---------------- permissões ---------------- */
-    private String permAlias() { return Build.VERSION.SDK_INT >= 31 ? "bt" : "loc"; }
+    // Centrais multimídia baratas anunciam um Android mais novo do que o real. Por isso não basta olhar a versão:
+    // se a permissão nova não existe no sistema, pedir por ela é negado na hora, sem nenhum aviso na tela.
+    private Boolean newBtPerm;
+    private boolean usesNewBtPerm() {
+        if (newBtPerm == null) {
+            boolean ok = Build.VERSION.SDK_INT >= 31;
+            if (ok) try { getContext().getPackageManager().getPermissionInfo("android.permission.BLUETOOTH_SCAN", 0); } catch (Exception e) { ok = false; }
+            newBtPerm = ok;
+        }
+        return newBtPerm;
+    }
+    private String permAlias() { return usesNewBtPerm() ? "bt" : "loc"; }
+
+    private boolean locationOn() {
+        try {
+            LocationManager lm = (LocationManager) getContext().getSystemService(Context.LOCATION_SERVICE);
+            return lm != null && LocationManagerCompat.isLocationEnabled(lm);
+        } catch (Exception e) { return false; }
+    }
+
+    @PluginMethod
+    public void openLocation(PluginCall call) {
+        try {
+            Intent i = new Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+            call.resolve();
+        } catch (Exception e) { call.reject("Não consegui abrir as configurações de localização."); }
+    }
 
     @PluginMethod
     public void requestPerms(PluginCall call) {
@@ -180,14 +208,14 @@ public class ObdPlugin extends Plugin {
     @PermissionCallback
     private void permsCb(PluginCall call) {
         if (getPermissionState(permAlias()) != PermissionState.GRANTED) {
-            call.reject("Sem permissão de Bluetooth. Permita “Dispositivos próximos” para o AutoScan nas configurações do Android.", "NO_PERMISSION");
+            call.reject("Sem permissão de Bluetooth. Permita “" + (usesNewBtPerm() ? "Dispositivos próximos" : "Localização") + "” para o AutoScan nas configurações do Android.", "NO_PERMISSION");
             return;
         }
         askNotif(call);
     }
 
     private void askNotif(PluginCall call) {
-        if (Build.VERSION.SDK_INT >= 33 && getPermissionState("notif") != PermissionState.GRANTED) {
+        if (Build.VERSION.SDK_INT >= 33 && usesNewBtPerm() && getPermissionState("notif") != PermissionState.GRANTED) {
             requestPermissionForAlias("notif", call, "notifCb");
             return;
         }
@@ -203,6 +231,9 @@ public class ObdPlugin extends Plugin {
         r.put("hasBluetooth", adapter != null);
         r.put("enabled", adapter != null && adapter.isEnabled());
         r.put("permission", getPermissionState(permAlias()) == PermissionState.GRANTED);
+        r.put("ble", getContext().getPackageManager().hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE));
+        r.put("needsLocation", !usesNewBtPerm());
+        r.put("locationOn", locationOn());
         r.put("service", ObdService.isRunning());
         r.put("sdk", Build.VERSION.SDK_INT);
         r.put("model", Build.MANUFACTURER + " " + Build.MODEL);
@@ -247,9 +278,10 @@ public class ObdPlugin extends Plugin {
     public void scanStart(PluginCall call) {
         if (!ready(call)) return;
         scanStopInternal();
-        scanner = adapter.getBluetoothLeScanner();
-        if (scanner == null) { call.reject("Não consegui iniciar a busca BLE.", "SCAN"); return; }
+        final int gen = scanGen;
         final Map<String, Boolean> seen = new HashMap<>();
+        scanner = adapter.getBluetoothLeScanner();
+        if (scanner == null) { startClassic(seen, gen); call.resolve(); return; }
         scanCb = new ScanCallback() {
             @Override public void onScanResult(int type, ScanResult res) {
                 BluetoothDevice d = res.getDevice();
@@ -269,21 +301,75 @@ public class ObdPlugin extends Plugin {
             }
             @Override public void onScanFailed(int code) {
                 JSObject o = new JSObject(); o.put("code", code); notifyListeners("scanFailed", o);
+                main.post(() -> startClassic(seen, gen));
             }
         };
         ScanSettings st = new ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build();
-        scanner.startScan(null, st, scanCb);
+        try { scanner.startScan(null, st, scanCb); }
+        catch (Exception e) { startClassic(seen, gen); call.resolve(); return; }
         int ms = call.getInt("ms", 10000);
-        main.postDelayed(this::scanStopInternal, ms);
+        main.postDelayed(() -> startClassic(seen, gen), ms);
         call.resolve();
     }
 
     @PluginMethod
     public void scanStop(PluginCall call) { scanStopInternal(); call.resolve(); }
 
-    private void scanStopInternal() {
+    private int scanGen = 0; // cada busca tem um número: a parte atrasada de uma busca antiga não mexe na nova
+    private BroadcastReceiver discRx;
+
+    private void stopLe() {
         try { if (scanner != null && scanCb != null) scanner.stopScan(scanCb); } catch (Exception ignored) {}
         scanCb = null;
+    }
+
+    private void scanStopInternal() {
+        scanGen++;
+        stopLe();
+        if (discRx != null) {
+            try { getContext().unregisterReceiver(discRx); } catch (Exception ignored) {}
+            discRx = null;
+            try { adapter.cancelDiscovery(); } catch (Exception ignored) {}
+        }
+    }
+
+    /** Segunda parte da busca: Bluetooth comum. Acha scanners não pareados e serve de reserva quando a busca BLE falha. */
+    private void startClassic(Map<String, Boolean> seen, int gen) {
+        if (gen != scanGen || discRx != null) return;
+        stopLe();
+        discRx = new BroadcastReceiver() {
+            @SuppressWarnings("deprecation")
+            @Override public void onReceive(Context c, Intent i) {
+                if (gen != scanGen) return;
+                if (BluetoothAdapter.ACTION_DISCOVERY_FINISHED.equals(i.getAction())) { classicDone(gen); return; }
+                BluetoothDevice d = i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
+                if (d == null) return;
+                String name = d.getName() != null ? d.getName() : i.getStringExtra(BluetoothDevice.EXTRA_NAME);
+                if (name == null || name.isEmpty() || Boolean.TRUE.equals(seen.get(d.getAddress()))) return;
+                seen.put(d.getAddress(), true);
+                JSObject o = new JSObject();
+                o.put("name", name);
+                o.put("address", d.getAddress());
+                o.put("type", d.getType() == BluetoothDevice.DEVICE_TYPE_LE ? "ble" : "spp");
+                notifyListeners("bleDevice", o);
+            }
+        };
+        IntentFilter f = new IntentFilter(BluetoothDevice.ACTION_FOUND);
+        f.addAction(BluetoothAdapter.ACTION_DISCOVERY_FINISHED);
+        boolean ok = false;
+        try {
+            ContextCompat.registerReceiver(getContext(), discRx, f, ContextCompat.RECEIVER_EXPORTED);
+            ok = adapter.startDiscovery();
+        } catch (Exception ignored) {}
+        if (!ok) { classicDone(gen); return; }
+        notifyListeners("scanPhase", new JSObject());
+        main.postDelayed(() -> classicDone(gen), 15000); // alguns aparelhos nunca avisam que terminou
+    }
+
+    private void classicDone(int gen) {
+        if (gen != scanGen) return;
+        scanStopInternal();
+        notifyListeners("scanDone", new JSObject());
     }
 
     /* ---------------- conexão ---------------- */
@@ -299,7 +385,87 @@ public class ObdPlugin extends Plugin {
         BluetoothDevice dev;
         try { dev = adapter.getRemoteDevice(addr); } catch (Exception e) { call.reject("Endereço inválido."); return; }
         lastAddr = addr; lastType = type; linkDown = false;
-        if ("spp".equals(type)) connectSpp(dev, cbOf(call)); else connectBle(dev, cbOf(call));
+        // O tipo informado pelo Android nem sempre é o certo (aparelho pareado pode vir como "desconhecido"),
+        // então, se um caminho falha, tenta o outro. O BLE ganha uma segunda chance: a primeira falha é comum.
+        List<String> plan = new ArrayList<>();
+        if ("spp".equals(type)) { plan.add("spp"); if (hasBle() && dev.getType() != BluetoothDevice.DEVICE_TYPE_CLASSIC) plan.add("ble"); }
+        else { plan.add("ble"); plan.add("ble"); if (dev.getType() != BluetoothDevice.DEVICE_TYPE_LE) plan.add("spp"); }
+        tryPlan(call, dev, plan, 0, new java.util.LinkedHashMap<>(), ++connGen);
+    }
+
+    private int connGen = 0;
+    private boolean hasBle() { return getContext().getPackageManager().hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE); }
+
+    private void tryPlan(PluginCall call, BluetoothDevice dev, List<String> plan, int i, Map<String, String> errs, int gen) {
+        final String t = plan.get(i);
+        JSObject ph = new JSObject(); ph.put("type", t); ph.put("n", i + 1);
+        notifyListeners("connPhase", ph);
+        ConnCb cb = new ConnCb() {
+            public void ok(String link) {
+                lastType = t;
+                JSObject o = new JSObject(); o.put("link", link); o.put("type", t); call.resolve(o);
+            }
+            public void fail(String m, String code) {
+                errs.put(t, m);
+                int k = i + 1;
+                // sem resposta ou sem canal: repetir o mesmo caminho não adianta
+                if (!"CONNECT".equals(code)) while (k < plan.size() && plan.get(k).equals(t)) k++;
+                if (k >= plan.size() || closing || gen != connGen) {
+                    StringBuilder b = new StringBuilder();
+                    for (Map.Entry<String, String> e : errs.entrySet()) b.append(b.length() > 0 ? " " : "").append("spp".equals(e.getKey()) ? "[Bluetooth comum] " : "[Bluetooth LE] ").append(e.getValue());
+                    call.reject(b.toString(), code);
+                    return;
+                }
+                final int next = k;
+                main.postDelayed(() -> {
+                    if (closing || gen != connGen) { call.reject("Conexão cancelada.", "CANCEL"); return; }
+                    closeInternal();
+                    tryPlan(call, dev, plan, next, errs, gen);
+                }, 800);
+            }
+        };
+        if ("spp".equals(t)) connectSpp(dev, cb); else connectBle(dev, cb);
+    }
+
+    /** Scanner Bluetooth comum pede senha, e o Android de algumas centrais não mostra a janela: responde com as senhas de fábrica. */
+    private BroadcastReceiver pinHelper(BluetoothDevice dev, int[] attempt) {
+        BroadcastReceiver rx = new BroadcastReceiver() {
+            @SuppressWarnings("deprecation")
+            @Override public void onReceive(Context c, Intent i) {
+                BluetoothDevice d = i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
+                if (d == null || !d.getAddress().equals(dev.getAddress())) return;
+                if (i.getIntExtra(BluetoothDevice.EXTRA_PAIRING_VARIANT, -1) != BluetoothDevice.PAIRING_VARIANT_PIN) return;
+                try { d.setPin((attempt[0] == 0 ? "1234" : "0000").getBytes(StandardCharsets.UTF_8)); } catch (Exception ignored) {}
+            }
+        };
+        try { ContextCompat.registerReceiver(getContext(), rx, new IntentFilter(BluetoothDevice.ACTION_PAIRING_REQUEST), ContextCompat.RECEIVER_EXPORTED); return rx; }
+        catch (Exception e) { return null; }
+    }
+
+    /** Pareia antes de abrir o canal, tentando as senhas de fábrica 1234 e 0000. */
+    private void pairFirst(BluetoothDevice dev, int[] at) {
+        for (int k = 0; k < 2 && !closing && dev.getBondState() != BluetoothDevice.BOND_BONDED; k++) {
+            at[0] = k;
+            try { if (!dev.createBond()) return; } catch (Exception e) { return; }
+            long end = System.currentTimeMillis() + 15000;
+            boolean started = false;
+            while (System.currentTimeMillis() < end && !closing) {
+                int b = dev.getBondState();
+                if (b == BluetoothDevice.BOND_BONDED) break;
+                if (b == BluetoothDevice.BOND_BONDING) started = true; else if (started) break; // senha recusada
+                try { Thread.sleep(200); } catch (InterruptedException ignored) {}
+            }
+        }
+    }
+
+    /** O aparelho anuncia o serviço serial (SPP)? Ajuda a descobrir se foi escolhido o aparelho errado. */
+    private static String sppInfo(BluetoothDevice dev) {
+        try {
+            android.os.ParcelUuid[] u = dev.getUuids();
+            if (u == null || u.length == 0) return "não informado";
+            for (android.os.ParcelUuid x : u) if (SPP.equals(x.getUuid())) return "sim";
+            return "não";
+        } catch (Exception e) { return "não informado"; }
     }
 
     private void connectSpp(BluetoothDevice dev, ConnCb call) {
@@ -307,21 +473,30 @@ public class ObdPlugin extends Plugin {
             try { adapter.cancelDiscovery(); } catch (Exception ignored) {}
             BluetoothSocket s = null;
             Exception last = null;
-            for (int attempt = 0; attempt < 3 && s == null; attempt++) {
+            final int[] at = { 0 };
+            BroadcastReceiver pin = dev.getBondState() == BluetoothDevice.BOND_BONDED ? null : pinHelper(dev, at);
+            if (pin != null) pairFirst(dev, at);
+            final long t0 = System.currentTimeMillis();
+            StringBuilder why = new StringBuilder();
+            // 4 jeitos de abrir o canal: scanners e centrais baratas costumam aceitar só um deles
+            for (int attempt = 0; attempt < 4 && s == null && !closing && System.currentTimeMillis() - t0 < 40000; attempt++) {
+                if (attempt > 0) try { Thread.sleep(700); } catch (InterruptedException ignored) {} // o Bluetooth precisa de uma pausa para liberar o canal
                 BluetoothSocket t = null;
                 try {
                     if (attempt == 0) t = dev.createRfcommSocketToServiceRecord(SPP);
                     else if (attempt == 1) t = dev.createInsecureRfcommSocketToServiceRecord(SPP);
-                    else { Method m = dev.getClass().getMethod("createRfcommSocket", int.class); t = (BluetoothSocket) m.invoke(dev, 1); }
+                    else { Method m = dev.getClass().getMethod(attempt == 2 ? "createRfcommSocket" : "createInsecureRfcommSocket", int.class); t = (BluetoothSocket) m.invoke(dev, 1); }
                     t.connect();
                     s = t;
                 } catch (Exception e) {
                     last = e;
+                    why.append(attempt + 1).append(": ").append(e.getMessage()).append("; ");
                     try { if (t != null) t.close(); } catch (Exception ignored) {}
                 }
             }
+            if (pin != null) try { getContext().unregisterReceiver(pin); } catch (Exception ignored) {}
             if (s == null) {
-                call.fail("O scanner não aceitou a conexão. Confira se ele está encaixado, com a ignição ligada, e se não está conectado em outro aparelho." + (last != null ? " (" + last.getMessage() + ")" : ""), "CONNECT");
+                call.fail("O scanner não aceitou a conexão. Confira se ele está encaixado, com a ignição ligada, e se não está conectado em outro aparelho." + (last != null ? " (pareado: " + (dev.getBondState() == BluetoothDevice.BOND_BONDED ? "sim" : "não") + "; serviço serial: " + sppInfo(dev) + "; " + why + ")" : ""), "SPP");
                 return;
             }
             final BluetoothSocket sock = s;
