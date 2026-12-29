@@ -12,7 +12,7 @@ import postcss from 'postcss';
 const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '..'), www = join(here, 'www');
 const TARGET = 'chrome61';
 
-const js = code => esbuild.transformSync(code, { target: TARGET, charset: 'utf8', supported: { 'dynamic-import': true } }).code;
+const js = code => esbuild.transformSync(code, { target: TARGET, charset: 'utf8', supported: { 'dynamic-import': true, 'import-meta': true } }).code;
 
 /* ---------- CSS ---------- */
 // separa por vírgula ou espaço só fora dos parênteses
@@ -86,7 +86,7 @@ function css(code) {
         else if (/wrap/.test(get('flex-wrap') || '')) add('old-gap', [['margin', `0 ${cg} ${rg} 0`]], '>*');
         else {
           add('old-gap', [['margin-left', cg]], '>*+*');
-          add('old-gap', [['margin-right', cg]], '>svg:first-child:last-child'); // ícone seguido de texto solto
+          add('old-gap', [['margin-right', cg]], '>svg:first-child:last-child'); add('old-gap', [['margin-right', cg]], '>i:first-child:last-child'); // ícone seguido de texto solto
         }
       }
     } else if (/grid/.test(disp) && sels.some(s => flexGap.has(s))) add('old-gap', [['margin', '0']], '>*+*');
