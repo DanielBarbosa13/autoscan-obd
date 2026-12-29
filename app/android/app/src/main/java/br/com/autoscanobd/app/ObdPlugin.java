@@ -388,12 +388,13 @@ public class ObdPlugin extends Plugin {
         // O tipo informado pelo Android nem sempre é o certo (aparelho pareado pode vir como "desconhecido"),
         // então, se um caminho falha, tenta o outro. O BLE ganha uma segunda chance: a primeira falha é comum.
         List<String> plan = new ArrayList<>();
-        if ("spp".equals(type)) { plan.add("spp"); plan.add("ble"); plan.add("ble"); }
+        if ("spp".equals(type)) { plan.add("spp"); if (hasBle() && dev.getType() != BluetoothDevice.DEVICE_TYPE_CLASSIC) plan.add("ble"); }
         else { plan.add("ble"); plan.add("ble"); if (dev.getType() != BluetoothDevice.DEVICE_TYPE_LE) plan.add("spp"); }
         tryPlan(call, dev, plan, 0, new java.util.LinkedHashMap<>(), ++connGen);
     }
 
     private int connGen = 0;
+    private boolean hasBle() { return getContext().getPackageManager().hasSystemFeature(PackageManager.FEATURE_BLUETOOTH_LE); }
 
     private void tryPlan(PluginCall call, BluetoothDevice dev, List<String> plan, int i, Map<String, String> errs, int gen) {
         final String t = plan.get(i);
@@ -441,6 +442,32 @@ public class ObdPlugin extends Plugin {
         catch (Exception e) { return null; }
     }
 
+    /** Pareia antes de abrir o canal, tentando as senhas de fábrica 1234 e 0000. */
+    private void pairFirst(BluetoothDevice dev, int[] at) {
+        for (int k = 0; k < 2 && !closing && dev.getBondState() != BluetoothDevice.BOND_BONDED; k++) {
+            at[0] = k;
+            try { if (!dev.createBond()) return; } catch (Exception e) { return; }
+            long end = System.currentTimeMillis() + 15000;
+            boolean started = false;
+            while (System.currentTimeMillis() < end && !closing) {
+                int b = dev.getBondState();
+                if (b == BluetoothDevice.BOND_BONDED) break;
+                if (b == BluetoothDevice.BOND_BONDING) started = true; else if (started) break; // senha recusada
+                try { Thread.sleep(200); } catch (InterruptedException ignored) {}
+            }
+        }
+    }
+
+    /** O aparelho anuncia o serviço serial (SPP)? Ajuda a descobrir se foi escolhido o aparelho errado. */
+    private static String sppInfo(BluetoothDevice dev) {
+        try {
+            android.os.ParcelUuid[] u = dev.getUuids();
+            if (u == null || u.length == 0) return "não informado";
+            for (android.os.ParcelUuid x : u) if (SPP.equals(x.getUuid())) return "sim";
+            return "não";
+        } catch (Exception e) { return "não informado"; }
+    }
+
     private void connectSpp(BluetoothDevice dev, ConnCb call) {
         new Thread(() -> {
             try { adapter.cancelDiscovery(); } catch (Exception ignored) {}
@@ -448,23 +475,28 @@ public class ObdPlugin extends Plugin {
             Exception last = null;
             final int[] at = { 0 };
             BroadcastReceiver pin = dev.getBondState() == BluetoothDevice.BOND_BONDED ? null : pinHelper(dev, at);
-            for (int attempt = 0; attempt < 3 && s == null; attempt++) {
-                at[0] = attempt;
+            if (pin != null) pairFirst(dev, at);
+            final long t0 = System.currentTimeMillis();
+            StringBuilder why = new StringBuilder();
+            // 4 jeitos de abrir o canal: scanners e centrais baratas costumam aceitar só um deles
+            for (int attempt = 0; attempt < 4 && s == null && !closing && System.currentTimeMillis() - t0 < 40000; attempt++) {
+                if (attempt > 0) try { Thread.sleep(700); } catch (InterruptedException ignored) {} // o Bluetooth precisa de uma pausa para liberar o canal
                 BluetoothSocket t = null;
                 try {
                     if (attempt == 0) t = dev.createRfcommSocketToServiceRecord(SPP);
                     else if (attempt == 1) t = dev.createInsecureRfcommSocketToServiceRecord(SPP);
-                    else { Method m = dev.getClass().getMethod("createRfcommSocket", int.class); t = (BluetoothSocket) m.invoke(dev, 1); }
+                    else { Method m = dev.getClass().getMethod(attempt == 2 ? "createRfcommSocket" : "createInsecureRfcommSocket", int.class); t = (BluetoothSocket) m.invoke(dev, 1); }
                     t.connect();
                     s = t;
                 } catch (Exception e) {
                     last = e;
+                    why.append(attempt + 1).append(": ").append(e.getMessage()).append("; ");
                     try { if (t != null) t.close(); } catch (Exception ignored) {}
                 }
             }
             if (pin != null) try { getContext().unregisterReceiver(pin); } catch (Exception ignored) {}
             if (s == null) {
-                call.fail("O scanner não aceitou a conexão. Confira se ele está encaixado, com a ignição ligada, e se não está conectado em outro aparelho." + (last != null ? " (" + last.getMessage() + ")" : ""), "CONNECT");
+                call.fail("O scanner não aceitou a conexão. Confira se ele está encaixado, com a ignição ligada, e se não está conectado em outro aparelho." + (last != null ? " (pareado: " + (dev.getBondState() == BluetoothDevice.BOND_BONDED ? "sim" : "não") + "; serviço serial: " + sppInfo(dev) + "; " + why + ")" : ""), "SPP");
                 return;
             }
             final BluetoothSocket sock = s;
