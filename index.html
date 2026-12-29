@@ -1064,7 +1064,7 @@ const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hex2 = n => n.toString(16).toUpperCase().padStart(2, '0');
 const SPP = '00001101-0000-1000-8000-00805f9b34fb';
-const APP_VER = '0.17.1';
+const APP_VER = '0.17.2';
 document.getElementById('footVer').textContent = APP_VER;
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 // import() escondido do analisador: WebView anterior ao 63 recusa o arquivo inteiro se vir a palavra
@@ -1182,12 +1182,19 @@ class NativeTransport {
       for (let i = 0; i < 12 && !st.enabled; i++) { await sleep(1000); st = await Obd.status(); }
       if (!st.enabled) fail('O Android diz que o Bluetooth está desligado. Ligue em Configurações e toque em Conectar de novo. Se ele já aparece ligado numa central multimídia, o Bluetooth dela pode ser um módulo separado, que os aplicativos não conseguem usar.', 'BtOff');
     }
-    this.dev = await pickDevice(st);
+    this.dev = await pickDevice(st); this.diag = btDiag(st);
     return this._connect();
   }
   async _connect() {
     await this._listen();
-    const r = await Obd.connect({ address: this.dev.address, type: this.dev.type });
+    const nm = this.dev.name + ' (' + (this.dev.type === 'spp' ? 'Bluetooth comum' : 'Bluetooth LE') + ')';
+    log('in', 'Conectando em ' + nm + '…');
+    const h = await Obd.addListener('connPhase', e => { if (!S.connected) setConn('busy', e.n > 1 ? 'Tentando ' + (e.type === 'spp' ? 'Bluetooth comum…' : 'Bluetooth LE…') : 'Conectando…'); });
+    let r;
+    try { r = await Obd.connect({ address: this.dev.address, type: this.dev.type }); }
+    catch (e) { throw Object.assign(new Error(e.message), { name: 'ConnFail', diag: 'Aparelho escolhido: ' + nm.replace(/</g, '&lt;') + (this.diag ? ' · ' + this.diag : '') }); }
+    finally { h.remove(); }
+    if (r.type) this.dev.type = r.type; // guarda o caminho que funcionou
     store.set('lastDev', this.dev);
     this.closing = false;
     return r.link;
@@ -1211,7 +1218,7 @@ function btDiag(st) {
 // Lista de scanners: pareados (Bluetooth comum) + busca BLE
 function pickDevice(st = {}) {
   return new Promise(async (resolve, reject) => {
-    const dlg = $('#devDlg'), list = $('#devList'), seen = new Set();
+    const dlg = $('#devDlg'), list = $('#devList'), seen = new Map();
     let done = false, hs = [], found = 0;
     const finish = async (dev, err) => {
       if (done) return; done = true;
@@ -1220,8 +1227,11 @@ function pickDevice(st = {}) {
       dev ? resolve(dev) : reject(err);
     };
     const add = (d, where) => {
-      if (seen.has(d.address)) return; seen.add(d.address);
-      const b = document.createElement('button');
+      const was = seen.get(d.address);
+      // o mesmo aparelho pode estar pareado como "comum" e aparecer na busca LE: vale o LE, que foi visto agora
+      if (was && !(was.d.type === 'spp' && d.type === 'ble')) return;
+      if (was) { was.b.remove(); if (/sem nome/.test(d.name)) d.name = was.d.name; }
+      const b = document.createElement('button'); seen.set(d.address, { d, b });
       const likely = /obd|elm|v-?link|vgate|icar|konnwei|scan|car|ble/i.test(d.name);
       b.innerHTML = `<span>${d.name.replace(/</g, '&lt;')}<small>${where}${d.rssi ? ' · sinal ' + d.rssi + ' dBm' : ''}</small></span>${likely ? '<span class="tag">scanner?</span>' : ''}`;
       b.onclick = () => finish(d);
