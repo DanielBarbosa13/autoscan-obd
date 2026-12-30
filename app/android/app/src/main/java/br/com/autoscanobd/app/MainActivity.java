@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.OnBackPressedCallback;
+import androidx.activity.SystemBarStyle;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -13,7 +14,8 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(ObdPlugin.class);
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
+        SystemBarStyle bar = SystemBarStyle.dark(0xFF0A0A0A); // ícones claros sobre barra escura, igual ao app
+        EdgeToEdge.enable(this, bar, bar);
         keepWebViewAwake();
         // Voltar não fecha o app enquanto ele lê o carro: só manda para o fundo.
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
