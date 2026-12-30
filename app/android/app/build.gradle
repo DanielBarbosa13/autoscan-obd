@@ -13,14 +13,22 @@ android {
     defaultConfig {
         applicationId "br.com.autoscanobd.app"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode((System.getenv("GITHUB_RUN_NUMBER") ?: "1") as Integer)
-        versionName "0.17.5"
+        // minutos desde 1970: sempre cresce, seja qual for o workflow ou o branch que montou o APK
+        versionCode((System.currentTimeMillis().intdiv(60000L)) as Integer)
+        versionName "0.18.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
+    }
+    // Duas versões do MESMO código: tudo em src/main (e no index.html) entra nas duas.
+    // Só a tela inicial da multimídia fica em src/central.
+    flavorDimensions = ["aparelho"]
+    productFlavors {
+        celular { dimension "aparelho" }
+        central { dimension "aparelho"; versionNameSuffix "-central" }
     }
     signingConfigs {
         // Chave de TESTE fixa (sem segredo, igual à chave de depuração do Android):

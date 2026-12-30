@@ -649,6 +649,7 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
         <button class="btn sec" id="btnDisconnect" disabled>Desconectar</button>
       </div>
       <p class="muted small web-only" style="margin-top:14px">No Bluetooth comum a velocidade é ignorada, pode deixar 38400. Ela só importa em cabo USB.</p>
+      <label class="app-only" style="margin-top:14px"><input type="checkbox" id="autoConn"> Conectar sozinho no último scanner ao abrir o app</label>
       <p class="muted small app-only" id="lastDevInfo" style="margin-top:14px"></p>
     </div>
     <div class="card">
@@ -1065,7 +1066,7 @@ const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hex2 = n => n.toString(16).toUpperCase().padStart(2, '0');
 const SPP = '00001101-0000-1000-8000-00805f9b34fb';
-const APP_VER = '0.17.5';
+const APP_VER = '0.18.0';
 document.getElementById('footVer').textContent = APP_VER;
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 // import() escondido do analisador: WebView anterior ao 63 recusa o arquivo inteiro se vir a palavra
@@ -1183,7 +1184,7 @@ class NativeTransport {
       for (let i = 0; i < 12 && !st.enabled; i++) { await sleep(1000); st = await Obd.status(); }
       if (!st.enabled) fail('O Android diz que o Bluetooth está desligado. Ligue em Configurações e toque em Conectar de novo. Se ele já aparece ligado numa central multimídia, o Bluetooth dela pode ser um módulo separado, que os aplicativos não conseguem usar.', 'BtOff');
     }
-    this.dev = await pickDevice(st); this.diag = btDiag(st);
+    this.dev = S.autoDev || await pickDevice(st); this.diag = btDiag(st);
     return this._connect();
   }
   async _connect() {
@@ -1703,7 +1704,7 @@ $('#btnConnect').onclick = async () => {
     await disconnect(true);
   }
 };
-$('#btnDisconnect').onclick = () => disconnect();
+$('#btnDisconnect').onclick = () => { S.userOff = true; disconnect(); };
 function connErrorText(e, type) {
   const m = e.message || '';
   if (NATIVE) return e.name === 'NotFoundError' ? 'Nenhum scanner foi escolhido.' : (e.message || 'Não foi possível conectar.') + (e.diag ? '<br><small>' + e.diag + '</small>' : '');
@@ -4605,6 +4606,20 @@ if (location.protocol === 'https:' && !NATIVE) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 log('in', 'AutoScan OBD ' + (NATIVE ? 'app Android ' : 'web ') + APP_VER + ' pronto. ' + ('serial' in navigator ? 'Porta serial disponível.' : 'Porta serial NÃO disponível neste navegador.') + (navigator.bluetooth ? ' Bluetooth LE disponível.' : ''));
+/* Conectar sozinho: de fábrica ligado na versão da multimídia e desligado no celular */
+async function autoConnect() {
+  const last = store.get('lastDev', null);
+  if (!last || S.connected || S.userOff || S.autoDev || $('#connChip').classList.contains('busy')) return;
+  S.autoDev = last; $('#connType').value = 'native';
+  log('in', 'Conectando sozinho no último scanner: ' + last.name);
+  try { await $('#btnConnect').onclick(); } finally { S.autoDev = null; }
+}
+if (NATIVE) Obd.status().then(st => {
+  const on = () => store.get('autoConn', !!st.central), box = $('#autoConn');
+  box.checked = on(); box.onchange = () => store.set('autoConn', box.checked);
+  if (on()) autoConnect();
+  Obd.addListener('appForeground', () => { if (on()) autoConnect(); });
+}).catch(() => {});
 window.AUTOSCAN_OK = true;
 </script>
 </body>

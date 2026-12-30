@@ -99,8 +99,27 @@ public class ObdPlugin extends Plugin {
 
     private volatile boolean closing = false;
 
+    /* ---------------- leitura ao vivo para a tela inicial da central ---------------- */
+    static volatile ObdPlugin cur;
+    static final class Live { boolean on, waiting, down; Double rpm, spd, temp, volt; }
+
+    static Live live() {
+        Live l = new Live();
+        ObdPlugin p = cur;
+        l.on = p != null && ObdService.isRunning();
+        if (!l.on) return l;
+        l.down = p.linkDown;
+        l.waiting = p.bg && p.bgWaiting;
+        if (l.down || l.waiting) return l;
+        long now = System.currentTimeMillis();
+        l.rpm = p.bgFresh("0C", now, 6000); l.spd = p.bgFresh("0D", now, 6000);
+        l.temp = p.bgFresh("05", now, 15000); l.volt = p.bgFresh("42", now, 15000);
+        return l;
+    }
+
     @Override
     public void load() {
+        cur = this;
         BluetoothManager bm = (BluetoothManager) getContext().getSystemService(Context.BLUETOOTH_SERVICE);
         adapter = bm != null ? bm.getAdapter() : null;
         ttsInit();
@@ -235,6 +254,7 @@ public class ObdPlugin extends Plugin {
         r.put("needsLocation", !usesNewBtPerm());
         r.put("locationOn", locationOn());
         r.put("service", ObdService.isRunning());
+        r.put("central", getContext().getResources().getBoolean(R.bool.central));
         r.put("sdk", Build.VERSION.SDK_INT);
         r.put("model", Build.MANUFACTURER + " " + Build.MODEL);
         r.put("android", Build.VERSION.RELEASE);
@@ -683,7 +703,7 @@ public class ObdPlugin extends Plugin {
     private final StringBuilder bgBuf = new StringBuilder();
     private Thread bgThread;
     private JSObject bgCfg = null;
-    private final Map<String, double[]> bgVals = new HashMap<>();   // id -> {valor, hora}
+    private final Map<String, double[]> bgVals = new java.util.concurrent.ConcurrentHashMap<>();   // id -> {valor, hora}
     private final List<double[]> bgSamples = new ArrayList<>();       // {hora, índice do id, valor}
     private final List<String> bgIds = new ArrayList<>();
     private double tKm, tRawL, tSecs, tIdle, tCut, tMaxRpm; private long tLast;
@@ -1063,6 +1083,7 @@ public class ObdPlugin extends Plugin {
 
     @Override
     protected void handleOnDestroy() {
+        if (cur == this) cur = null;
         closing = true;
         bg = false;
         scanStopInternal();

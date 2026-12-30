@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <bool name="central">true</bool>
+    <!-- tema do próprio Android, sem biblioteca: a tela inicial precisa abrir na hora -->
+    <style name="Central" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@drawable/central_fundo</item>
+        <item name="android:colorAccent">#1FC7AE</item>
+        <item name="android:colorPrimary">#111214</item>
+        <item name="android:statusBarColor">#0A0A0A</item>
+        <item name="android:navigationBarColor">#0A0A0A</item>
+        <item name="android:windowAnimationStyle">@null</item>
+    </style>
+</resources>
