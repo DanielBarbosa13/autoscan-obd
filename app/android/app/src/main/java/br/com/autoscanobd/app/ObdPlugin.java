@@ -903,14 +903,14 @@ public class ObdPlugin extends Plugin {
                 // a cada 3 tentativas reinicia o adaptador (alguns travam ou reiniciam na partida do motor)
                 if (++waitTries % 3 == 0) bgReinit();
                 // tempo longo: no protocolo automático o adaptador pode levar ~10 s procurando o carro
-                String r = bgCmd("0100", 12000);
-                if (r != null && bgFind(r, "4100") != null) { bgWaiting = false; bgFails = 0; waitTries = 0; deadRounds = 0; }
+                String r = bgCmd(m22() ? "22000C" : "0100", 12000);
+                if (r != null && bgFind(r, m22() ? "62000C" : "4100") != null) { bgWaiting = false; bgFails = 0; waitTries = 0; deadRounds = 0; }
                 else { if (t0 - lastNotif > 5000) { bgNotify(t0); lastNotif = t0; } sleepBg(4000); continue; }
             }
             int okRound = 0;
             for (String pid : pids) {
                 if (!bg) break;
-                String r = bgCmd("01" + pid, 2000);
+                String r = bgCmd(req(pid), 2000);
                 long now = System.currentTimeMillis();
                 if (r == null) {
                     if (++bgFails >= 5) {
@@ -921,7 +921,7 @@ public class ObdPlugin extends Plugin {
                     continue;
                 }
                 bgFails = 0;
-                Double v = bgDecode(pid, bgFind(r, "41" + pid));
+                Double v = bgDecode(pid, bgFind(r, rsp(pid)));
                 if (v != null) { bgPut(pid, v, now); bgReads++; okRound++; }
             }
             // rodada inteira sem nenhum sensor (NO DATA, CAN ERROR…): carro desligado
@@ -946,8 +946,8 @@ public class ObdPlugin extends Plugin {
                 bgAl.tick(now, bgFresh("05", now, 10000), bgFresh("0C", now), bgFresh("0D", now), bgFresh("42", now, 15000),
                         bgFresh("06", now, 15000), bgFresh("07", now, 15000), bgFresh("2F", now, 60000), bgFresh("11", now), alOut);
                 if (milOk && bgAl.on() && loops % 30 == 1) {
-                    String mr = bgCmd("0101", 2000);
-                    int[] d = mr == null ? null : bgFind(mr, "4101");
+                    String mr = bgCmd(req("01"), 2000);
+                    int[] d = mr == null ? null : bgFind(mr, rsp("01"));
                     if (d != null && d.length > 0) bgAl.mil(now, (d[0] & 0x80) != 0, d[0] & 0x7f, alOut);
                 }
             }
@@ -958,11 +958,19 @@ public class ObdPlugin extends Plugin {
         }
     }
 
+    // Carros que recusam o serviço 01 (Fords nacionais antigos): os mesmos sensores saem pelo serviço 22 (0105 vira 220005)
+    private boolean m22() { return bgCfg != null && bgCfg.optBoolean("m22", false); }
+    private String req(String pid) { return (m22() ? "2200" : "01") + pid; }
+    private String rsp(String pid) { return (m22() ? "6200" : "41") + pid; }
+
     private void bgReinit() {
         bgCmd("ATZ", 6000);
         sleepBg(500);
         String sp = bgCfg != null ? bgCfg.optString("sp", "ATSP0") : "ATSP0";
         for (String c : new String[] { "ATE0", "ATL0", "ATS0", "ATH0", "ATAT1", sp }) { if (!bg || linkDown) return; bgCmd(c, 2500); }
+        // comandos extras do carro (endereço direto da central), definidos pela tela
+        JSONArray init = bgCfg != null ? bgCfg.optJSONArray("init") : null;
+        if (init != null) for (int i = 0; i < init.length(); i++) { if (!bg || linkDown) return; bgCmd(init.optString(i), 2500); }
     }
 
     private void sleepBg(long ms) {

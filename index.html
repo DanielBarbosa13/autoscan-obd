@@ -1065,7 +1065,7 @@ const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hex2 = n => n.toString(16).toUpperCase().padStart(2, '0');
 const SPP = '00001101-0000-1000-8000-00805f9b34fb';
-const APP_VER = '0.17.4';
+const APP_VER = '0.17.5';
 document.getElementById('footVer').textContent = APP_VER;
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 // import() escondido do analisador: WebView anterior ao 63 recusa o arquivo inteiro se vir a palavra
@@ -1353,6 +1353,7 @@ const ERR_HELP = {
   'LV RESET': 'O adaptador reiniciou por tensão baixa. A bateria pode estar fraca ou o motor de partida foi acionado.',
   'ACT ALERT': 'O adaptador ficou sem atividade e entrou em modo de espera.',
   '?': 'O adaptador não entendeu o comando. Clones baratos às vezes não implementam todos os comandos.',
+  'RECUSADO': 'A central do carro respondeu, mas recusou o pedido padrão do OBD2. O scanner e o protocolo estão certos: é o carro que só entende os pedidos próprios da fábrica (comum em Fords nacionais de antes de 2008).',
   'SEM RESPOSTA': 'O adaptador ficou em silêncio. Pode ser mau contato ou Bluetooth fraco.'
 };
 const explain = code => ERR_HELP[code] || '';
@@ -1364,6 +1365,8 @@ function obdError(lines) {
     if (u === '?') return '?';
     for (const e of OBD_ERRORS) if (u.includes(e)) return e;
   }
+  // 7F + serviço + motivo = a central ouviu e recusou (só conta se nenhuma outra linha trouxe dados)
+  if (lines.every(l => /^7F[0-9A-F]{4}(00|AA|55)*$/i.test(l.replace(/\s/g, '')))) return 'RECUSADO';
   return null;
 }
 function cleanRaw(raw, cmd) {
@@ -1386,6 +1389,13 @@ function findData(lines, prefix, skip = 0) {
   return null;
 }
 
+// mapa de sensores no formato do OBD2: 32 bits, e o último avisa que existe o bloco seguinte
+function pidBitmap(base, set) {
+  let m = 0;
+  for (const p of set) { const i = parseInt(p, 16) - base; if (i >= 1 && i < 32) m |= 1 << (32 - i); else if (i > 32) m |= 1; }
+  return (m >>> 0).toString(16).toUpperCase().padStart(8, '0');
+}
+
 class ELM {
   constructor(tr) {
     this.tr = tr; this.buf = ''; this.pending = null; this.chain = Promise.resolve();
@@ -1398,7 +1408,22 @@ class ELM {
     const raw = this.buf.slice(0, i); this.buf = this.buf.slice(i + 1);
     if (this.pending) { const p = this.pending; this.pending = null; clearTimeout(p.timer); p.resolve(raw); }
   }
+  // Carros que recusam o serviço 01: o pedido sai como leitura de fábrica (22 00xx) e a resposta volta
+  // no formato 41xx, então o resto do aplicativo não precisa saber da diferença.
   send(cmd, timeout = 3000) {
+    const m = S.m22 && cmd.match(/^01([0-9A-F]{2})$/);
+    return m ? this._f22(m[1], timeout) : this._raw(cmd, timeout);
+  }
+  async _f22(pid, timeout) {
+    if (parseInt(pid, 16) % 32 === 0) {
+      if (pid === '00') { const l = await this._raw('22000C', timeout); if (!findData(l, '62000C')) return l; }
+      return ['41' + pid + pidBitmap(parseInt(pid, 16), S.m22)];
+    }
+    if (!S.m22.has(pid)) return ['NO DATA'];
+    const l = await this._raw('2200' + pid, timeout), d = findData(l, '6200' + pid);
+    return d ? ['41' + pid + d.map(hex2).join('')] : l;
+  }
+  _raw(cmd, timeout = 3000) {
     let t0 = 0;
     const run = () => new Promise((resolve, reject) => {
       this.buf = ''; t0 = performance.now(); STATS.cmds++;
@@ -1658,6 +1683,7 @@ $('#btnConnect').onclick = async () => {
   S.sim = type === 'sim';
   $('#simBadge').style.display = S.sim ? 'inline-block' : 'none';
   S.linkDown = false; S.reconnecting = false; S.gen = (S.gen || 0) + 1;
+  S.m22 = null; S.carInit = []; S.probes = [];
   S.tr = type === 'native' ? new NativeTransport() : type === 'serial' ? new SerialTransport(+$('#baud').value) : type === 'ble' ? new BleTransport() : new SimTransport();
   setConn('busy', 'Conectando…');
   try {
@@ -1736,12 +1762,63 @@ function onLost(e) {
 // O carro parou de responder (normalmente: ignição desligada). A conexão continua; testamos de tempos em tempos.
 // Reinicia o adaptador: alguns ELM327 travam ou reiniciam na partida (queda de tensão) e só voltam com ATZ.
 const spCmd = () => { const p = store.get('lastProto', ''); return /^[1-9A-C]$/.test(p) ? 'ATSP' + p : 'ATSP0'; };
-async function elmReinit() {
+// auto = true procura em todos os protocolos, sem usar o memorizado (que pode ser de outro carro)
+async function elmReinit(auto) {
   const E = S.elm; if (!E) return;
   log('in', 'Reiniciando o adaptador para procurar o carro de novo…');
   try { await E.send('ATZ', 6000); } catch (_) {}
   await sleep(500);
-  for (const c of ['ATE0', 'ATL0', 'ATS0', 'ATH0', 'ATAT1', spCmd()]) { if (S.linkDown) return; try { await E.send(c, 2500); } catch (_) {} }
+  for (const c of ['ATE0', 'ATL0', 'ATS0', 'ATH0', 'ATAT1', auto ? 'ATSP0' : spCmd(), ...(S.carInit || [])]) { if (S.linkDown) return; try { await E.send(c, 2500); } catch (_) {} }
+}
+// Troca o protocolo e confere o OK. Alguns clones mandam restos da resposta anterior depois do ">",
+// e sem esta conferência o teste seguinte lê a resposta errada.
+async function setProto(n) {
+  for (let i = 0; i < 3; i++) {
+    if (S.linkDown || !S.connected) return false;
+    try { const r = await S.elm.send('ATSP' + n, 2500); if (r.length === 1 && /^OK$/i.test(r[0])) return true; } catch (_) {}
+    await sleep(800);
+  }
+  return false;
+}
+/* ---- Carro que responde 7F0110: a central existe, mas recusa o serviço 01 ----
+   Fords nacionais da época (EcoSport 1.6 2006: tópico "Torque doesn't work with Ecosport 1.6 8v 2006" no fórum do Torque)
+   aceitam os mesmos sensores pelo serviço 22, no endereço 7E0: 0105 vira 220005. Só leitura. */
+async function adaptRefused() {
+  const E = S.elm, out = new Set(); S.m22 = null; S.carInit = [];
+  let pn = ''; try { pn = ((await E.send('ATDPN', 2500))[0] || '').toUpperCase().replace(/^A(?=.)/, ''); } catch (_) {}
+  if (!['6', '8'].includes(pn)) return out;
+  setConn('busy', 'O carro respondeu. Procurando como ler…');
+  msg('A central do carro respondeu, mas recusou o pedido padrão. Testando a leitura de fábrica, leva até 30 segundos.', '');
+  log('in', 'A central respondeu e recusou o pedido padrão (0100). Testando o endereço direto 7E0 e o serviço 22…');
+  const init = ['ATST96', 'ATSH7E0'];
+  for (const c of init) try { await E.send(c, 2500); } catch (_) {}
+  const ask = async c => { if (S.linkDown || !S.connected) return []; try { return await E._raw(c, 3000); } catch (_) { return []; } };
+  // algumas centrais só recusam o pedido geral (7DF) e aceitam o direto
+  if (findData(await ask('0100'), '4100')) { S.carInit = init; return readSupported(8000); }
+  let alive = false;
+  for (const p of ['0C', '05', '0D']) if (findData(await ask('2200' + p), '6200' + p)) { alive = true; break; }
+  if (alive) {
+    for (const p of ['01', ...PID_ORDER]) {
+      if (S.linkDown || !S.connected) return new Set();
+      const d = findData(await ask('2200' + p), '6200' + p);
+      // só entra o sensor com o tamanho esperado: tamanho diferente é outro dado, e a conta sairia errada
+      if (d && d.length === (p === '01' ? 4 : PIDS[p].b)) out.add(p);
+      else if (d) log('in', `2200${p}: resposta com ${d.length} byte(s), fora do esperado. Sensor ignorado.`);
+    }
+  }
+  if (out.has('0C')) {
+    S.carInit = init; S.m22 = out;
+    log('in', `Leitura de fábrica (serviço 22) funcionou: ${out.size} sensores.`);
+    return new Set(out);
+  }
+  try { await E.send('ATSH7DF', 2500); } catch (_) {}
+  return new Set();
+}
+function showRefused() {
+  setConn('busy', 'Carro recusou a leitura');
+  msg('<b>O scanner conversou com a central do carro, mas ela recusou todas as formas de leitura que o AutoScan conhece.</b> Não é problema de encaixe nem de Bluetooth. Vá na aba <b>Teste</b>, rode o teste e envie o relatório: ele agora mostra o que a central respondeu.', 'err');
+  $('#pollInfo').textContent = 'A central recusou a leitura.';
+  renderMetrics(); setEnabled();
 }
 async function waitForCar(fromInit) {
   if (S.waiting || !S.connected) return;
@@ -1758,13 +1835,21 @@ async function waitForCar(fromInit) {
     await sleep(4000);
     if (!S.waiting || !S.connected) break;
     if (S.bgNative) { tries = 0; continue; }
+    if (C.running) continue; // não reinicia o adaptador no meio do teste de compatibilidade
     tries++;
-    if (tries % 3 === 0) await elmReinit();
+    if (tries % 3 === 0) { S.reinit = true; try { await elmReinit(!S.supported.size && !S.m22 && tries % 2 === 0); } finally { S.reinit = false; } }
     if (!S.waiting || !S.connected || S.bgNative) continue;
     if (S.linkDown) break;
     try {
       // tempo longo: com protocolo automático o adaptador pode levar até ~10 s procurando o carro
       const r = await S.elm.send('0100', 12000);
+      if (obdError(r) === 'RECUSADO' && !S.m22 && !S.supported.size) {
+        S.waiting = false; S.lastProbe = 'RECUSADO';
+        S.supported = await adaptRefused();
+        if (S.linkDown || !S.connected) return;
+        if (S.supported.size) await finishDetect(); else showRefused();
+        return;
+      }
       if (!obdError(r) && findData(r, '4100')) {
         S.waiting = false; S.fails = 0; S.deadRounds = 0;
         log('in', 'O carro voltou a responder.');
@@ -1830,7 +1915,7 @@ async function initElm() {
       throw new Error('o adaptador não respondeu. Confira se escolheu a porta/aparelho certo, se a ignição está ligada e, no cabo USB, tente outra velocidade.');
     }
   }
-  for (const c of ['ATE0', 'ATL0', 'ATS0', 'ATH0', 'ATAT1', spCmd()]) {
+  for (const c of ['ATE0', 'ATL0', 'ATS0', 'ATH0', 'ATAT1', spCmd(), ...(S.carInit || [])]) {
     if (S.linkDown) return;
     try { await E.send(c, 2500); } catch (e) { log('er', c + ' não confirmou – seguindo assim mesmo'); }
   }
@@ -1841,28 +1926,36 @@ async function initElm() {
 
   setConn('busy', 'Procurando protocolo do carro…');
   log('in', 'Consultando sensores suportados (pode levar até 15 s na primeira vez)');
-  S.protoTried = ['automático'];
-  S.supported = await readSupported(spCmd() === 'ATSP0' ? 15000 : 8000);
+  const memo = spCmd() !== 'ATSP0';
+  S.protoTried = [memo ? 'memorizado (' + spCmd().slice(4) + ')' : 'automático']; S.probes = [];
+  S.supported = await readSupported(memo ? 8000 : 15000);
   if (S.linkDown || !S.connected) return;
-  if (!S.supported.size && !S.sim && spCmd() !== 'ATSP0') {
+  if (!S.supported.size && !S.sim && !S.m22 && S.lastProbe !== 'RECUSADO' && memo) {
     // o protocolo memorizado não respondeu: volta para a busca automática
-    try { await E.send('ATSP0', 2500); } catch (_) {}
+    await setProto('0'); S.protoTried.push('automático');
     S.supported = await readSupported();
     if (S.linkDown || !S.connected) return;
   }
-  if (!S.supported.size && !S.sim) {
+  if (!S.supported.size && !S.sim && !S.m22 && S.lastProbe !== 'RECUSADO') {
     // a busca automática falhou: testa os protocolos um por um (carros mais antigos ou centrais lentas)
     const first = S.lastProbe;
     for (const [n, name] of PROTOS) {
       if (!S.connected || S.linkDown) return;
       setConn('busy', `Testando protocolo ${name}…`);
       msg(`A busca automática não achou o carro (${first || 'sem resposta'}). Testando os protocolos um por um: <b>${name}</b>. Pode levar até 2 minutos.`, '');
+      if (!await setProto(n)) { S.probes.push(name + ': o adaptador não aceitou este protocolo'); continue; }
       S.protoTried.push(name);
-      try { await E.send('ATSP' + n, 2500); } catch (_) {}
-      S.supported = await readSupported(n >= '6' ? 6000 : 9000);
+      S.supported = await readSupported(n >= '6' ? 6000 : 12000);
+      if (S.lastProbe === 'RECUSADO') break; // achou a central: não adianta trocar de protocolo
       if (S.supported.size) { log('in', 'Protocolo encontrado: ' + name); break; }
+      if (n < '6') await sleep(800); // deixa passar os restos da resposta lenta
     }
-    if (!S.supported.size) { try { await E.send('ATSP0', 2500); } catch (_) {} }
+    if (!S.supported.size && S.lastProbe !== 'RECUSADO') await setProto('0');
+  }
+  if (!S.supported.size && !S.sim && !S.m22 && S.lastProbe === 'RECUSADO') {
+    S.supported = await adaptRefused();
+    if (S.linkDown || !S.connected) return;
+    if (!S.supported.size) { S.lastProbe = 'RECUSADO'; showRefused(); return; }
   }
   if (!S.supported.size) {
     setConn('busy', 'Adaptador ok, carro sem resposta');
@@ -1884,6 +1977,7 @@ async function finishDetect() {
   try { const r = await E.send('ATDPN', 2500); S.protoNum = (r[0] || '').toUpperCase(); } catch (_) {}
   // memoriza o protocolo: na próxima ligação o adaptador acha o carro na hora, sem a busca automática
   { const m = S.protoNum.match(/^A?([1-9A-C])$/); if (m && !S.sim) store.set('lastProto', m[1]); }
+  if (S.m22) S.protocol += ' · leitura de fábrica (serviço 22)';
   $('#iProto').textContent = S.protocol || '—';
   const known = [...S.supported].filter(p => PIDS[p]).length;
   $('#iPids').textContent = `${S.supported.size} no total, ${known} exibidos no painel`;
@@ -1906,9 +2000,9 @@ async function readSupported(firstTimeout = 15000) {
   for (let base = 0; base <= 0xC0; base += 0x20) {
     const pid = hex2(base);
     let lines;
-    try { lines = await S.elm.send('01' + pid, base === 0 ? firstTimeout : 4000); } catch (e) { if (base === 0) S.lastProbe = 'SEM RESPOSTA'; break; }
+    try { lines = await S.elm.send('01' + pid, base === 0 ? firstTimeout : 4000); } catch (e) { if (base === 0) { S.lastProbe = 'SEM RESPOSTA'; (S.probes ||= []).push((S.protoTried || []).slice(-1)[0] + ': sem resposta'); } break; }
     const er = obdError(lines);
-    if (base === 0) S.lastProbe = er || '';
+    if (base === 0) { S.lastProbe = er || ''; (S.probes ||= []).push((S.protoTried || []).slice(-1)[0] + ': ' + (lines.join(' | ') || '(vazio)').slice(0, 80)); if (S.probes.length > 30) S.probes.shift(); }
     if (er) break;
     let found = false;
     for (const l of lines) {
@@ -2146,7 +2240,7 @@ async function fabHeader(c) {
   const rax = c.rax || (parseInt(c.hdr, 16) + 8).toString(16).toUpperCase();
   await S.elm.send('ATSH' + c.hdr, 1500); await S.elm.send('ATCRA' + rax, 1500);
 }
-async function fabRestore() { try { await S.elm.send('ATSH7DF', 1500); await S.elm.send('ATCRA', 1500); await S.elm.send('ATAR', 1500); } catch (_) {} }
+async function fabRestore() { try { await S.elm.send((S.carInit || []).find(c => /^ATSH/.test(c)) || 'ATSH7DF', 1500); await S.elm.send('ATCRA', 1500); await S.elm.send('ATAR', 1500); } catch (_) {} }
 async function fabRead(c) {
   try {
     const lines = await S.elm.send(cmdStr(c), 1500);
@@ -3257,7 +3351,7 @@ function alStateIn(x, fired) {
 }
 function bgCfg() {
   return { pids: [...BG_PIDS, ...(S.recording ? BG_REC_PIDS : [])].filter(p => !S.supported.size || S.supported.has(p)), rec: !!S.recording, disp: CFG.disp, ve: CFG.ve, apl: airPerLiter(), k: CFG.k,
-    trip: !!T.active, tripKm: T.km || 0, tripL: T.rawL || 0, alerts: { ...AL }, alState: alStateOut(), mil: S.supported.has('01'), waiting: !!(S.waiting || S.reconnecting), sp: spCmd() };
+    trip: !!T.active, tripKm: T.km || 0, tripL: T.rawL || 0, alerts: { ...AL }, alState: alStateOut(), mil: S.supported.has('01'), waiting: !!(S.waiting || S.reconnecting), sp: S.supported.size || S.m22 ? spCmd() : 'ATSP0', init: S.carInit || [], m22: !!S.m22 };
 }
 // O Android congela o JavaScript quando o app sai da tela: passamos a leitura para o código nativo.
 async function bgHandOff() {
@@ -3323,6 +3417,22 @@ const CF = ['cBrand', 'cModel', 'cYear', 'cEngine', 'cFuel', 'cGear', 'cScanner'
 (function () { const f = store.get('compatForm', {}); for (const id of CF) if (f[id] != null) $('#' + id).value = f[id]; })();
 CF.forEach(id => $('#' + id).addEventListener('input', () => { const f = {}; CF.forEach(k => f[k] = $('#' + k).value.trim()); store.set('compatForm', f); compatPreview(); }));
 const nameOf = p => PIDS[p] ? PIDS[p].n : 'PID ' + p;
+// Central que recusa o padrão: anota as respostas cruas a pedidos só de leitura, para descobrir como ler o resto (falhas, principalmente).
+// Não pede o chassi nem o bloco 2100, que traz o chassi.
+async function probeEcu() {
+  const send = async (c, to) => { try { return { l: await S.elm._raw(c, to) }; } catch (_) { return { l: [] }; } }; // sem a tradução do serviço 22
+  const out = [], q = async (c, note) => { if (!S.connected) return; const r = await send(c, 3000); out.push(c + (note ? ' (' + note + ')' : '') + ': ' + (r.l.join(' | ') || 'sem resposta').slice(0, 160)); };
+  try {
+    await send('ATH1', 2000);
+    await send('ATSH7DF', 2000); await q('0100', 'geral');
+    await send('ATSH7E0', 2000); await q('0100', 'direto 7E0');
+    for (const [c, n] of [['22000C', 'rotação'], ['220005', 'temperatura'], ['220200', 'quantidade de falhas'], ['0101', ''], ['03', 'falhas'], ['07', 'pendentes'], ['1800FF00', 'falhas KWP'], ['13', 'falhas Ford'], ['1902FF', 'falhas UDS'], ['0900', '']]) {
+      if (S.m22 && c === '0101') { await q('220001', 'luz de injeção'); continue; }
+      await q(c, n);
+    }
+  } finally { await send('ATH0', 2000); await send((S.carInit || []).find(c => /^ATSH/.test(c)) || 'ATSH7DF', 2000); }
+  return out;
+}
 async function compatRun() {
   if (!S.connected || C.running) return;
   C.running = true;
@@ -3332,11 +3442,12 @@ async function compatRun() {
   const R = { when: new Date(), sim: S.sim, items: [], pids: {}, modes: {} };
   const prog = (i, n, t) => { $('#compatProg i').style.width = Math.round(i / n * 100) + '%'; $('#compatInfo').textContent = t; };
   const send = async (c, to = 3000) => { const t0 = performance.now(); try { const l = await S.elm.send(c, to); return { l, ms: performance.now() - t0, er: obdError(l) }; } catch (e) { return { l: [], ms: performance.now() - t0, er: 'SEM RESPOSTA' }; } };
+  while (S.reinit && S.connected) await sleep(200);
   try {
     prog(0, 10, 'Lendo o adaptador…');
     R.adapter = S.adapter;
     const a1 = await send('AT@1', 2000); R.adapterDesc = a1.er || /^OK$/i.test(a1.l.join('')) ? '' : a1.l.join(' ');
-    const dp = await send('ATDP', 2000); R.protocol = dp.er ? (S.protocol || '') : (dp.l[0] || '').replace(/^AUTO,\s*/i, '');
+    const dp = await send('ATDP', 2000); R.protocol = dp.er ? (S.protocol || '') : (dp.l[0] || '').replace(/^AUTO,\s*/i, '') + (S.m22 ? ' · leitura de fábrica (serviço 22)' : '');
     const dpn = await send('ATDPN', 2000); R.protoNum = dpn.er ? S.protoNum : (dpn.l[0] || '');
     R.volt = S.values.RV ? S.values.RV.v : null;
     R.supported = [...S.supported].sort();
@@ -3373,13 +3484,14 @@ async function compatRun() {
       const m9 = await send('0900', 3000); R.modes.m9 = !m9.er && !!findData(m9.l, '4900');
       const m6 = await send('0600', 3000); R.modes.m6 = !m6.er && !!findData(m6.l, '4600');
     }
+    if (S.connected && !S.sim && (S.m22 || S.lastProbe === 'RECUSADO')) { prog(8.5, 10, 'Perguntando à central o que ela aceita…'); R.raw = await probeEcu(); }
     prog(9, 10, 'Conferindo a tensão…');
     const rv = await send('ATRV', 2000); const mv = (rv.l[0] || '').match(/(\d+[.,]\d+)/); if (mv) R.volt = parseFloat(mv[1].replace(',', '.'));
     if (R.carOk && S.supported.has('42')) { const e = await send('0142'); const d = e.er ? null : findData(e.l, '4142'); if (d && d.length >= 2) R.ecuVolt = (256 * d[0] + d[1]) / 1000; }
     prog(10, 10, 'Teste concluído.');
   } finally {
     R.stats = Object.assign({}, STATS, { errs: Object.assign({}, STATS.errs) });
-    R.protoTried = S.protoTried || [];
+    R.protoTried = S.protoTried || []; R.probes = (S.probes || []).slice(); R.lastProbe = S.lastProbe;
     C.res = R; C.running = false;
     compatRender(); compatPreview(); setEnabled();
     setTimeout(() => { $('#compatProg').style.display = 'none'; }, 800);
@@ -3390,7 +3502,9 @@ function compatChecks(R) {
   const out = [];
   const add = (st, t, d = '') => out.push({ st, t, d });
   add('ok', 'Adaptador respondeu', R.adapter + (R.adapterDesc ? ' · ' + R.adapterDesc : ''));
-  if (!R.carOk) { add('bad', 'A central do carro não respondeu', (explain(S.lastProbe) || 'Sem resposta em nenhum protocolo testado.') + ' Protocolos testados: ' + (R.protoTried.join(', ') || '—') + '.'); return out; }
+  if (R.volt > 15.5 && !R.ecuVolt) add('warn', `Tensão alta no scanner: ${fmtNum(R.volt, 1)} V`, 'Scanners baratos costumam errar essa medida. Confira com um multímetro na bateria: com o motor ligado, o normal é de 13,5 a 14,8 V.');
+  if (!R.carOk && R.lastProbe === 'RECUSADO') { add('bad', 'A central respondeu, mas recusou a leitura', explain('RECUSADO')); return out; }
+  if (!R.carOk) { add('bad', 'A central do carro não respondeu', ((R.lastProbe !== 'NO DATA' && explain(R.lastProbe)) || 'Sem resposta em nenhum protocolo testado.') + ' Protocolos testados: ' + (R.protoTried.join(', ') || '—') + '.'); return out; }
   add('ok', 'Comunicação com o carro', R.protocol || 'protocolo não informado');
   const tested = Object.keys(R.pids), okP = tested.filter(p => R.pids[p].ok);
   add(okP.length === tested.length ? 'ok' : okP.length >= tested.length * 0.7 ? 'warn' : 'bad', `Sensores: ${okP.length} de ${tested.length} responderam`, tested.filter(p => !R.pids[p].ok).map(p => nameOf(p) + ' (' + R.pids[p].er + ')').join(', '));
@@ -3399,12 +3513,12 @@ function compatChecks(R) {
   const hasAir = (R.pids['0B'] && R.pids['0B'].ok) || (R.pids['10'] && R.pids['10'].ok);
   add(hasAir ? 'ok' : 'warn', 'Cálculo de consumo', hasAir ? (R.pids['10'] && R.pids['10'].ok ? 'Pelo sensor MAF (mais preciso).' : 'Pela pressão do coletor (MAP). Informe a cilindrada na aba Viagem.') : 'O carro não informa MAP nem MAF: a aba Viagem não consegue estimar o consumo.');
   const dtcOk = R.modes.stored !== null && R.modes.stored !== undefined;
-  add(dtcOk ? 'ok' : 'bad', 'Leitura de códigos de falha', dtcOk ? `${R.modes.stored.length} armazenado(s), ${R.modes.pending ? R.modes.pending.length : '?'} pendente(s)` + (R.modes.perm === null ? ' · permanentes não suportados' : '') : 'A central não respondeu ao pedido de falhas.');
+  add(dtcOk ? 'ok' : 'bad', 'Leitura de códigos de falha', dtcOk ? `${R.modes.stored.length} armazenado(s), ${R.modes.pending ? R.modes.pending.length : '?'} pendente(s)` + (R.modes.perm === null ? ' · permanentes não suportados' : '') : 'A central não respondeu ou recusou o pedido de falhas.');
   add(R.modes.status ? 'ok' : 'warn', 'Luz de injeção e prontidão', R.modes.status ? `Luz ${R.mil ? 'ACESA' : 'apagada'}, ${R.ready.filter(m => m.s === 'incompleto').length} monitor(es) incompleto(s)` : 'Não informado.');
   add(R.vin ? 'ok' : 'na', 'Chassi (VIN)', R.vin ? 'Lido' : 'Este carro não informa o chassi pela tomada OBD (comum em carros nacionais).');
   if (R.speed) { const rps = 1000 / R.speed.avg; add(R.speed.ok < R.speed.n ? 'warn' : rps >= 5 ? 'ok' : 'warn', `Velocidade: ${fmtNum(rps, 1)} leituras por segundo`, rps < 5 ? 'Lento: o adaptador ou a central demoram para responder. Funciona, mas o painel atualiza devagar.' : R.speed.ok < R.speed.n ? `${R.speed.n - R.speed.ok} de ${R.speed.n} leituras falharam.` : 'Bom.'); }
-  const st = R.stats, bad = st.timeouts + Object.entries(st.errs).filter(([k]) => k !== 'NO DATA').reduce((a, [, v]) => a + v, 0);
-  add(bad === 0 ? 'ok' : bad / Math.max(1, st.cmds) < 0.05 ? 'warn' : 'bad', 'Estabilidade da conexão', `${st.cmds} comandos, ${st.timeouts} sem resposta, ${bad - st.timeouts} com erro` + (bad ? ' · ' + Object.entries(st.errs).filter(([k]) => k !== 'NO DATA').map(([k, v]) => `${k} ×${v}`).join(', ') : ''));
+  const st = R.stats, bad = st.timeouts + Object.entries(st.errs).filter(([k]) => k !== 'NO DATA' && k !== 'RECUSADO').reduce((a, [, v]) => a + v, 0);
+  add(bad === 0 ? 'ok' : bad / Math.max(1, st.cmds) < 0.05 ? 'warn' : 'bad', 'Estabilidade da conexão', `${st.cmds} comandos, ${st.timeouts} sem resposta, ${bad - st.timeouts} com erro` + (bad ? ' · ' + Object.entries(st.errs).filter(([k]) => k !== 'NO DATA' && k !== 'RECUSADO').map(([k, v]) => `${k} ×${v}`).join(', ') : ''));
   if (R.volt && R.ecuVolt && Math.abs(R.volt - R.ecuVolt) > 1) add('warn', 'Tensão do adaptador diferente da central', `Adaptador ${fmtNum(R.volt, 1)} V × central ${fmtNum(R.ecuVolt, 1)} V. Vale a da central.`);
   return out;
 }
@@ -3422,19 +3536,21 @@ function compatRender() {
 function compatText() {
   const R = C.res, E = C.env || envInfo(), f = {}; CF.forEach(k => f[k] = $('#' + k).value.trim());
   const L = [];
-  L.push('AUTOSCAN OBD - RELATÓRIO DE COMPATIBILIDADE', 'Versão do app: web ' + APP_VER, 'Data: ' + new Date().toLocaleString('pt-BR'));
+  L.push('AUTOSCAN OBD - RELATÓRIO DE COMPATIBILIDADE', 'Versão do app: ' + (NATIVE ? 'Android ' : 'web ') + APP_VER, 'Data: ' + new Date().toLocaleString('pt-BR'));
   if (S.sim || (R && R.sim)) L.push('*** TESTE NO SIMULADOR - DADOS FICTÍCIOS ***');
   L.push('', '== CARRO ==', `Marca/modelo: ${f.cBrand || '?'} ${f.cModel || '?'}`, `Ano: ${f.cYear || '?'} · Motor: ${f.cEngine || '?'} · Combustível: ${f.cFuel || '?'} · Câmbio: ${f.cGear || '?'}`);
   if (R && R.vin) L.push('Chassi (11 primeiros): ' + R.vin.slice(0, 11) + '******');
   L.push('', '== SCANNER E APARELHO ==', 'Scanner informado: ' + (f.cScanner || '?'), 'Adaptador: ' + (S.adapter || (R && R.adapter) || 'não conectou') + (R && R.adapterDesc ? ' · ' + R.adapterDesc : ''));
-  L.push('Conexão: ' + ({ serial: 'Bluetooth comum / USB', ble: 'Bluetooth LE', sim: 'Simulador' }[S.connType || $('#connType').value] || '?') + (S.link ? ' · ' + S.link : ''));
-  L.push(`Aparelho: ${E.os}${E.model ? ' (' + E.model + ')' : ''} · Navegador: ${E.br} ${E.ver}${E.app ? ' · instalado como app' : ''}`, `Bluetooth LE no navegador: ${E.ble ? 'sim' : 'NÃO'} · Porta serial: ${E.serial ? 'sim' : 'não'} · Endereço: ${E.https ? 'https' : location.protocol}`);
+  L.push('Conexão: ' + ({ serial: 'Bluetooth comum / USB', ble: 'Bluetooth LE', sim: 'Simulador', native: /comum|SPP/i.test(S.link || '') ? 'Bluetooth comum' : 'Bluetooth (app)' }[S.connType || $('#connType').value] || '?') + (S.link ? ' · ' + S.link : ''));
+  L.push(`Aparelho: ${E.os}${E.model ? ' (' + E.model + ')' : ''} · Navegador: ${E.br} ${E.ver}${E.app ? ' · instalado como app' : ''}`, ...(NATIVE ? [] : [`Bluetooth LE no navegador: ${E.ble ? 'sim' : 'NÃO'} · Porta serial: ${E.serial ? 'sim' : 'não'} · Endereço: ${E.https ? 'https' : location.protocol}`]));
   L.push('', '== RESULTADO INFORMADO PELO USUÁRIO ==', f.cResult || '(não informado)', f.cNotes || '');
   if (R) {
     const list = compatChecks(R);
     L.push('', '== TESTE AUTOMÁTICO ==', 'Compatibilidade: ' + compatGrade(list)[0], 'Feito em: ' + R.when.toLocaleString('pt-BR'));
     list.forEach(x => L.push(`[${{ ok: 'OK', warn: '!!', bad: 'XX', na: '--' }[x.st]}] ${x.t}${x.d ? ' - ' + x.d : ''}`));
     L.push('', 'Protocolo: ' + (R.protocol || '-') + ' (' + (R.protoNum || '-') + ')', 'Protocolos tentados: ' + (R.protoTried.join(', ') || '-'));
+    if (R.probes && R.probes.length && !R.carOk || R.raw) L.push('', 'O que cada tentativa respondeu:', ...R.probes.map(x => '  ' + x));
+    if (R.raw) L.push('', 'Respostas cruas da central:', ...R.raw.map(x => '  ' + x), '');
     L.push('Tensão: adaptador ' + (R.volt ? fmtNum(R.volt, 1) + ' V' : '-') + ' · central ' + (R.ecuVolt ? fmtNum(R.ecuVolt, 2) + ' V' : '-'));
     L.push('PIDs suportados (' + R.supported.length + '): ' + R.supported.join(' '));
     L.push('', 'Sensores:');
