@@ -26,6 +26,10 @@ public class HomeLiveTest {
         ((Map<String, double[]>) field("bgVals").get(p)).put(id, new double[] { v, System.currentTimeMillis() + 20000 });
     }
 
+    private static void live(ObdPlugin p) throws Exception {
+        put(p, "0C", 2150); put(p, "0D", 62); put(p, "05", 91); put(p, "42", 14.1); put(p, "06", 2.3); put(p, "07", 1.6);
+    }
+
     private static String texts(View v) {
         if (v instanceof TextView) return ((TextView) v).getText() + "\n";
         StringBuilder b = new StringBuilder();
@@ -40,7 +44,12 @@ public class HomeLiveTest {
         ObdPlugin[] p = new ObdPlugin[1];
         in.runOnMainSync(() -> p[0] = new ObdPlugin());
         field("bg").setBoolean(p[0], true);
-        put(p[0], "0C", 2150); put(p[0], "0D", 62); put(p[0], "05", 91); put(p[0], "42", 14.1);
+        live(p[0]);
+        c.getSharedPreferences("central", Context.MODE_PRIVATE).edit().clear().putString("carName", "Toyota Etios 2015").putInt("eth", 62).commit();
+        ObdPlugin.homeAlert(c, "voltLow", "warn", "Bateria não está carregando", "Atenção: bateria em 12,4 volts com o motor ligado.");
+        ObdPlugin.homeAlert(c, "tempWarn", "warn", "Motor esquentando", "Atenção: temperatura do motor em 106 graus, acima do normal.");
+        ObdPlugin.homeAlert(c, "tempWarn", "warn", "Motor esquentando", "Atenção: temperatura do motor em 107 graus, acima do normal.");
+        ObdPlugin.homeFaults(c, 1, true, "P0136"); ObdPlugin.homeFaults(c, 1, true, null); // a contagem igual não apaga o código já lido
         // 20 km que a tela já tinha somado + 3,4 km do leitor nativo, com 2 litros no total
         field("bgCfg").set(p[0], new com.getcapacitor.JSObject().put("dayKm", 20.0).put("dayL", 1.5).put("k", 1.0));
         field("tKm").setDouble(p[0], 3.4); field("tRawL").setDouble(p[0], 0.5);
@@ -49,10 +58,15 @@ public class HomeLiveTest {
         String t = texts(a.getWindow().getDecorView());
         assertTrue(t, t.contains("Conectar OBD2")); // sem o serviço ligado não mostra número velho
         in.runOnMainSync(() -> ObdService.start(a, "teste", "teste"));
-        Thread.sleep(4000);
-        t = texts(a.getWindow().getDecorView());
+        for (int i = 0; i < 20; i++) { // valores sempre frescos: em máquina lenta a tela pode demorar a abrir
+            live(p[0]); Thread.sleep(1500);
+            t = texts(a.getWindow().getDecorView());
+            if (t.contains("Lendo o carro") && t.contains("\n2150\n") && t.contains("Mistura normal")) break;
+        }
         assertTrue(t, t.contains("Lendo o carro") && t.contains("\n62\n") && t.contains("\n91\n") && t.contains("\n14,1\n") && t.contains("\n2150\n") && t.contains("\n23,4\n") && t.contains("\n11,7\n"));
-        Thread.sleep(8000); // tempo para a captura de tela feita de fora
+        assertTrue(t, t.contains("Toyota Etios 2015") && t.contains("Mistura normal\n+4% · etanol 62%") && t.contains("Motor esquentando\nagora · mais 1") && t.contains("1 falha\nP0136"));
+        int seg = Integer.parseInt(InstrumentationRegistry.getArguments().getString("segura", "8"));
+        for (int i = 0; i < seg; i++) { live(p[0]); Thread.sleep(1000); } // tempo para a captura de tela feita de fora
         field("linkDown").setBoolean(p[0], true);
         Thread.sleep(1500);
         t = texts(a.getWindow().getDecorView());

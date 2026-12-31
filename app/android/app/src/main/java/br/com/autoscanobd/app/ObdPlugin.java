@@ -19,6 +19,7 @@ import android.bluetooth.le.ScanSettings;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.location.LocationManager;
@@ -101,7 +102,7 @@ public class ObdPlugin extends Plugin {
 
     /* ---------------- leitura ao vivo para a tela inicial da central ---------------- */
     static volatile ObdPlugin cur;
-    static final class Live { boolean on, waiting, down; Double rpm, spd, temp, volt, km, kml; }
+    static final class Live { boolean on, waiting, down; Double rpm, spd, temp, volt, km, kml, mix; }
 
     static Live live() {
         Live l = new Live();
@@ -120,6 +121,8 @@ public class ObdPlugin extends Plugin {
         long now = System.currentTimeMillis();
         l.rpm = p.bgFresh("0C", now, 6000); l.spd = p.bgFresh("0D", now, 6000);
         l.temp = p.bgFresh("05", now, 15000); l.volt = p.bgFresh("42", now, 15000);
+        Double st = p.bgFresh("06", now, 15000), lt = p.bgFresh("07", now, 15000);
+        if (st != null && lt != null) l.mix = st + lt; // correção total da mistura, em %
         return l;
     }
 
@@ -299,6 +302,42 @@ public class ObdPlugin extends Plugin {
                     .putString("carKind", "").putBoolean("carCut", call.getBoolean("cut", true)).apply();
             call.resolve();
         } catch (Exception e) { call.reject("Não consegui guardar a imagem do carro: " + e.getMessage()); }
+    }
+
+    private static SharedPreferences home(Context c) { return c.getSharedPreferences("central", Context.MODE_PRIVATE); }
+
+    /** Alerta que subiu: fica na tela inicial da central até ser dispensado. O mesmo alerta não ocupa dois lugares. */
+    static synchronized void homeAlert(Context c, String id, String lvl, String title, String text) {
+        if (!c.getResources().getBoolean(R.bool.central)) return;
+        try {
+            JSONArray old = new JSONArray(home(c).getString("alerts", "[]")), out = new JSONArray(); int n = 1;
+            for (int i = 0; i < old.length(); i++) if (id.equals(old.getJSONObject(i).optString("id"))) n += old.getJSONObject(i).optInt("n", 1);
+            out.put(new JSONObject().put("id", id).put("lvl", lvl).put("title", title).put("text", text).put("t", System.currentTimeMillis()).put("n", n));
+            for (int i = 0; i < old.length() && out.length() < 12; i++) if (!id.equals(old.getJSONObject(i).optString("id"))) out.put(old.getJSONObject(i));
+            home(c).edit().putString("alerts", out.toString()).apply();
+        } catch (Exception ignored) {}
+    }
+
+    /** Falhas da central do carro. codes = null quando só a quantidade é conhecida. */
+    static synchronized void homeFaults(Context c, int n, boolean mil, String codes) {
+        if (!c.getResources().getBoolean(R.bool.central)) return;
+        SharedPreferences p = home(c); SharedPreferences.Editor e = p.edit().putInt("dtcN", n).putBoolean("dtcMil", mil);
+        if (codes != null) e.putString("dtcCodes", codes); else if (n != p.getInt("dtcN", -1)) e.remove("dtcCodes");
+        e.apply();
+    }
+
+    /** Dados do Painel que a tela inicial mostra: nome do carro, etanol no tanque, falhas e alertas. */
+    @PluginMethod
+    public void homeInfo(PluginCall call) {
+        Context c = getContext(); JSObject d = call.getData();
+        if (d.has("name")) {
+            String n = d.optString("name"); SharedPreferences p = home(c); SharedPreferences.Editor e = p.edit().putString("carName", n).putInt("eth", d.optInt("eth", 0));
+            if (p.contains("carName") && !n.equals(p.getString("carName", ""))) e.remove("dtcN").remove("dtcMil").remove("dtcCodes").remove("alerts"); // outro carro
+            e.apply();
+        }
+        if (d.has("faults")) homeFaults(c, d.optInt("faults"), d.optBoolean("mil"), d.has("codes") ? d.optString("codes") : null);
+        if (d.has("alert")) homeAlert(c, d.optString("alert"), d.optString("lvl"), d.optString("title"), d.optString("text"));
+        call.resolve();
     }
 
     @PluginMethod
@@ -948,6 +987,7 @@ public class ObdPlugin extends Plugin {
         AlertEngine.Out alOut = (id, lvl, title, text) -> {
             if (voice) main.post(() -> speak(text));
             ObdService.alert(getContext(), id, lvl, title, text);
+            homeAlert(getContext(), id, lvl, title, text);
         };
         long lastNotif = 0; int loops = 0, waitTries = 0, deadRounds = 0;
         try { Thread.sleep(300); } catch (InterruptedException ignored) {}
@@ -1008,7 +1048,7 @@ public class ObdPlugin extends Plugin {
                 if (milOk && bgAl.on() && loops % 30 == 1) {
                     String mr = bgCmd(req("01"), 2000);
                     int[] d = mr == null ? null : bgFind(mr, rsp("01"));
-                    if (d != null && d.length > 0) bgAl.mil(now, (d[0] & 0x80) != 0, d[0] & 0x7f, alOut);
+                    if (d != null && d.length > 0) { bgAl.mil(now, (d[0] & 0x80) != 0, d[0] & 0x7f, alOut); homeFaults(getContext(), d[0] & 0x7f, (d[0] & 0x80) != 0, null); }
                 }
             }
             loops++;

@@ -39,7 +39,7 @@ final class MapaView extends View {
     private static final long KEEP = 7 * 86400000L, DISK = 60L << 20;
 
     private final File dir; private final String agent, url; private final float dp;
-    private final ExecutorService net = Executors.newFixedThreadPool(2);
+    private final ExecutorService net = Executors.newFixedThreadPool(2, MapaView::quiet);
     private final LruCache<String, Bitmap> tiles = new LruCache<>(20); // 128 KB cada
     private final Set<String> asked = new HashSet<>(); private final Map<String, Long> failed = new HashMap<>();
     private final Paint img = new Paint(Paint.FILTER_BITMAP_FLAG), p = new Paint(Paint.ANTI_ALIAS_FLAG); private final Path arrow = new Path();
@@ -52,6 +52,9 @@ final class MapaView extends View {
         net.execute(this::prune);
         arrow.moveTo(0, -11 * dp); arrow.lineTo(8 * dp, 9 * dp); arrow.lineTo(0, 5 * dp); arrow.lineTo(-8 * dp, 9 * dp); arrow.close();
     }
+
+    /** Trabalho pesado sempre atrás da tela e do OBD: a central tem processador fraco. */
+    static Thread quiet(Runnable r) { return new Thread(() -> { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND); r.run(); }, "central-img"); }
 
     void close() { net.shutdownNow(); }
     boolean placed() { return placed; }
@@ -141,10 +144,11 @@ final class MapaView extends View {
         int w = src.getWidth(), h = src.getHeight(); int[] q = new int[w * h]; src.getPixels(q, 0, w, 0, 0, w, h); src.recycle();
         for (int i = 0; i < q.length; i++) {
             int r = q[i] >> 16 & 255, g = q[i] >> 8 & 255, b = q[i] & 255, l = (r * 77 + g * 150 + b * 29) >> 8;
-            float warm = Math.min(1, Math.max(0, (r - b - 18) / 60f)) * Math.min(1, Math.max(0, (l - 140) / 40f)), v = TONE[l] + warm * 62, k = .22f * (1 - warm); // avenidas são coloridas no original
-            q[i] = 0xFF000000 | cl(v * .94f + (r - l) * k) << 16 | cl(v + (g - l) * k) << 8 | cl(v * 1.08f + (b - l) * k);
+            int warm = l <= 140 || r - b <= 18 ? 0 : Math.min(256, (r - b - 18) * 256 / 60) * Math.min(256, (l - 140) * 256 / 40) >> 8; // avenidas são coloridas no original
+            int v = TONE[l] + (warm * 62 >> 8), k = 56 * (256 - warm) >> 8;
+            q[i] = 0xFF000000 | cl((v * 241 + (r - l) * k) >> 8) << 16 | cl(v + ((g - l) * k >> 8)) << 8 | cl((v * 276 + (b - l) * k) >> 8);
         }
         return Bitmap.createBitmap(q, w, h, Bitmap.Config.RGB_565);
     }
-    private static int cl(float v) { return v < 0 ? 0 : v > 255 ? 255 : (int) v; }
+    private static int cl(int v) { return v < 0 ? 0 : v > 255 ? 255 : v; }
 }

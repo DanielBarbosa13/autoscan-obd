@@ -69,13 +69,15 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 /**
  * Tela inicial da multimídia. Feita só com telas nativas do Android, sem WebView nem biblioteca,
  * porque fica sempre na memória de uma central com pouca RAM. O AutoScan completo só abre quando é tocado.
  */
 public class HomeActivity extends Activity {
-    private static final int TEXT = 0xFFFAFAFA, MUTED = 0xFFA1A1AA, WARN = 0xFFF59E0B;
+    private static final int TEXT = 0xFFFAFAFA, MUTED = 0xFFA1A1AA, WARN = 0xFFF59E0B, BAD = 0xFFFF5A5A;
 
     private static final class App { String label, pkg, cls; boolean system; Bitmap icon; String id() { return pkg + "/" + cls; } }
 
@@ -103,8 +105,8 @@ public class HomeActivity extends Activity {
     private CarView car;
     private MapaView map;
     private RpmBar rpmBar;
-    private TextView stText, spdText, srcText, kmText, voltText, rpmText, tempText, kmlText, songText, artistText, mapText, navText, ramText, diskText;
-    private ImageView wifiIcon, obdIcon, art, playIcon;
+    private TextView stText, spdText, srcText, kmText, voltText, rpmText, tempText, kmlText, songText, artistText, mapText, navText, ramText, diskText, mixText, mixInfo, nameText, faultText, faultCodes, alertTitle, alertInfo;
+    private ImageView wifiIcon, obdIcon, art, playIcon, alertIcon;
     private ProgressBar songBar, ramBar, diskBar;
     private SeekBar volBar;
     private BroadcastReceiver pkgRx;
@@ -188,7 +190,7 @@ public class HomeActivity extends Activity {
         home.addView(buildRail(), lp(dp(88), -1, 0));
         LinearLayout main = box(true); main.setPadding(0, dp(12), dp(12), dp(12));
         LinearLayout top = box(false);
-        top.addView(buildCar(), lp(0, -1, 1.2f));
+        top.addView(buildCar(), lp(0, -1, 1.25f));
         LinearLayout.LayoutParams p = lp(0, -1, 1); p.leftMargin = dp(12); top.addView(buildMap(), p);
         main.addView(top, lp(-1, 0, 1));
         LinearLayout low = box(false);
@@ -258,21 +260,67 @@ public class HomeActivity extends Activity {
         LinearLayout r = box(false); r.setGravity(Gravity.BOTTOM);
         spdText = text("--", 64, TEXT, true); spdText.setIncludeFontPadding(false); spdText.setLetterSpacing(-.03f); r.addView(spdText);
         LinearLayout u = box(true); u.setPadding(dp(8), 0, 0, dp(8)); u.addView(text("km/h", 17, TEXT, true)); u.addView(srcText = text("", 12, accent, true)); r.addView(u);
-        s.addView(r);
+        s.addView(r, lp(-2, -2, 0));
         LinearLayout g = box(false); g.setGravity(Gravity.CENTER_VERTICAL);
         g.addView(rpmBar = new RpmBar(), lp(dp(150), dp(10), 0));
         rpmText = text("--", 16, TEXT, true); rpmText.setPadding(dp(10), 0, dp(4), 0); g.addView(rpmText); g.addView(label("rpm"));
-        s.addView(g);
-        f.addView(s, new FrameLayout.LayoutParams(-2, -2));
+        s.addView(g, lp(-2, -2, 0));
+        LinearLayout x = box(false); x.setPadding(0, dp(8), 0, dp(6)); x.setOnClickListener(v -> openAutoScan("live"));
+        x.addView(mixText = text("", 15, TEXT, true)); x.addView(mixInfo = label("")); mixInfo.setSingleLine(); mixInfo.setPadding(dp(7), 0, 0, 0); mixInfo.setGravity(Gravity.BOTTOM); x.setGravity(Gravity.BOTTOM);
+        s.addView(x, lp(-2, -2, 0));
+
+        // alertas que subiram, no espaço à esquerda do carro
+        LinearLayout a = box(true); a.setGravity(Gravity.CENTER_VERTICAL); a.setBackground(press(new android.graphics.drawable.ColorDrawable(0))); a.setOnClickListener(v -> openAlerts());
+        alertIcon = glyph(R.drawable.ic_central_alerta, SOFT); alertIcon.setPadding(dp(9), dp(8), dp(9), dp(10)); a.addView(alertIcon, lp(dp(42), dp(42), 0));
+        alertTitle = text("", 14, TEXT, true); alertTitle.setMaxLines(2); alertTitle.setEllipsize(TextUtils.TruncateAt.END); alertTitle.setPadding(0, dp(5), 0, 0); a.addView(alertTitle);
+        alertInfo = text("", 12, SOFT, false); alertInfo.setSingleLine(); a.addView(alertInfo);
+        s.addView(a, lp(dp(104), 0, 1));
+
+        LinearLayout q = box(true); q.setGravity(Gravity.BOTTOM); q.setMinimumHeight(dp(48)); q.setPadding(0, dp(4), 0, dp(4)); q.setBackground(press(new android.graphics.drawable.ColorDrawable(0))); q.setOnClickListener(v -> openAutoScan("dtc"));
+        q.addView(label("Falhas da central")); q.addView(faultText = text("", 17, TEXT, true));
+        faultCodes = text("", 12, SOFT, false); faultCodes.setSingleLine(); faultCodes.setEllipsize(TextUtils.TruncateAt.END); q.addView(faultCodes, lp(dp(120), -2, 0));
+        s.addView(q, lp(-2, -2, 0));
+        f.addView(s, new FrameLayout.LayoutParams(-2, -1));
 
         LinearLayout o = box(false); o.setGravity(Gravity.CENTER_VERTICAL); o.setPadding(dp(14), 0, dp(16), 0); o.setBackground(press(glass(24, KEY, 0))); o.setOnClickListener(v -> openAutoScan("dash"));
         o.addView(obdIcon = glyph(R.drawable.ic_central_obd, accent), lp(dp(22), dp(22), 0));
         stText = text("", 15, TEXT, true); stText.setPadding(dp(8), 0, 0, 0); o.addView(stText);
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-2, dp(48), Gravity.TOP | Gravity.END); p.topMargin = dp(4); f.addView(o, p);
-        if (!car.turned()) {
-            TextView h = label("Arraste o carro para girar"); p = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL); p.bottomMargin = dp(4); f.addView(h, p);
-        }
+        nameText = text("", 18, TEXT, true); nameText.setGravity(Gravity.CENTER); nameText.setSingleLine(); nameText.setEllipsize(TextUtils.TruncateAt.END);
+        p = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM); p.leftMargin = dp(134); p.rightMargin = dp(16); p.bottomMargin = dp(8); f.addView(nameText, p);
         return f;
+    }
+
+    private String extra = "";
+    /** Nome do carro, mistura, falhas e alertas. Só redesenha quando algo muda. */
+    private void paintExtra(Double mix) {
+        int eth = prefs.getInt("eth", 0), n = prefs.getInt("dtcN", -1); String name = prefs.getString("carName", ""), codes = prefs.getString("dtcCodes", ""), al = prefs.getString("alerts", "[]");
+        long now = System.currentTimeMillis(), m = mix == null ? 0 : Math.round(mix); boolean mil = prefs.getBoolean("dtcMil", false);
+        String all = TextUtils.join("|", new Object[] { name, eth, n, mil, codes, al, mix == null ? "" : "" + m, now / 60000, car.turned() });
+        if (all.equals(extra)) return;
+        extra = all;
+        nameText.setText(name.isEmpty() ? car.turned() ? "" : "Arraste o carro para girar" : name); nameText.setTextColor(name.isEmpty() ? SOFT : TEXT);
+        // a central põe combustível a mais quando a mistura está pobre e tira quando está rica
+        boolean off = Math.abs(m) > 10;
+        mixText.setText(mix == null ? "Mistura --" : !off ? "Mistura normal" : m > 0 ? "Mistura pobre" : "Mistura rica"); mixText.setTextColor(off ? WARN : TEXT);
+        mixInfo.setText((mix == null ? "" : (m > 0 ? "+" : "") + m + "%") + (eth > 0 ? (mix == null ? "" : " · ") + "etanol " + eth + "%" : ""));
+        faultText.setText(n < 0 ? "Sem leitura" : n == 0 ? "Nenhuma" : n == 1 ? "1 falha" : n + " falhas"); faultText.setTextColor(n > 0 ? mil ? BAD : WARN : n < 0 ? SOFT : TEXT);
+        faultCodes.setText(codes); faultCodes.setVisibility(n > 0 && !codes.isEmpty() ? View.VISIBLE : View.GONE);
+        JSONArray l = alerts(); JSONObject a = l.optJSONObject(0); boolean bad = false; for (int i = 0; i < l.length(); i++) bad |= "bad".equals(l.optJSONObject(i).optString("lvl"));
+        alertIcon.setColorFilter(a == null ? 0xFF7C8794 : 0xFF14100A); alertIcon.setBackground(glass(13, a == null ? CARD : bad ? BAD : WARN, 0));
+        alertTitle.setText(a == null ? "Sem alertas" : a.optString("title")); alertTitle.setTextColor(a == null ? SOFT : TEXT);
+        alertInfo.setText(a == null ? "" : ago(a.optLong("t")) + (l.length() > 1 ? " · mais " + (l.length() - 1) : "")); alertInfo.setVisibility(a == null ? View.GONE : View.VISIBLE);
+    }
+
+    private JSONArray alerts() { try { return new JSONArray(prefs.getString("alerts", "[]")); } catch (Exception e) { return new JSONArray(); } }
+    private static String ago(long t) { long m = Math.max(0, (System.currentTimeMillis() - t) / 60000); return m < 1 ? "agora" : m < 60 ? "há " + m + " min" : m < 1440 ? "há " + m / 60 + " h" : "há " + m / 1440 + (m < 2880 ? " dia" : " dias"); }
+
+    private void openAlerts() {
+        LinearLayout p = openPanel("Alertas do carro"); ScrollView sc = new ScrollView(this); LinearLayout l = box(true); l.setPadding(0, 0, 0, dp(20)); sc.addView(l); p.addView(sc, lp(-1, 0, 1));
+        JSONArray a = alerts();
+        if (a.length() == 0) { item(l, "Nenhum alerta", "Quando o AutoScan perceber algo fora do normal, o aviso aparece aqui e na tela inicial.", null); return; }
+        for (int i = 0; i < a.length(); i++) { JSONObject o = a.optJSONObject(i); int n = o.optInt("n", 1); item(l, o.optString("title"), o.optString("text") + "\n" + ago(o.optLong("t")) + (n > 1 ? " · " + n + " vezes" : ""), "mil".equals(o.optString("id")) ? () -> openAutoScan("dtc") : null); }
+        item(l, "Dispensar todos", "Some com os alertas da tela inicial. O histórico continua no AutoScan.", () -> { prefs.edit().remove("alerts").apply(); closePanel(); paintCar(); });
     }
 
     /** Barra de giro: 20 riscos até 6.500 rpm, os últimos em vermelho. Só redesenha quando um risco muda. */
@@ -282,7 +330,7 @@ public class HomeActivity extends Activity {
         void set(Double rpm) { int n = rpm == null ? 0 : (int) Math.max(0, Math.min(20, Math.round(rpm / 325))); if (n != on) { on = n; invalidate(); } }
         @Override protected void onDraw(Canvas c) {
             float step = getWidth() / 20f;
-            for (int i = 0; i < 20; i++) { p.setColor(i < on ? i >= 17 ? 0xFFFF5A5A : accent : 0xFF2B323B); c.drawRoundRect(i * step, 0, i * step + step * .6f, getHeight(), dp(2), dp(2), p); }
+            for (int i = 0; i < 20; i++) { p.setColor(i < on ? i >= 17 ? BAD : accent : 0xFF2B323B); c.drawRoundRect(i * step, 0, i * step + step * .6f, getHeight(), dp(2), dp(2), p); }
         }
     }
 
@@ -566,6 +614,7 @@ public class HomeActivity extends Activity {
 
     private void paintCar() {
         ObdPlugin.Live l = ObdPlugin.live();
+        paintExtra(l.mix);
         String st = !l.on ? "Conectar OBD2" : l.down ? "Reconectando" : l.waiting ? "Aguardando ignição" : l.rpm == null ? "OBD2 conectado" : "Lendo o carro";
         boolean sat = l.spd == null && fresh() && fix.hasSpeed(); // sem OBD, a velocidade vem do GPS
         Double spd = sat ? Double.valueOf(fix.getSpeed() * 3.6) : l.spd;
@@ -577,7 +626,7 @@ public class HomeActivity extends Activity {
         stText.setText(st); srcText.setText(src); rpmBar.set(l.rpm); obdIcon.setColorFilter(l.down || l.waiting ? WARN : accent);
         TextView[] t = { spdText, kmText, voltText, rpmText, tempText, kmlText };
         for (int i = 0; i < t.length; i++) t[i].setText(v[i]);
-        tempText.setTextColor(l.temp != null && l.temp >= 105 ? 0xFFFF5A5A : TEXT);
+        tempText.setTextColor(l.temp != null && l.temp >= 105 ? BAD : TEXT);
     }
 
     private static String num(Double v, int dec) { return v == null ? "--" : String.format(new Locale("pt", "BR"), "%." + dec + "f", v); }
@@ -752,7 +801,7 @@ public class HomeActivity extends Activity {
         item(l, "Cor da tela inicial", THEME_NAMES[prefs.getInt("theme", 0) % THEMES.length] + ". Toque para trocar.", () -> {
             prefs.edit().putInt("theme", (prefs.getInt("theme", 0) + 1) % THEMES.length).apply();
             accent = THEMES[prefs.getInt("theme", 0)]; stopMusic();
-            root.removeAllViews(); panel = null; painted = ""; beat = 0; root.addView(buildHome()); paintSlots(); paintCar(); paintStatus(); startGps(); paintMap(); startMusic(); openSettings();
+            root.removeAllViews(); panel = null; painted = extra = ""; beat = 0; root.addView(buildHome()); paintSlots(); paintCar(); paintStatus(); startGps(); paintMap(); startMusic(); openSettings();
         });
         TextView[] mem = new TextView[1];
         mem[0] = item(l, "Liberar memória", memText(), () -> freeMemory(mem[0]));

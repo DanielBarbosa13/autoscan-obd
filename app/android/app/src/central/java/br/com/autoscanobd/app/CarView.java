@@ -35,7 +35,7 @@ final class CarView extends View {
     private static final class Frame { Bitmap b; float x, y; } // pedaço da cena e onde ele fica, nas medidas da cena
 
     private final SharedPreferences prefs; private final File photo; private final float dp;
-    private final ExecutorService io = Executors.newSingleThreadExecutor();
+    private final ExecutorService io = Executors.newSingleThreadExecutor(MapaView::quiet);
     private final LruCache<String, Frame> frames = new LruCache<>(8);
     private final Set<String> asked = new HashSet<>();
     private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG | Paint.DITHER_FLAG);
@@ -132,7 +132,8 @@ final class CarView extends View {
         if (kind.isEmpty()) { if (own != null) drawOwn(c, w, h, floor); return; }
         if (shown == null) return;
         float k = Math.min(w / (2 * half), h * .56f / (825 - top));
-        c.save(); c.translate(w / 2, floor - 825 * k); c.scale(k, k);
+        float side = Math.max(0, Math.min(34 * dp, w / 2 - (shown.x + shown.b.getWidth()) * k)); // abre espaço para os textos da esquerda
+        c.save(); c.translate(w / 2 + side, floor - 825 * k); c.scale(k, k);
         c.drawBitmap(shown.b, shown.x, shown.y, p); c.restore();
     }
 

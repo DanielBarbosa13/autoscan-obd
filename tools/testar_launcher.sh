@@ -51,6 +51,7 @@ if [ -n "${CI:-}" ] && [ "$N" -lt 4 ]; then echo "FALHOU: o mapa não baixou"; F
 # carro gira com o dedo
 adb shell input swipe 450 250 220 250 600; foto 2b-carro-girado 4
 cmp -s $OUT/2-inicio.png $OUT/2b-carro-girado.png && { echo "FALHOU: o carro não girou"; FALHAS=1; }
+toca "Sem alertas"; foto 2c-alertas; toca "Nenhum alerta"; adb shell input keyevent KEYCODE_BACK; sleep 1
 toca "Apps"; foto 3-apps
 adb shell input keyevent KEYCODE_BACK; sleep 1
 toca "Ajustes"; foto 4-ajustes
