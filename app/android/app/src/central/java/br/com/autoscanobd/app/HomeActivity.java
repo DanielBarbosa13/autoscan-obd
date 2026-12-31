@@ -17,6 +17,8 @@ import android.content.pm.ResolveInfo;
 import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
+import android.graphics.ColorMatrix;
+import android.graphics.ColorMatrixColorFilter;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Typeface;
@@ -62,6 +64,7 @@ import android.widget.Toast;
 import java.io.File;
 import java.text.Collator;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -77,7 +80,7 @@ import org.json.JSONObject;
  * porque fica sempre na memória de uma central com pouca RAM. O AutoScan completo só abre quando é tocado.
  */
 public class HomeActivity extends Activity {
-    private static final int TEXT = 0xFFFAFAFA, MUTED = 0xFFA1A1AA, WARN = 0xFFF59E0B, BAD = 0xFFFF5A5A;
+    private static final int TEXT = 0xFFFAFAFA, MUTED = 0xFFC4CCD7, WARN = 0xFFF59E0B, BAD = 0xFFFF5A5A;
 
     private static final class App { String label, pkg, cls; boolean system; Bitmap icon; String id() { return pkg + "/" + cls; } }
 
@@ -106,7 +109,7 @@ public class HomeActivity extends Activity {
     private MapaView map;
     private RpmBar rpmBar;
     private TextView stText, spdText, srcText, kmText, voltText, rpmText, tempText, kmlText, songText, artistText, mapText, navText, ramText, diskText, mixText, mixInfo, nameText, faultText, faultCodes, alertTitle, alertInfo;
-    private ImageView wifiIcon, obdIcon, art, playIcon, alertIcon;
+    private ImageView wifiIcon, obdIcon, art, playIcon, alertIcon, faultIcon;
     private ProgressBar songBar, ramBar, diskBar;
     private SeekBar volBar;
     private BroadcastReceiver pkgRx;
@@ -182,7 +185,7 @@ public class HomeActivity extends Activity {
     }
 
     /* ---------------- tela ---------------- */
-    private static final int BG = 0xFF0B0D10, CARD = 0xFF15191E, KEY = 0xFF20262D, SOFT = 0xFFAEB6C2;
+    private static final int BG = 0xFF0B0D10, CARD = 0xFF15191E, KEY = 0xFF20262D, SOFT = 0xFFC4CCD7, DIM = 0xFF97A2B0, STRONG = 0xFF36404C;
 
     /** Trilho de atalhos à esquerda; carro e mapa em cima; leitura do carro, música e sistema embaixo. */
     private View buildHome() {
@@ -240,10 +243,11 @@ public class HomeActivity extends Activity {
             Slot s = slots[i];
             boolean own = s.app != null && prefs.contains("slot" + i); // escolhido pelo dono: mostra o nome do app
             s.text.setText(own ? s.app.label : s.name);
-            int pad = s.app != null && s.app.icon != null ? 0 : dp(9);
-            s.icon.setPadding(pad, pad, pad, pad);
-            if (pad == 0) { s.icon.setImageBitmap(s.app.icon); s.icon.clearColorFilter(); s.icon.setBackground(null); }
-            else { s.icon.setImageResource(s.glyph); s.icon.setColorFilter(0xFF7C8794); s.icon.setBackground(glass(13, CARD, 0)); } // ainda não instalado
+            // todos os atalhos com o mesmo desenho; só um app de outro tipo escolhido pelo dono usa o ícone dele, em cinza
+            boolean other = own && s.app.icon != null && !Arrays.asList(s.pkgs).contains(s.app.pkg);
+            int pad = dp(other ? 7 : 9); s.icon.setPadding(pad, pad, pad, pad); s.icon.setBackground(glass(13, KEY, 0));
+            if (other) { ColorMatrix g = new ColorMatrix(); g.setSaturation(0); s.icon.setImageBitmap(s.app.icon); s.icon.setColorFilter(new ColorMatrixColorFilter(g)); }
+            else { s.icon.setImageResource(s.glyph); s.icon.setColorFilter(s.app != null ? TEXT : DIM); } // apagado: ainda não instalado
         }
         if (navText != null) { App a = navApp(); navText.setText(a == null ? "Instalar Waze" : "Abrir " + a.label); }
     }
@@ -271,13 +275,13 @@ public class HomeActivity extends Activity {
 
         // alertas que subiram, no espaço à esquerda do carro
         LinearLayout a = box(true); a.setGravity(Gravity.CENTER_VERTICAL); a.setBackground(press(new android.graphics.drawable.ColorDrawable(0))); a.setOnClickListener(v -> openAlerts());
-        alertIcon = glyph(R.drawable.ic_central_alerta, SOFT); alertIcon.setPadding(dp(9), dp(8), dp(9), dp(10)); a.addView(alertIcon, lp(dp(42), dp(42), 0));
-        alertTitle = text("", 14, TEXT, true); alertTitle.setMaxLines(2); alertTitle.setEllipsize(TextUtils.TruncateAt.END); alertTitle.setPadding(0, dp(5), 0, 0); a.addView(alertTitle);
+        a.addView(notice(alertIcon = glyph(R.drawable.ic_central_alerta, DIM), "Alertas"), lp(-2, -2, 0));
+        alertTitle = text("", 15, TEXT, true); alertTitle.setMaxLines(2); alertTitle.setEllipsize(TextUtils.TruncateAt.END); alertTitle.setPadding(0, dp(4), 0, 0); a.addView(alertTitle);
         alertInfo = text("", 12, SOFT, false); alertInfo.setSingleLine(); a.addView(alertInfo);
         s.addView(a, lp(dp(104), 0, 1));
 
         LinearLayout q = box(true); q.setGravity(Gravity.BOTTOM); q.setMinimumHeight(dp(48)); q.setPadding(0, dp(4), 0, dp(4)); q.setBackground(press(new android.graphics.drawable.ColorDrawable(0))); q.setOnClickListener(v -> openAutoScan("dtc"));
-        q.addView(label("Falhas da central")); q.addView(faultText = text("", 17, TEXT, true));
+        q.addView(notice(faultIcon = glyph(R.drawable.ic_central_falha, DIM), "Falhas da central"), lp(-2, -2, 0)); q.addView(faultText = text("", 15, TEXT, true)); faultText.setPadding(0, dp(4), 0, 0);
         faultCodes = text("", 12, SOFT, false); faultCodes.setSingleLine(); faultCodes.setEllipsize(TextUtils.TruncateAt.END); q.addView(faultCodes, lp(dp(120), -2, 0));
         s.addView(q, lp(-2, -2, 0));
         f.addView(s, new FrameLayout.LayoutParams(-2, -1));
@@ -301,6 +305,18 @@ public class HomeActivity extends Activity {
         return f;
     }
 
+    /** Cabeçalho igual para alertas e falhas: ícone pequeno e nome. A gravidade aparece na cor do ícone e do texto. */
+    private View notice(ImageView i, String name) {
+        LinearLayout r = box(false); r.setGravity(Gravity.CENTER_VERTICAL); int pad = dp(5); i.setPadding(pad, pad, pad, pad);
+        r.addView(i, lp(dp(28), dp(28), 0)); TextView t = label(name); t.setSingleLine(); t.setPadding(dp(8), 0, 0, 0); r.addView(t);
+        return r;
+    }
+    /** 0 = tudo certo, 1 = atenção (fundo suave), 2 = grave (fundo cheio, para chamar mais que a atenção). */
+    private void severity(ImageView i, TextView t, int lvl, int calm) {
+        i.setBackground(glass(9, lvl == 2 ? BAD : lvl == 1 ? alpha(WARN, 46) : KEY, 0)); i.setColorFilter(lvl == 2 ? 0xFF14100A : lvl == 1 ? WARN : DIM);
+        t.setTextColor(lvl == 2 ? BAD : lvl == 1 ? WARN : calm);
+    }
+
     private String extra = "";
     /** Nome do carro, mistura, falhas e alertas. Só redesenha quando algo muda. */
     private void paintExtra(Double mix) {
@@ -314,11 +330,11 @@ public class HomeActivity extends Activity {
         boolean off = Math.abs(m) > 10;
         mixText.setText(mix == null ? "Mistura --" : !off ? "Mistura normal" : m > 0 ? "Mistura pobre" : "Mistura rica"); mixText.setTextColor(off ? WARN : TEXT);
         mixInfo.setText((mix == null ? "" : (m > 0 ? "+" : "") + m + "%") + (eth > 0 ? (mix == null ? "" : " · ") + "etanol " + eth + "%" : ""));
-        faultText.setText(n < 0 ? "Sem leitura" : n == 0 ? "Nenhuma" : n == 1 ? "1 falha" : n + " falhas"); faultText.setTextColor(n > 0 ? mil ? BAD : WARN : n < 0 ? SOFT : TEXT);
+        faultText.setText(n < 0 ? "Sem leitura" : n == 0 ? "Nenhuma" : n == 1 ? "1 falha" : n + " falhas"); severity(faultIcon, faultText, n > 0 ? mil ? 2 : 1 : 0, n < 0 ? SOFT : TEXT);
         faultCodes.setText(codes); faultCodes.setVisibility(n > 0 && !codes.isEmpty() ? View.VISIBLE : View.GONE);
         JSONArray l = alerts(); JSONObject a = l.optJSONObject(0); boolean bad = false; for (int i = 0; i < l.length(); i++) bad |= "bad".equals(l.optJSONObject(i).optString("lvl"));
-        alertIcon.setColorFilter(a == null ? 0xFF7C8794 : 0xFF14100A); alertIcon.setBackground(glass(13, a == null ? CARD : bad ? BAD : WARN, 0));
-        alertTitle.setText(a == null ? "Sem alertas" : a.optString("title")); alertTitle.setTextColor(a == null ? SOFT : TEXT);
+        severity(alertIcon, alertTitle, a == null ? 0 : bad ? 2 : 1, SOFT);
+        alertTitle.setText(a == null ? "Sem alertas" : a.optString("title"));
         alertInfo.setText(a == null ? "" : ago(a.optLong("t")) + (l.length() > 1 ? " · mais " + (l.length() - 1) : "")); alertInfo.setVisibility(a == null ? View.GONE : View.VISIBLE);
     }
 
@@ -447,7 +463,7 @@ public class HomeActivity extends Activity {
     private View buildMusic() {
         LinearLayout b = block();
         LinearLayout m = box(false); m.setGravity(Gravity.CENTER_VERTICAL); m.setBackground(press(new android.graphics.drawable.ColorDrawable(0))); m.setOnClickListener(v -> openPlayer());
-        art = glyph(R.drawable.ic_central_musica, accent); art.setBackground(glass(12, KEY, 0)); art.setClipToOutline(true); art.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        art = glyph(R.drawable.ic_central_musica, SOFT); art.setBackground(glass(12, KEY, 0)); art.setClipToOutline(true); art.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
         m.addView(art, lp(dp(60), dp(60), 0));
         LinearLayout tx = box(true); tx.setPadding(dp(14), 0, 0, 0);
         songText = text("", 18, TEXT, true); artistText = text("", 14, SOFT, false);
@@ -465,15 +481,15 @@ public class HomeActivity extends Activity {
     }
 
     private ImageView round(int icon, String say, boolean strong, View.OnClickListener on) {
-        ImageView i = glyph(icon, strong ? 0xFF04120F : TEXT); int pad = dp(strong ? 13 : 12);
-        i.setPadding(pad, pad, pad, pad); i.setBackground(press(glass(30, strong ? accent : KEY, 0))); i.setContentDescription(say); i.setOnClickListener(on);
+        ImageView i = glyph(icon, TEXT); int pad = dp(strong ? 13 : 12);
+        i.setPadding(pad, pad, pad, pad); i.setBackground(press(glass(30, strong ? STRONG : KEY, 0))); i.setContentDescription(say); i.setOnClickListener(on);
         LinearLayout.LayoutParams p = lp(dp(strong ? 76 : 60), dp(50), 0); p.leftMargin = p.rightMargin = dp(8); i.setLayoutParams(p);
         return i;
     }
 
     private ProgressBar thin() {
         ProgressBar b = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal); b.setMax(1000);
-        android.graphics.drawable.ClipDrawable on = new android.graphics.drawable.ClipDrawable(glass(2, accent, 0), Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL);
+        android.graphics.drawable.ClipDrawable on = new android.graphics.drawable.ClipDrawable(glass(2, SOFT, 0), Gravity.START, android.graphics.drawable.ClipDrawable.HORIZONTAL);
         android.graphics.drawable.LayerDrawable d = new android.graphics.drawable.LayerDrawable(new Drawable[] { glass(2, 0xFF2B323B, 0), on });
         d.setId(0, android.R.id.background); d.setId(1, android.R.id.progress); b.setProgressDrawable(d);
         return b;
@@ -484,7 +500,7 @@ public class HomeActivity extends Activity {
         LinearLayout b = block(); b.setPadding(dp(12), dp(10), dp(12), dp(10));
         LinearLayout v = box(false); v.setGravity(Gravity.CENTER_VERTICAL);
         v.addView(step(R.drawable.ic_central_vol_menos, "Diminuir o volume", -1), lp(dp(48), dp(48), 0));
-        volBar = new SeekBar(this); volBar.setProgressTintList(ColorStateList.valueOf(accent)); volBar.setThumbTintList(ColorStateList.valueOf(TEXT)); volBar.setProgressBackgroundTintList(ColorStateList.valueOf(0xFF7C8794));
+        volBar = new SeekBar(this); volBar.setProgressTintList(ColorStateList.valueOf(SOFT)); volBar.setThumbTintList(ColorStateList.valueOf(TEXT)); volBar.setProgressBackgroundTintList(ColorStateList.valueOf(DIM));
         volBar.setContentDescription("Volume"); volBar.setPadding(dp(12), dp(14), dp(12), dp(14)); volBar.setMax(audio().getStreamMaxVolume(AudioManager.STREAM_MUSIC));
         volBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar s, int n, boolean user) { if (user) try { audio().setStreamVolume(AudioManager.STREAM_MUSIC, n, 0); } catch (Exception ignored) {} }
@@ -584,7 +600,7 @@ public class HomeActivity extends Activity {
         Bitmap b = m == null ? null : m.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
         if (b == null && m != null) b = m.getBitmap(MediaMetadata.METADATA_KEY_ART);
         if (b != null) { art.clearColorFilter(); art.setImageBitmap(Bitmap.createScaledBitmap(b, dp(60), dp(60), true)); }
-        else { art.setImageResource(R.drawable.ic_central_musica); art.setColorFilter(accent); }
+        else { art.setImageResource(R.drawable.ic_central_musica); art.setColorFilter(SOFT); }
     }
 
     private void paintSong() {
@@ -619,7 +635,7 @@ public class HomeActivity extends Activity {
         if (beat++ % 5 != 0) return;
         boolean net = false;
         try { NetworkInfo n = ((ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE)).getActiveNetworkInfo(); net = n != null && n.isConnected(); } catch (Exception ignored) {}
-        wifiIcon.setColorFilter(net ? accent : 0xFF7C8794); paintSystem();
+        wifiIcon.setColorFilter(net ? TEXT : DIM); paintSystem();
     }
 
     private void paintCar() {

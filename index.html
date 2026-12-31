@@ -22,11 +22,11 @@
   /* neutros */
   --bg:#0A0A0A;--surface:#111214;--surface2:#17181B;--surface3:#1F2024;
   --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);
-  --text:#FAFAFA;--muted:#A1A1AA;--dim:#71717A;
+  --text:#FAFAFA;--muted:#B8C0CC;--dim:#8E97A4;
   /* acento único */
   --primary:#1FC7AE;--primary-ink:#03231E;--primary-soft:rgba(31,199,174,.12);
   /* semânticas */
-  --ok:#22C55E;--warn:#F59E0B;--danger:#EF4444;--cyan:#38BDF8;
+  --ok:#22C55E;--warn:#F59E0B;--danger:#FF5A5A;--cyan:#38BDF8;
   --violet:var(--muted);
   /* forma */
   --r-sm:6px;--r:12px;--r-lg:16px;--pill:999px;
@@ -101,7 +101,7 @@ button.btn:hover,a.btn:hover{filter:brightness(1.08)}
 button.btn:active{filter:brightness(.95)}
 button.btn.sec,a.btn.sec{background:var(--surface2);color:var(--text);border-color:var(--line2)}
 button.btn.sec:hover,a.btn.sec:hover{background:var(--surface3);filter:none}
-button.btn.danger{background:var(--danger);color:#fff}
+button.btn.danger{background:#DC2626;color:#fff}
 button.btn:disabled{opacity:.4;cursor:not-allowed;filter:none}
 select,input[type=number],input[type=text],input[type=date],textarea{background:var(--surface2);color:var(--text);border:1px solid var(--line2);border-radius:var(--r-sm);height:40px;padding:0 12px;font-size:14px;font-family:inherit;transition:border-color .15s var(--ease)}
 textarea{height:auto;min-height:88px;padding:8px 12px;width:100%;resize:vertical}
@@ -167,7 +167,7 @@ footer{color:var(--dim);font-size:12px;text-align:center;padding:24px 24px 96px}
 .ref:not(.fuse) td:first-child{grid-column:1/-1;font-weight:600;padding-bottom:4px}.ref td[data-l]::before{content:attr(data-l);display:block;font-family:var(--sans,inherit);font-size:11px;color:var(--dim)}}
 a.btn{height:auto;min-height:40px;padding:8px 16px;text-align:center}.ref.fuse td.num{white-space:normal}#fuseDlg{max-width:720px;width:calc(100% - 24px)}#fuseDlg h3{font-size:14px;margin:16px 0 6px}
 /* ---------- vitrine (tela inicial, padrão "garagem": calma, um acento, carro no centro) ---------- */
-.sh{--glow:#1FC7AE;--sh-line:rgba(255,255,255,.09);--sh-card:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));--sh-lbl:#8E99A8;position:relative;margin-bottom:24px;padding:22px 24px 18px;border-radius:18px;background:radial-gradient(60% 75% at 66% 52%,color-mix(in srgb,var(--glow) 9%,#101722) 0%,#0b1018 55%,#07090d 100%);border:1px solid var(--sh-line);overflow:hidden;color:#F2F5F8}
+.sh{--glow:#1FC7AE;--sh-line:rgba(255,255,255,.09);--sh-card:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));--sh-lbl:#A9B3C0;position:relative;margin-bottom:24px;padding:22px 24px 18px;border-radius:18px;background:radial-gradient(60% 75% at 66% 52%,color-mix(in srgb,var(--glow) 9%,#101722) 0%,#0b1018 55%,#07090d 100%);border:1px solid var(--sh-line);overflow:hidden;color:#F2F5F8}
 .sh-grid{display:grid;grid-template-columns:minmax(230px,300px) 1fr;gap:20px 28px}
 .sh-side{display:flex;flex-direction:column;gap:12px;min-width:0}
 .sh-main{position:relative;display:flex;flex-direction:column;min-width:0}
@@ -225,7 +225,7 @@ html.old-gap .sh-kick>.sh-logo:not(.has)+*{margin-left:0}
 .sh-m{padding:10px 16px;min-width:0}.sh-m+.sh-m{border-left:1px solid var(--sh-line)}
 .sh-m .v{display:flex;align-items:baseline;gap:6px;margin-top:2px}.sh-m b{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
 .sh-m .s{font-size:11px;color:var(--sh-lbl);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sh-m.hot b{color:#F59E0B}.sh-m.bad b{color:#EF4444}
+.sh-m.hot b{color:#F59E0B}.sh-m.bad b{color:var(--danger)}
 .sh-dock{display:flex;align-items:stretch;gap:4px;margin-top:18px;padding:10px 12px;border:1px solid var(--sh-line);border-radius:16px;background:rgba(255,255,255,.025)}
 .sh-dock .dv{width:1px;margin:6px 6px;background:var(--sh-line);flex:none}
 .sh-app{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 2px;background:none;border:0;border-radius:12px;color:#D5DBE2;font:500 11.5px var(--font);text-decoration:none;cursor:pointer}
@@ -1066,7 +1066,7 @@ const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hex2 = n => n.toString(16).toUpperCase().padStart(2, '0');
 const SPP = '00001101-0000-1000-8000-00805f9b34fb';
-const APP_VER = '0.21.2';
+const APP_VER = '0.22.0';
 document.getElementById('footVer').textContent = APP_VER;
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 // import() escondido do analisador: WebView anterior ao 63 recusa o arquivo inteiro se vir a palavra
@@ -3833,14 +3833,14 @@ function lamChart(box, opt) {
     const [t0, t1] = opt.x, [y0, y1] = opt.y;
     const X = t => L + (t - t0) / Math.max(1, t1 - t0) * pw, Y = v => T + ph * (1 - (Math.min(y1, Math.max(y0, v)) - y0) / (y1 - y0));
     // fases
-    (opt.phases || []).forEach((p, i) => { if (i % 2) { x.fillStyle = 'rgba(255,255,255,.025)'; x.fillRect(X(p.start), T, X(p.end) - X(p.start), ph); } x.fillStyle = '#71717A'; x.font = '11px Inter,system-ui'; x.fillText(p.n, X(p.start) + 6, T + 12); });
+    (opt.phases || []).forEach((p, i) => { if (i % 2) { x.fillStyle = 'rgba(255,255,255,.025)'; x.fillRect(X(p.start), T, X(p.end) - X(p.start), ph); } x.fillStyle = '#8E97A4'; x.font = '11px Inter,system-ui'; x.fillText(p.n, X(p.start) + 6, T + 12); });
     // grade e eixo
-    x.strokeStyle = 'rgba(255,255,255,.06)'; x.lineWidth = 1; x.fillStyle = '#71717A'; x.font = '11px Inter,system-ui'; x.textAlign = 'right';
+    x.strokeStyle = 'rgba(255,255,255,.06)'; x.lineWidth = 1; x.fillStyle = '#8E97A4'; x.font = '11px Inter,system-ui'; x.textAlign = 'right';
     for (let i = 0; i <= 4; i++) { const v = y0 + (y1 - y0) * i / 4, y = Y(v); x.beginPath(); x.moveTo(L, y); x.lineTo(w - Rr, y); x.stroke(); x.fillText(fmtNum(v, opt.dec ?? 1), L - 6, y + 4); }
     x.textAlign = 'center';
     const span = (t1 - t0) / 1000, stepS = span > 120 ? 30 : span > 40 ? 10 : 5;
     for (let s = Math.ceil(t0 / 1000 / stepS) * stepS; s * 1000 <= t1; s += stepS) x.fillText(s + ' s', X(s * 1000), h - 6);
-    (opt.refs || []).forEach(r => { x.strokeStyle = 'rgba(255,255,255,.28)'; x.setLineDash([4, 4]); x.beginPath(); x.moveTo(L, Y(r.v)); x.lineTo(w - Rr, Y(r.v)); x.stroke(); x.setLineDash([]); x.textAlign = 'left'; x.fillStyle = '#A1A1AA'; x.fillText(r.l, w - Rr - x.measureText(r.l).width - 2, Y(r.v) - 4); });
+    (opt.refs || []).forEach(r => { x.strokeStyle = 'rgba(255,255,255,.28)'; x.setLineDash([4, 4]); x.beginPath(); x.moveTo(L, Y(r.v)); x.lineTo(w - Rr, Y(r.v)); x.stroke(); x.setLineDash([]); x.textAlign = 'left'; x.fillStyle = '#B8C0CC'; x.fillText(r.l, w - Rr - x.measureText(r.l).width - 2, Y(r.v) - 4); });
     if (opt.band) { x.fillStyle = 'rgba(255,255,255,.04)'; x.fillRect(L, Y(opt.band[1]), pw, Y(opt.band[0]) - Y(opt.band[1])); }
     for (const s of opt.series) {
       const pts = s.d.filter(p => p[0] >= t0 && p[0] <= t1); if (pts.length < 2) continue;

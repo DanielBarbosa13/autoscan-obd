@@ -15,7 +15,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         // minutos desde 1970: sempre cresce, seja qual for o workflow ou o branch que montou o APK
         versionCode((System.currentTimeMillis().intdiv(60000L)) as Integer)
-        versionName "0.21.2"
+        versionName "0.22.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
