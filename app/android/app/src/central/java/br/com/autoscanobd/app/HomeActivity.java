@@ -3,6 +3,7 @@ package br.com.autoscanobd.app;
 import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.AlertDialog;
+import android.bluetooth.BluetoothAdapter;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
 import android.content.Context;
@@ -15,13 +16,30 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.res.ColorStateList;
-import android.content.res.Configuration;
 import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.Color;
+import android.graphics.LinearGradient;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffXfermode;
+import android.graphics.RadialGradient;
+import android.graphics.Rect;
+import android.graphics.RectF;
+import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.media.AudioManager;
+import android.media.MediaMetadata;
+import android.media.session.MediaController;
+import android.media.session.MediaSessionManager;
+import android.media.session.PlaybackState;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -32,6 +50,7 @@ import android.os.StatFs;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.WebView;
@@ -44,6 +63,7 @@ import android.widget.ScrollView;
 import android.widget.TextClock;
 import android.widget.TextView;
 import android.widget.Toast;
+import java.io.File;
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -59,7 +79,7 @@ import java.util.concurrent.Executors;
  * porque fica sempre na memória de uma central com pouca RAM. O AutoScan completo só abre quando é tocado.
  */
 public class HomeActivity extends Activity {
-    private static final int SURFACE = 0xFF111214, LINE = 0x1FFFFFFF, TEXT = 0xFFFAFAFA, MUTED = 0xFFA1A1AA, ACCENT = 0xFF1FC7AE, WARN = 0xFFF59E0B;
+    private static final int TEXT = 0xFFFAFAFA, MUTED = 0xFFA1A1AA, WARN = 0xFFF59E0B;
 
     private static final class App { String label, pkg, cls; boolean system; Bitmap icon; String id() { return pkg + "/" + cls; } }
 
@@ -70,7 +90,7 @@ public class HomeActivity extends Activity {
     }
     private final Slot[] slots = {
         new Slot("Waze", null, "com.waze", "com.waze"),
-        new Slot("Google Maps", null, "com.google.android.apps.maps", "com.google.android.apps.maps", "com.google.android.apps.mapslite"),
+        new Slot("Maps", null, "com.google.android.apps.maps", "com.google.android.apps.maps", "com.google.android.apps.mapslite"),
         new Slot("Navegador", "browser", "com.android.chrome", "com.android.chrome", "org.mozilla.firefox"),
         new Slot("Rádio", "radio", null, "com.jancar.radio"),
         new Slot("Música", "music", null, "com.spotify.music", "com.jancar.music"),
@@ -84,8 +104,10 @@ public class HomeActivity extends Activity {
     private FrameLayout root;
     private View panel;          // lista de apps ou ajustes, por cima da tela inicial
     private AppsAdapter adapter;
-    private TextView stText, spdText, tempText, voltText, rpmText;
-    private View stDot;
+    private Stage stage;
+    private TextView stText, spdText, kmText, voltText, rpmText, tempText, kmlText, songText, artistText, playText;
+    private ImageView wifiIcon, btIcon, obdIcon, art, playIcon;
+    private long carSeen = -1; // data da imagem do carro já desenhada
     private BroadcastReceiver pkgRx;
     private String painted = "";
 
@@ -95,6 +117,7 @@ public class HomeActivity extends Activity {
         prefs = getSharedPreferences("central", MODE_PRIVATE);
         root = new FrameLayout(this);
         root.setFitsSystemWindows(true);
+        accent = THEMES[prefs.getInt("theme", 0) % THEMES.length];
         root.addView(buildHome());
         setContentView(root);
         pkgRx = new BroadcastReceiver() { @Override public void onReceive(Context c, Intent i) { loadApps(); } };
@@ -114,10 +137,11 @@ public class HomeActivity extends Activity {
     }
 
     private final Runnable tick = new Runnable() {
-        @Override public void run() { paintCar(); main.postDelayed(this, 1000); }
+        @Override public void run() { paintCar(); paintStatus(); main.postDelayed(this, 1000); }
     };
-    @Override protected void onResume() { super.onResume(); main.removeCallbacks(tick); tick.run(); }
-    @Override protected void onPause() { main.removeCallbacks(tick); super.onPause(); }
+    @Override protected void onResume() { super.onResume(); main.removeCallbacks(tick); beat = 0; tick.run(); startMusic();
+        long t = carFile().lastModified(); if (carSeen != -1 && t != carSeen) stage.refresh(); carSeen = t; }
+    @Override protected void onPause() { main.removeCallbacks(tick); stopMusic(); super.onPause(); }
     @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); closePanel(); } // botão Início
     @SuppressWarnings("deprecation")
     @Override public void onBackPressed() { closePanel(); } // a tela inicial não fecha
@@ -126,9 +150,8 @@ public class HomeActivity extends Activity {
     private int dp(float v) { return Math.round(v * getResources().getDisplayMetrics().density); }
 
     private Drawable card(boolean press) {
-        GradientDrawable g = new GradientDrawable();
-        g.setColor(SURFACE); g.setCornerRadius(dp(16)); g.setStroke(Math.max(1, dp(1)), LINE);
-        return press ? new RippleDrawable(ColorStateList.valueOf(0x331FC7AE), g, null) : g;
+        Drawable g = glass(16, 0xFF111418, 0x1FFFFFFF);
+        return press ? press(g) : g;
     }
 
     private TextView text(String s, float sp, int color, boolean bold) {
@@ -146,131 +169,353 @@ public class HomeActivity extends Activity {
 
     private static LinearLayout.LayoutParams lp(int w, int h, float weight) { return new LinearLayout.LayoutParams(w, h, weight); }
 
-    private View buildHome() {
-        boolean land = getResources().getConfiguration().orientation != Configuration.ORIENTATION_PORTRAIT;
-        LinearLayout home = box(!land);
-        home.setPadding(dp(20), dp(12), dp(20), dp(16));
+    /* ---------------- cor do tema ---------------- */
+    private static final int[] THEMES = { 0xFF00B2FF, 0xFF1FC7AE, 0xFFF26B21, 0xFFFF4545 };
+    private static final String[] THEME_NAMES = { "Azul", "Verde-água", "Laranja", "Vermelho" };
+    private int accent;
+    private static int alpha(int c, int a) { return (c & 0xFFFFFF) | a << 24; }
+    /** Mistura a cor do tema com o preto do fundo: p = quanto da cor entra, de 0 a 1. */
+    private static int shade(int c, float p) { return Color.rgb(Math.round(5 + (Color.red(c) - 5) * p), Math.round(8 + (Color.green(c) - 8) * p), Math.round(14 + (Color.blue(c) - 14) * p)); }
 
-        LinearLayout left = box(true);
-        TextClock clock = new TextClock(this);
-        clock.setFormat12Hour("HH:mm"); clock.setFormat24Hour("HH:mm");
-        clock.setTextSize(76); clock.setTextColor(TEXT); clock.setIncludeFontPadding(false);
-        clock.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
-        left.addView(clock);
-        TextClock date = new TextClock(this);
-        String df = "EEEE, d 'de' MMMM";
-        date.setFormat12Hour(df); date.setFormat24Hour(df);
-        date.setTextSize(18); date.setTextColor(MUTED); date.setPadding(dp(4), dp(4), 0, dp(14));
-        left.addView(date);
-        left.addView(buildCar(), lp(-1, 0, 1));
-
-        LinearLayout right = box(true);
-        for (int r = 0; r < 2; r++) {
-            LinearLayout row = box(false);
-            for (int c = 0; c < 3; c++) {
-                LinearLayout.LayoutParams p = lp(0, -1, 1);
-                if (c > 0) p.leftMargin = dp(12);
-                row.addView(buildTile(slots[r * 3 + c]), p);
-            }
-            LinearLayout.LayoutParams p = lp(-1, 0, 1); p.bottomMargin = dp(12);
-            right.addView(row, p);
-        }
-        LinearLayout bar = box(false);
-        bar.addView(button("Todos os apps", R.drawable.ic_central_apps, v -> openApps(null)), lp(0, dp(64), 1));
-        LinearLayout.LayoutParams p = lp(0, dp(64), 1); p.leftMargin = dp(12);
-        bar.addView(button("Ajustes", R.drawable.ic_central_ajustes, v -> openSettings()), p);
-        right.addView(bar);
-
-        if (land) {
-            home.addView(left, lp(0, -1, 0.38f));
-            LinearLayout.LayoutParams q = lp(0, -1, 0.62f); q.leftMargin = dp(20);
-            home.addView(right, q);
-        } else {
-            home.addView(left, lp(-1, 0, 0.45f));
-            LinearLayout.LayoutParams q = lp(-1, 0, 0.55f); q.topMargin = dp(16);
-            home.addView(right, q);
-        }
-        return home;
+    private Drawable press(Drawable d) { return new RippleDrawable(ColorStateList.valueOf(alpha(accent, 90)), d, null); }
+    private Drawable glass(float radius, int fill, int stroke) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(fill); g.setCornerRadius(dp(radius)); g.setStroke(Math.max(1, dp(1)), stroke);
+        return g;
     }
 
-    private View button(String s, int icon, View.OnClickListener on) {
-        LinearLayout b = box(false);
-        b.setGravity(Gravity.CENTER); b.setBackground(card(true)); b.setOnClickListener(on);
-        ImageView i = new ImageView(this); i.setImageResource(icon);
-        b.addView(i, lp(dp(24), dp(24), 0));
-        TextView t = text(s, 18, TEXT, true); t.setPadding(dp(10), 0, 0, 0);
-        b.addView(t);
+    /** Botão inclinado da fileira de atalhos. */
+    private final class Slant extends Drawable {
+        private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), line = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Path path = new Path(); private final boolean solid;
+        Slant(boolean solid) { this.solid = solid; line.setStyle(Paint.Style.STROKE); line.setStrokeWidth(Math.max(1, dp(1))); line.setColor(alpha(accent, solid ? 255 : 110)); }
+        @Override protected void onBoundsChange(Rect b) {
+            float k = dp(14), i = line.getStrokeWidth() / 2;
+            path.reset(); path.moveTo(b.left + k, b.top + i); path.lineTo(b.right - i, b.top + i); path.lineTo(b.right - k, b.bottom - i); path.lineTo(b.left + i, b.bottom - i); path.close();
+            fill.setShader(solid ? null : new LinearGradient(b.left, 0, b.right, 0, shade(accent, .38f), shade(accent, .12f), Shader.TileMode.CLAMP));
+            if (solid) fill.setColor(accent);
+        }
+        @Override public void draw(Canvas c) { c.drawPath(path, fill); c.drawPath(path, line); }
+        @Override public void setAlpha(int a) {}
+        @Override public void setColorFilter(android.graphics.ColorFilter f) {}
+        @SuppressWarnings("deprecation") @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
+    }
+
+    /** Fundo com luz, piso em perspectiva e o carro. É desenhado uma vez só numa imagem: depois disso não gasta processador. */
+    private final class Stage extends View {
+        private Bitmap done;
+        Stage() { super(HomeActivity.this); }
+        void refresh() { done = null; invalidate(); }
+        @Override protected void onSizeChanged(int w, int h, int ow, int oh) { done = null; }
+        @Override protected void onDraw(Canvas c) {
+            if (done == null && getWidth() > 0) { done = Bitmap.createBitmap(getWidth(), getHeight(), Bitmap.Config.ARGB_8888); paint(new Canvas(done), getWidth(), getHeight()); }
+            if (done != null) c.drawBitmap(done, 0, 0, null);
+        }
+        private void paint(Canvas c, int w, int h) {
+            Paint p = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.DITHER_FLAG | Paint.FILTER_BITMAP_FLAG);
+            float hor = h * .46f, floor = h * .635f, cx = w / 2f; // horizonte e linha onde o carro pisa
+            c.drawColor(shade(accent, .03f));
+            p.setShader(new RadialGradient(cx, h * .40f, w * .52f, new int[] { shade(accent, .42f), shade(accent, .16f), shade(accent, .03f) }, new float[] { 0, .5f, 1 }, Shader.TileMode.CLAMP));
+            c.drawRect(0, 0, w, h, p); p.setShader(null);
+            // piso: linhas que fogem para o horizonte e somem nele
+            p.setStrokeWidth(Math.max(1, dp(1.2f)));
+            p.setShader(new LinearGradient(0, hor, 0, h, alpha(accent, 0), alpha(accent, 70), Shader.TileMode.CLAMP));
+            for (int i = -16; i <= 16; i++) c.drawLine(cx + i * w * .035f, hor, cx + i * w * .16f, h, p);
+            for (int i = 1; i < 9; i++) { float y = hor + (h - hor) * i * i / 64f; c.drawLine(0, y, w, y, p); }
+            p.setShader(null);
+            Bitmap car = car(); if (car == null) return;
+            boolean cut = prefs.getBoolean("carCut", true);
+            float mw = w - dp(2 * 226), mh = floor - dp(94), k = Math.min(mw / car.getWidth(), mh / car.getHeight()), cw = car.getWidth() * k, ch = car.getHeight() * k;
+            RectF r = new RectF(cx - cw / 2, floor - ch, cx + cw / 2, floor);
+            if (!cut) { // foto inteira: moldura arredondada
+                Path clip = new Path(); clip.addRoundRect(r, dp(18), dp(18), Path.Direction.CW);
+                c.save(); c.clipPath(clip); c.drawBitmap(car, null, r, p); c.restore();
+                p.setStyle(Paint.Style.STROKE); p.setColor(alpha(accent, 130)); c.drawPath(clip, p);
+                return;
+            }
+            // reflexo no piso
+            int s = c.saveLayer(r.left, floor, r.right, floor + ch * .4f, null);
+            c.save(); c.scale(1, -1, 0, floor - ch * .02f); p.setAlpha(70); c.drawBitmap(car, null, r, p); p.setAlpha(255); c.restore();
+            p.setShader(new LinearGradient(0, floor, 0, floor + ch * .35f, 0xFF000000, 0, Shader.TileMode.CLAMP));
+            p.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.DST_IN)); c.drawRect(r.left, floor, r.right, floor + ch * .4f, p); p.setXfermode(null); p.setShader(null);
+            c.restoreToCount(s);
+            // sombra embaixo do carro
+            c.save(); c.translate(cx, floor - ch * .09f); c.scale(1, .17f);
+            p.setShader(new RadialGradient(0, 0, cw * .56f, new int[] { 0xE6000000, 0xB3000000, 0 }, new float[] { 0, .7f, 1 }, Shader.TileMode.CLAMP));
+            c.drawCircle(0, 0, cw * .56f, p); c.restore(); p.setShader(null);
+            c.drawBitmap(car, null, r, p);
+        }
+        private Bitmap car() {
+            File f = carFile();
+            Bitmap b = f.exists() ? BitmapFactory.decodeFile(f.getPath()) : null;
+            return b != null ? b : BitmapFactory.decodeResource(getResources(), R.drawable.central_carro);
+        }
+    }
+    private File carFile() { return new File(getFilesDir(), "carro-inicio.img"); }
+
+    /* ---------------- tela ---------------- */
+    private View buildHome() {
+        FrameLayout f = new FrameLayout(this);
+        f.addView(stage = new Stage(), new FrameLayout.LayoutParams(-1, -1));
+        LinearLayout home = box(true);
+        home.setPadding(dp(16), dp(8), dp(16), dp(10));
+        f.addView(home, new FrameLayout.LayoutParams(-1, -1));
+        home.addView(buildTop(), lp(-1, dp(64), 0));
+
+        LinearLayout mid = box(false);
+        LinearLayout a = box(true), b = box(true);
+        spdText = card(a, "VELOCIDADE", "km/h", 44, 1.35f); kmText = card(a, "TRAJETO HOJE", "km", 28, 1); voltText = card(a, "BATERIA", "V", 28, 1);
+        rpmText = card(b, "GIRO", "rpm", 28, 1); tempText = card(b, "MOTOR", "°C", 28, 1); kmlText = card(b, "CONSUMO HOJE", "km/l", 28, 1);
+        View hit = new View(this); // tocar no carro abre o Painel
+        hit.setContentDescription("Abrir o Painel do carro"); hit.setOnClickListener(v -> openAutoScan("dash"));
+        mid.addView(a, lp(dp(196), -1, 0)); mid.addView(hit, lp(0, -1, 1)); mid.addView(b, lp(dp(196), -1, 0));
+        home.addView(mid, lp(-1, 0, 1));
+
+        LinearLayout row = box(false);
+        for (Slot s : slots) row.addView(buildTile(s), lp(0, -1, 1));
+        row.addView(tile(null, "APPS", R.drawable.ic_central_apps, true, v -> openApps(null)), lp(0, -1, .8f));
+        LinearLayout.LayoutParams p = lp(-1, dp(52), 0); p.topMargin = dp(12); p.bottomMargin = dp(10);
+        home.addView(row, p);
+        home.addView(buildBar(), lp(-1, dp(76), 0));
+        return f;
+    }
+
+    private ImageView glyph(int res, int color) {
+        ImageView i = new ImageView(this); i.setImageResource(res); i.setColorFilter(color); return i;
+    }
+
+    private View buildTop() {
+        LinearLayout top = box(false); top.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout l = box(false); l.setGravity(Gravity.CENTER_VERTICAL);
+        TextView n = text("AUTO", 24, TEXT, true); n.setTypeface(Typeface.create("sans-serif-black", Typeface.ITALIC)); l.addView(n);
+        n = text("SCAN", 24, accent, true); n.setTypeface(Typeface.create("sans-serif-black", Typeface.ITALIC)); n.setPadding(0, 0, dp(18), 0); l.addView(n);
+        wifiIcon = glyph(R.drawable.ic_central_wifi, MUTED); btIcon = glyph(R.drawable.ic_central_bluetooth, MUTED);
+        l.addView(status(wifiIcon, "Wi-Fi", Settings.ACTION_WIFI_SETTINGS)); l.addView(status(btIcon, "Bluetooth", Settings.ACTION_BLUETOOTH_SETTINGS));
+        top.addView(l, lp(0, -1, 1));
+
+        LinearLayout c = box(true); c.setGravity(Gravity.CENTER);
+        TextClock clock = new TextClock(this);
+        clock.setFormat12Hour("HH:mm"); clock.setFormat24Hour("HH:mm"); clock.setTextSize(40); clock.setTextColor(TEXT); clock.setIncludeFontPadding(false);
+        clock.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL)); clock.setGravity(Gravity.CENTER);
+        c.addView(clock);
+        TextClock date = new TextClock(this);
+        date.setFormat12Hour("EEEE, d 'de' MMMM"); date.setFormat24Hour("EEEE, d 'de' MMMM"); date.setTextSize(14); date.setTextColor(0xFFC4C9D2); date.setGravity(Gravity.CENTER);
+        c.addView(date);
+        top.addView(c);
+
+        LinearLayout r = box(false); r.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
+        r.addView(pill("Meu carro", R.drawable.ic_central_carro, "dash")); View v = pill("Viagens", R.drawable.ic_central_viagens, "trip");
+        LinearLayout.LayoutParams p = lp(-2, dp(50), 0); p.leftMargin = dp(8); r.addView(v, p);
+        top.addView(r, lp(0, -1, 1));
+        return top;
+    }
+
+    private View status(ImageView i, String s, String action) {
+        LinearLayout b = box(true); b.setGravity(Gravity.CENTER); b.setMinimumWidth(dp(64)); b.setBackground(press(new android.graphics.drawable.ColorDrawable(0)));
+        b.addView(i, lp(dp(24), dp(24), 0)); TextView t = text(s, 13, 0xFFC4C9D2, false); t.setGravity(Gravity.CENTER); b.addView(t);
+        b.setOnClickListener(v -> start(new Intent(action), "Não consegui abrir as configurações."));
+        b.setLayoutParams(lp(-2, -1, 0));
         return b;
     }
 
-    private View buildCar() {
-        LinearLayout c = box(true);
-        c.setBackground(card(true)); c.setPadding(dp(20), dp(16), dp(20), dp(16));
-        c.setOnClickListener(v -> openAutoScan());
-        LinearLayout h = box(false); h.setGravity(Gravity.CENTER_VERTICAL);
-        h.addView(text("AutoScan OBD", 20, TEXT, true), lp(0, -2, 1));
-        stDot = new View(this); h.addView(stDot, lp(dp(10), dp(10), 0));
-        c.addView(h);
-        stText = text("", 16, MUTED, false); stText.setPadding(0, dp(2), 0, 0); stText.setMaxLines(2);
-        c.addView(stText);
-        LinearLayout s = box(false); s.setGravity(Gravity.CENTER_VERTICAL);
-        spdText = text("–", 72, TEXT, false); spdText.setIncludeFontPadding(false);
-        spdText.setTypeface(Typeface.create("sans-serif-light", Typeface.NORMAL));
-        s.addView(spdText);
-        TextView u = text("km/h", 20, MUTED, false); u.setPadding(dp(10), dp(22), 0, 0);
-        s.addView(u);
-        c.addView(s, lp(-1, 0, 1));
-        LinearLayout m = box(false);
-        tempText = metric(m, "Motor"); voltText = metric(m, "Bateria"); rpmText = metric(m, "Giro");
-        c.addView(m);
-        return c;
+    private View pill(String s, int icon, String tab) {
+        LinearLayout b = box(false); b.setGravity(Gravity.CENTER); b.setPadding(dp(14), 0, dp(16), 0);
+        b.setBackground(press(glass(12, shade(accent, .10f), alpha(accent, 130)))); b.setOnClickListener(v -> openAutoScan(tab));
+        b.addView(glyph(icon, accent), lp(dp(24), dp(24), 0));
+        TextView t = text(s, 16, TEXT, true); t.setPadding(dp(8), 0, 0, 0); b.addView(t);
+        b.setLayoutParams(lp(-2, dp(50), 0));
+        return b;
     }
 
-    private TextView metric(LinearLayout row, String name) {
-        LinearLayout b = box(true);
-        TextView v = text("–", 20, TEXT, true); v.setSingleLine();
-        b.addView(v); b.addView(text(name, 14, MUTED, false));
-        row.addView(b, lp(0, -2, 1));
+    private TextView card(LinearLayout col, String name, String unit, float size, float weight) {
+        LinearLayout b = box(true); b.setGravity(Gravity.CENTER_VERTICAL); b.setPadding(dp(16), dp(4), dp(10), dp(4));
+        b.setBackground(press(glass(16, alpha(shade(accent, .07f), 215), alpha(accent, 85)))); b.setOnClickListener(v -> openAutoScan("dash"));
+        TextView n = text(name, 13, 0xFFAEB6C2, true); n.setLetterSpacing(.08f); b.addView(n);
+        LinearLayout r = box(false);
+        TextView v = text("--", size, TEXT, true); v.setSingleLine(); v.setIncludeFontPadding(false);
+        r.addView(v);
+        TextView u = text(unit, size > 40 ? 20 : 16, accent, true); u.setPadding(dp(8), 0, 0, 0); r.addView(u);
+        b.addView(r);
+        LinearLayout.LayoutParams p = lp(-1, 0, weight); p.topMargin = dp(10);
+        col.addView(b, p);
         return v;
     }
 
+    private View tile(Slot s, String name, int icon, boolean solid, View.OnClickListener on) {
+        LinearLayout t = box(false);
+        t.setGravity(Gravity.CENTER); t.setBackground(press(new Slant(solid))); t.setPadding(dp(16), 0, dp(14), 0); t.setOnClickListener(on);
+        int ink = solid ? 0xFF04121C : TEXT;
+        ImageView i = solid ? glyph(icon, ink) : new ImageView(this);
+        t.addView(i, lp(dp(26), dp(26), 0));
+        TextView x = text(name, 14, ink, true); x.setPadding(dp(7), 0, 0, 0); x.setSingleLine(); x.setEllipsize(TextUtils.TruncateAt.END);
+        t.addView(x);
+        if (s != null) { s.icon = i; s.text = x; }
+        return t;
+    }
+
     private View buildTile(Slot s) {
-        LinearLayout t = box(true);
-        t.setGravity(Gravity.CENTER); t.setBackground(card(true)); t.setPadding(dp(8), dp(8), dp(8), dp(8));
-        s.icon = new ImageView(this);
-        t.addView(s.icon, lp(dp(72), dp(72), 0));
-        s.text = text(s.name, 18, TEXT, true);
-        s.text.setGravity(Gravity.CENTER); s.text.setPadding(0, dp(10), 0, 0); s.text.setMaxLines(2); s.text.setEllipsize(TextUtils.TruncateAt.END);
-        t.addView(s.text);
-        t.setOnClickListener(v -> { if (s.app != null) open(s.app); else if (s.store != null) install(s); else openApps(s); });
+        View t = tile(s, s.name, 0, false, v -> { if (s.app != null) open(s.app); else if (s.store != null) install(s); else openApps(s); });
         t.setOnLongClickListener(v -> { openApps(s); return true; });
         return t;
     }
 
     private void paintSlots() {
-        for (Slot s : slots) {
-            if (s.app != null) { s.icon.setImageBitmap(s.app.icon); s.text.setText(s.app.label); s.text.setTextColor(TEXT); }
-            else { s.icon.setImageResource(R.drawable.ic_central_mais); s.text.setText((s.store != null ? "Instalar " : "Escolher ") + s.name); s.text.setTextColor(MUTED); }
+        for (int i = 0; i < slots.length; i++) {
+            Slot s = slots[i];
+            boolean own = s.app != null && prefs.contains("slot" + i); // escolhido pelo dono: mostra o nome do app
+            s.text.setText((own ? s.app.label : s.name).toUpperCase(new Locale("pt", "BR")));
+            s.text.setTextColor(s.app != null ? TEXT : MUTED);
+            if (s.app != null) s.icon.setImageBitmap(s.app.icon); else s.icon.setImageResource(R.drawable.ic_central_mais);
         }
+    }
+
+    /* ---------------- barra de baixo ---------------- */
+    private View buildBar() {
+        LinearLayout b = box(false); b.setGravity(Gravity.CENTER_VERTICAL); b.setPadding(dp(8), dp(7), dp(8), dp(7));
+        b.setBackground(glass(16, alpha(shade(accent, .06f), 235), 0x26FFFFFF));
+        b.addView(key("Vol −", R.drawable.ic_central_vol_menos, false, v -> volume(-1)));
+        b.addView(key("Vol +", R.drawable.ic_central_vol_mais, false, v -> volume(1)));
+
+        LinearLayout m = box(false); m.setGravity(Gravity.CENTER_VERTICAL); m.setBackground(press(new android.graphics.drawable.ColorDrawable(0))); m.setOnClickListener(v -> openPlayer());
+        art = glyph(R.drawable.ic_central_musica, accent); art.setBackground(glass(10, shade(accent, .22f), 0)); art.setClipToOutline(true); art.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        LinearLayout.LayoutParams p = lp(dp(56), dp(56), 0); p.leftMargin = dp(4); m.addView(art, p);
+        LinearLayout tx = box(true); tx.setPadding(dp(12), 0, dp(8), 0);
+        songText = text("", 17, TEXT, true); artistText = text("", 14, 0xFFAEB6C2, false);
+        for (TextView t : new TextView[] { songText, artistText }) { t.setSingleLine(); t.setEllipsize(TextUtils.TruncateAt.END); tx.addView(t); }
+        m.addView(tx, lp(0, -2, 1));
+        b.addView(m, lp(0, -1, 1));
+
+        b.addView(key("Anterior", R.drawable.ic_central_anterior, false, v -> media(KeyEvent.KEYCODE_MEDIA_PREVIOUS)));
+        View play = key("Tocar", R.drawable.ic_central_tocar, true, v -> media(KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE));
+        playIcon = (ImageView) ((LinearLayout) play).getChildAt(0); playText = (TextView) ((LinearLayout) play).getChildAt(1);
+        b.addView(play);
+        b.addView(key("Próxima", R.drawable.ic_central_proxima, false, v -> media(KeyEvent.KEYCODE_MEDIA_NEXT)));
+
+        LinearLayout o = box(false); o.setGravity(Gravity.CENTER); o.setPadding(dp(12), 0, dp(12), 0); o.setOnClickListener(v -> openAutoScan("dash"));
+        obdIcon = glyph(R.drawable.ic_central_obd, accent); o.addView(obdIcon, lp(dp(24), dp(24), 0));
+        stText = text("", 15, TEXT, true); stText.setGravity(Gravity.CENTER); stText.setLines(2); stText.setPadding(dp(8), 0, 0, 0); o.addView(stText);
+        o.setBackground(press(glass(12, shade(accent, .26f), accent)));
+        p = lp(dp(144), -1, 0); p.leftMargin = dp(12); p.rightMargin = dp(4); b.addView(o, p);
+        b.addView(key("Brilho", R.drawable.ic_central_brilho, false, v -> brightness()));
+        b.addView(key("Ajustes", R.drawable.ic_central_ajustes, false, v -> openSettings()));
+        return b;
+    }
+
+    private View key(String s, int icon, boolean strong, View.OnClickListener on) {
+        LinearLayout b = box(true); b.setGravity(Gravity.CENTER); b.setOnClickListener(on);
+        b.setBackground(press(glass(12, strong ? shade(accent, .34f) : 0xFF1A2230, strong ? accent : 0x1FFFFFFF)));
+        b.addView(glyph(icon, TEXT), lp(dp(26), dp(26), 0));
+        TextView t = text(s, 13, TEXT, true); t.setSingleLine(); t.setGravity(Gravity.CENTER); b.addView(t);
+        LinearLayout.LayoutParams p = lp(dp(66), -1, 0); p.leftMargin = p.rightMargin = dp(4); b.setLayoutParams(p);
+        return b;
+    }
+
+    private AudioManager audio() { return (AudioManager) getSystemService(AUDIO_SERVICE); }
+    private void volume(int d) { try { audio().adjustStreamVolume(AudioManager.STREAM_MUSIC, d, AudioManager.FLAG_SHOW_UI); } catch (Exception e) { toast("Esta central não deixou mudar o volume por aqui."); } }
+
+    /** Três níveis de brilho, em rodízio. Na primeira vez o Android pede a permissão. */
+    private void brightness() {
+        if (!Settings.System.canWrite(this)) { toast("Permita “modificar configurações” para o botão de brilho funcionar."); start(new Intent(Settings.ACTION_MANAGE_WRITE_SETTINGS, Uri.parse("package:" + getPackageName())), "Esta central não oferece essa permissão."); return; }
+        try {
+            int b = Settings.System.getInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, 255), n = b > 200 ? 130 : b > 90 ? 40 : 255;
+            Settings.System.putInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS_MODE, Settings.System.SCREEN_BRIGHTNESS_MODE_MANUAL);
+            Settings.System.putInt(getContentResolver(), Settings.System.SCREEN_BRIGHTNESS, n);
+            toast(n == 255 ? "Brilho alto" : n == 130 ? "Brilho médio" : "Brilho baixo");
+        } catch (Exception e) { toast("Esta central não deixou mudar o brilho por aqui."); }
+    }
+
+    /* ---------------- música que está tocando ---------------- */
+    private MediaSessionManager sessions; private MediaController player;
+    private final MediaSessionManager.OnActiveSessionsChangedListener onSessions = this::pickPlayer;
+    private final MediaController.Callback onPlayer = new MediaController.Callback() {
+        @Override public void onMetadataChanged(MediaMetadata m) { paintMusic(); }
+        @Override public void onPlaybackStateChanged(PlaybackState s) { paintMusic(); }
+        @Override public void onSessionDestroyed() { pickPlayer(null); }
+    };
+
+    private boolean canSeeMusic() { String s = Settings.Secure.getString(getContentResolver(), "enabled_notification_listeners"); return s != null && s.contains(getPackageName() + "/"); }
+
+    private void startMusic() {
+        if (canSeeMusic()) try {
+            sessions = (MediaSessionManager) getSystemService(MEDIA_SESSION_SERVICE);
+            ComponentName me = new ComponentName(this, MediaAccess.class);
+            sessions.addOnActiveSessionsChangedListener(onSessions, me, main);
+            pickPlayer(sessions.getActiveSessions(me));
+            return;
+        } catch (Exception ignored) { sessions = null; }
+        paintMusic();
+    }
+    private void stopMusic() {
+        if (sessions != null) try { sessions.removeOnActiveSessionsChangedListener(onSessions); } catch (Exception ignored) {}
+        sessions = null;
+        if (player != null) player.unregisterCallback(onPlayer);
+        player = null;
+    }
+    private void pickPlayer(List<MediaController> l) {
+        if (player != null) player.unregisterCallback(onPlayer);
+        player = null;
+        if (l != null) for (MediaController c : l) if (player == null || (playing(c) && !playing(player))) player = c;
+        if (player != null) player.registerCallback(onPlayer, main);
+        paintMusic();
+    }
+    private static boolean playing(MediaController c) { PlaybackState s = c.getPlaybackState(); return s != null && s.getState() == PlaybackState.STATE_PLAYING; }
+
+    private void paintMusic() {
+        MediaMetadata m = player == null ? null : player.getMetadata();
+        String t = m == null ? null : m.getString(MediaMetadata.METADATA_KEY_TITLE), a = m == null ? null : m.getString(MediaMetadata.METADATA_KEY_ARTIST);
+        boolean low = ((ActivityManager) getSystemService(ACTIVITY_SERVICE)).isLowRamDevice(); // nesses aparelhos o Android não oferece o acesso
+        songText.setText(!TextUtils.isEmpty(t) ? t : "Nenhuma música tocando");
+        artistText.setText(!TextUtils.isEmpty(t) ? (a == null ? "" : a) : canSeeMusic() || low ? "Toque para abrir o player" : "Toque para mostrar aqui");
+        boolean on = player != null && playing(player);
+        playIcon.setImageResource(on ? R.drawable.ic_central_pausar : R.drawable.ic_central_tocar); playText.setText(on ? "Pausar" : "Tocar");
+        Bitmap b = m == null ? null : m.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART);
+        if (b == null && m != null) b = m.getBitmap(MediaMetadata.METADATA_KEY_ART);
+        if (b != null) { art.clearColorFilter(); art.setImageBitmap(Bitmap.createScaledBitmap(b, dp(56), dp(56), true)); }
+        else { art.setImageResource(R.drawable.ic_central_musica); art.setColorFilter(accent); }
+    }
+
+    private void media(int key) {
+        if (player != null) {
+            MediaController.TransportControls t = player.getTransportControls();
+            if (key == KeyEvent.KEYCODE_MEDIA_NEXT) t.skipToNext(); else if (key == KeyEvent.KEYCODE_MEDIA_PREVIOUS) t.skipToPrevious(); else if (playing(player)) t.pause(); else t.play();
+            return;
+        }
+        audio().dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, key)); audio().dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, key));
+    }
+
+    private void openPlayer() {
+        if (player != null) { Intent i = getPackageManager().getLaunchIntentForPackage(player.getPackageName()); if (i != null) { start(i, "Não consegui abrir o player."); return; } }
+        else if (!canSeeMusic() && !((ActivityManager) getSystemService(ACTIVITY_SERVICE)).isLowRamDevice()) {
+            toast("Ligue “AutoScan: música na tela inicial”. Ele só lê a música, não as notificações.");
+            start(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS), "Esta central não oferece esse acesso. Os botões de música continuam funcionando."); return;
+        }
+        for (Slot s : slots) if ("music".equals(s.word)) { if (s.app != null) open(s.app); else openApps(s); }
+    }
+
+    /* ---------------- números do carro ---------------- */
+    private int beat = 0;
+    private void paintStatus() { // Wi-Fi e Bluetooth mudam pouco: basta olhar a cada 5 segundos
+        if (beat++ % 5 != 0) return;
+        boolean net = false, bt = false;
+        try { NetworkInfo n = ((ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE)).getActiveNetworkInfo(); net = n != null && n.isConnected(); } catch (Exception ignored) {}
+        try { BluetoothAdapter a = BluetoothAdapter.getDefaultAdapter(); bt = a != null && a.isEnabled(); } catch (Exception ignored) {}
+        wifiIcon.setColorFilter(net ? accent : 0xFF66707E); btIcon.setColorFilter(bt ? accent : 0xFF66707E);
     }
 
     private void paintCar() {
         ObdPlugin.Live l = ObdPlugin.live();
-        String st = !l.on ? "Desconectado. Toque para abrir e ler o carro." : l.down ? "Reconectando o scanner…" : l.waiting ? "Aguardando a ignição" : l.rpm == null ? "Conectado" : "Lendo o carro";
-        String spd = num(l.spd, 0), tmp = num(l.temp, 0), vol = num(l.volt, 1), rpm = num(l.rpm, 0);
-        String all = st + spd + "|" + tmp + "|" + vol + "|" + rpm;
+        String st = !l.on ? "Conectar\nOBD2" : l.down ? "Reconectando\nscanner" : l.waiting ? "Aguardando\nignição" : l.rpm == null ? "OBD2\nconectado" : "Lendo\no carro";
+        String[] v = { num(l.spd, 0), num(l.km, 1), num(l.volt, 1), num(l.rpm, 0), num(l.temp, 0), num(l.kml, 1) };
+        String all = st + TextUtils.join("|", v);
         if (all.equals(painted)) return; // nada mudou: não redesenha
         painted = all;
-        stText.setText(st);
-        GradientDrawable d = new GradientDrawable(); d.setShape(GradientDrawable.OVAL);
-        d.setColor(!l.on ? 0xFF52525B : l.down || l.waiting ? WARN : ACCENT);
-        stDot.setBackground(d);
-        spdText.setText(spd);
-        tempText.setText(l.temp == null ? "–" : tmp + " °C"); voltText.setText(l.volt == null ? "–" : vol + " V"); rpmText.setText(rpm);
-        tempText.setTextColor(l.temp != null && l.temp >= 105 ? 0xFFEF4444 : TEXT);
+        stText.setText(st); obdIcon.setColorFilter(l.down || l.waiting ? WARN : accent);
+        TextView[] t = { spdText, kmText, voltText, rpmText, tempText, kmlText };
+        for (int i = 0; i < t.length; i++) t[i].setText(v[i]);
+        tempText.setTextColor(l.temp != null && l.temp >= 105 ? 0xFFFF5A5A : TEXT);
     }
 
-    private static String num(Double v, int dec) { return v == null ? "–" : String.format(new Locale("pt", "BR"), "%." + dec + "f", v); }
+    private static String num(Double v, int dec) { return v == null ? "--" : String.format(new Locale("pt", "BR"), "%." + dec + "f", v); }
 
     /* ---------------- apps instalados ---------------- */
     private void loadApps() {
@@ -331,7 +576,7 @@ public class HomeActivity extends Activity {
                 .addFlags(Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED), "Não consegui abrir " + a.label + ".");
     }
 
-    private void openAutoScan() { start(new Intent(this, MainActivity.class), "Não consegui abrir o AutoScan."); }
+    private void openAutoScan(String tab) { start(new Intent(this, MainActivity.class).putExtra("tab", tab), "Não consegui abrir o AutoScan."); }
 
     private void install(Slot s) {
         try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + s.store)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
@@ -344,7 +589,7 @@ public class HomeActivity extends Activity {
         int n = Settings.Global.getInt(getContentResolver(), Settings.Global.BOOT_COUNT, 0);
         if (n == prefs.getInt("boot", -1)) return;
         prefs.edit().putInt("boot", n).apply();
-        main.postDelayed(this::openAutoScan, 1500);
+        main.postDelayed(() -> openAutoScan("dash"), 1500);
     }
 
     /* ---------------- painéis ---------------- */
@@ -439,6 +684,11 @@ public class HomeActivity extends Activity {
                 () -> start(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setComponent(new ComponentName(ai.packageName, ai.name)), "Não consegui abrir a tela original."));
         }
         item(l, "Trocar a tela inicial padrão", "Escolha entre o AutoScan Launcher e a tela original da central.", this::chooseHome);
+        item(l, "Cor da tela inicial", THEME_NAMES[prefs.getInt("theme", 0) % THEMES.length] + ". Toque para trocar.", () -> {
+            prefs.edit().putInt("theme", (prefs.getInt("theme", 0) + 1) % THEMES.length).apply();
+            accent = THEMES[prefs.getInt("theme", 0)]; stopMusic();
+            root.removeAllViews(); panel = null; painted = ""; beat = 0; root.addView(buildHome()); paintSlots(); paintCar(); paintStatus(); startMusic(); openSettings();
+        });
         TextView[] mem = new TextView[1];
         mem[0] = item(l, "Liberar memória", memText(), () -> freeMemory(mem[0]));
         TextView[] auto = new TextView[1];

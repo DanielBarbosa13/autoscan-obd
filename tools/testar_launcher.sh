@@ -41,17 +41,22 @@ adb shell cmd package set-home-activity $P/.HomeActivity
 adb shell input keyevent KEYCODE_HOME; foto 2-inicio 5
 checa "vira tela inicial" HomeActivity
 adb shell dumpsys meminfo $P > $OUT/memoria-inicio.txt; grep -E 'TOTAL|WebViews|Activities' $OUT/memoria-inicio.txt || true
-toca "Todos os apps"; foto 3-apps
+toca "APPS"; foto 3-apps
 adb shell input keyevent KEYCODE_BACK; sleep 1
 toca "Ajustes"; foto 4-ajustes
 adb shell input swipe 500 500 500 100; foto 5-ajustes-fim
 adb shell input keyevent KEYCODE_HOME; foto 6-volta 2
 checa "Início fecha o painel" HomeActivity
-toca "AutoScan OBD"; foto 7a-abrindo 4; foto 7-autoscan 35
+toca "Meu carro"; foto 7a-abrindo 4; foto 7-autoscan 35
 checa "toque abre o AutoScan" MainActivity
 adb shell dumpsys meminfo $P > $OUT/memoria-autoscan.txt; grep -E 'TOTAL|WebViews' $OUT/memoria-autoscan.txt || true
 adb shell input keyevent KEYCODE_HOME; sleep 2
 checa "Início volta para o launcher" HomeActivity
+toca "Viagens"; foto 7b-viagens 12
+# a primeira leitura só liga a acessibilidade da página; a segunda já traz os textos dela
+for i in 1 2; do adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; sleep 2; done
+adb shell cat /sdcard/ui.xml | grep -q 'Iniciar viagem' && echo "Viagens abre a aba certa" || { echo "FALHOU: Viagens não abriu a aba"; FALHAS=1; }
+adb shell input keyevent KEYCODE_HOME; sleep 2
 toca "Ajustes"; sleep 1; toca "Trocar a tela inicial"; foto 8-trocar 3
 foco
 adb logcat -d > $OUT/log.txt

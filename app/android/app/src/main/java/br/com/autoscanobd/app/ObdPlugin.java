@@ -101,7 +101,7 @@ public class ObdPlugin extends Plugin {
 
     /* ---------------- leitura ao vivo para a tela inicial da central ---------------- */
     static volatile ObdPlugin cur;
-    static final class Live { boolean on, waiting, down; Double rpm, spd, temp, volt; }
+    static final class Live { boolean on, waiting, down; Double rpm, spd, temp, volt, km, kml; }
 
     static Live live() {
         Live l = new Live();
@@ -110,6 +110,12 @@ public class ObdPlugin extends Plugin {
         if (!l.on) return l;
         l.down = p.linkDown;
         l.waiting = p.bg && p.bgWaiting;
+        JSObject c = p.bgCfg;
+        if (c != null && c.has("dayKm")) { // trajeto de hoje: o que a tela somou mais o que o leitor nativo somou
+            double km = c.optDouble("dayKm", 0) + (p.bg ? p.tKm : 0), lt = (c.optDouble("dayL", 0) + (p.bg ? p.tRawL : 0)) * c.optDouble("k", 1);
+            l.km = km;
+            if (km > 0.3 && lt > 0.02) l.kml = km / lt;
+        }
         if (l.down || l.waiting) return l;
         long now = System.currentTimeMillis();
         l.rpm = p.bgFresh("0C", now, 6000); l.spd = p.bgFresh("0D", now, 6000);
@@ -259,6 +265,35 @@ public class ObdPlugin extends Plugin {
         r.put("model", Build.MANUFACTURER + " " + Build.MODEL);
         r.put("android", Build.VERSION.RELEASE);
         call.resolve(r);
+    }
+
+    /* ---------------- tela inicial da central ---------------- */
+    // Aba que a tela inicial pediu para abrir (Meu carro, Viagens). Fica guardada até a página terminar de carregar.
+    private String wantedTab = "";
+    @Override
+    protected void handleOnNewIntent(Intent i) { // o Capacitor também chama aqui na abertura do app
+        super.handleOnNewIntent(i);
+        String t = i == null ? null : i.getStringExtra("tab");
+        if (t == null || t.isEmpty()) return;
+        i.removeExtra("tab");
+        if (hasListeners("openTab")) { JSObject o = new JSObject(); o.put("tab", t); notifyListeners("openTab", o); }
+        else wantedTab = t;
+    }
+    @PluginMethod
+    public void launchTab(PluginCall call) { JSObject r = new JSObject(); r.put("tab", wantedTab); wantedTab = ""; call.resolve(r); }
+
+    /** Guarda a imagem do carro do Painel para a tela inicial da central mostrar o mesmo carro. */
+    @PluginMethod
+    public void homeCar(PluginCall call) {
+        try {
+            byte[] b = android.util.Base64.decode(call.getString("base64", ""), android.util.Base64.DEFAULT);
+            File tmp = new File(getContext().getFilesDir(), "carro-inicio.tmp"), f = new File(getContext().getFilesDir(), "carro-inicio.img");
+            try (FileOutputStream o = new FileOutputStream(tmp)) { o.write(b); }
+            if (!tmp.renameTo(f)) throw new java.io.IOException("arquivo não pôde ser salvo");
+            getContext().getSharedPreferences("central", Context.MODE_PRIVATE).edit()
+                    .putBoolean("carCut", call.getBoolean("cut", true)).putString("carName", call.getString("name", "")).apply();
+            call.resolve();
+        } catch (Exception e) { call.reject("Não consegui guardar a imagem do carro: " + e.getMessage()); }
     }
 
     @PluginMethod

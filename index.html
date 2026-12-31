@@ -1066,7 +1066,7 @@ const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hex2 = n => n.toString(16).toUpperCase().padStart(2, '0');
 const SPP = '00001101-0000-1000-8000-00805f9b34fb';
-const APP_VER = '0.18.0';
+const APP_VER = '0.19.0';
 document.getElementById('footVer').textContent = APP_VER;
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 // import() escondido do analisador: WebView anterior ao 63 recusa o arquivo inteiro se vir a palavra
@@ -2538,6 +2538,8 @@ async function sr2dLib() {
     tinted.key = key; tinted.c = c; return c;
   }
   return {
+    // só o carro, sem salão e com fundo transparente (tela inicial da multimídia)
+    async cut(k, yaw, color, accent) { kind = k; const F = frame(yaw), v = await get(F.n); return paintFrame(F.n, v, color, accent); },
     async setCar(k, dims, lb) { kind = k; label = lb; await get(frame(SR.yaw).n); for (const d of [-1, 1, -2, 2]) get(frame(SR.yaw + d * M.step).n).catch(() => {}); },
     render(V, yaw, color, accent, z, put) {
       let F = frame(yaw); if (!imgs[F.n] || !imgs[F.n].v) return;
@@ -2604,7 +2606,29 @@ async function srPaint(fast) {
       await srDraw(t, SR.src, { mode: ph.cut ? 'show' : 'full', cam: ph.cam, size: ph.size });
     }
     if (job !== srJob) return; cv.width = t.width; cv.height = t.height; cv.getContext('2d').drawImage(t, 0, 0);
+    if (fast !== true) homeCar();
   } catch (e) { log('er', 'Showroom: ' + e.message); if (d3) { SR.no3d = true; renderShowCar(); } }
+}
+// Na versão da multimídia, a tela inicial mostra o mesmo carro do Painel
+let homeKey = '';
+async function homeCar() {
+  if (!NATIVE || !S.central) return;
+  const ph = SR.ph, d3 = sr3dOn(), cut = d3 || !!ph.cut, name = getCar() ? carName() : '', col = SH_COLORS[store.get('showColor', 0) % SH_COLORS.length][0];
+  const key = [d3 ? sr3dKind() + paintCol() + col : ph.d.length + ph.d.slice(-60), cut, name].join('|');
+  if (key === homeKey) return; homeKey = key;
+  try {
+    let c;
+    if (d3) c = await (SR.flat ||= await sr2dLib()).cut(sr3dKind(), 40, paintCol(), col);
+    else { const im = await loadImg(ph.d), k = Math.min(1, 900 / im.width); c = mkCanvas(im.width * k, im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); }
+    if (cut) c = trimAlpha(c);
+    await Obd.homeCar({ base64: c.toDataURL(cut ? 'image/png' : 'image/jpeg', .88).split(',')[1], cut, name });
+  } catch (e) { homeKey = ''; log('er', 'Carro da tela inicial: ' + e.message); }
+}
+function trimAlpha(c) {
+  const w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data; let x0 = w, x1 = 0, y0 = h, y1 = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 <= x0 || y1 <= y0) return c;
+  const o = mkCanvas(x1 - x0 + 1, y1 - y0 + 1); o.getContext('2d').drawImage(c, -x0, -y0); return o;
 }
 const srResized = () => { clearTimeout(SR.rz); SR.rz = setTimeout(srPaint, 120); };
 if (window.ResizeObserver) new ResizeObserver(srResized).observe($('#shStage')); else window.addEventListener('resize', srResized);
@@ -3352,7 +3376,7 @@ function alStateIn(x, fired) {
 }
 function bgCfg() {
   return { pids: [...BG_PIDS, ...(S.recording ? BG_REC_PIDS : [])].filter(p => !S.supported.size || S.supported.has(p)), rec: !!S.recording, disp: CFG.disp, ve: CFG.ve, apl: airPerLiter(), k: CFG.k,
-    trip: !!T.active, tripKm: T.km || 0, tripL: T.rawL || 0, alerts: { ...AL }, alState: alStateOut(), mil: S.supported.has('01'), waiting: !!(S.waiting || S.reconnecting), sp: S.supported.size || S.m22 ? spCmd() : 'ATSP0', init: S.carInit || [], m22: !!S.m22 };
+    dayKm: S.sim ? 0 : dayGet().km, dayL: S.sim ? 0 : dayGet().rawL, trip: !!T.active, tripKm: T.km || 0, tripL: T.rawL || 0, alerts: { ...AL }, alState: alStateOut(), mil: S.supported.has('01'), waiting: !!(S.waiting || S.reconnecting), sp: S.supported.size || S.m22 ? spCmd() : 'ATSP0', init: S.carInit || [], m22: !!S.m22 };
 }
 // O Android congela o JavaScript quando o app sai da tela: passamos a leitura para o código nativo.
 async function bgHandOff() {
@@ -4614,7 +4638,10 @@ async function autoConnect() {
   log('in', 'Conectando sozinho no último scanner: ' + last.name);
   try { await $('#btnConnect').onclick(); } finally { S.autoDev = null; }
 }
+const goTab = t => { if (t && document.getElementById('tab-' + t)) showTab(t); };
+if (NATIVE) { Obd.addListener('openTab', e => goTab(e.tab)); Obd.launchTab().then(r => goTab(r.tab)).catch(() => {}); }
 if (NATIVE) Obd.status().then(st => {
+  S.central = !!st.central; homeCar();
   const on = () => store.get('autoConn', !!st.central), box = $('#autoConn');
   box.checked = on(); box.onchange = () => store.set('autoConn', box.checked);
   if (on()) autoConnect();

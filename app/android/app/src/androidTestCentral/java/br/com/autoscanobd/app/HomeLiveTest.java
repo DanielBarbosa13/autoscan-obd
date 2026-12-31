@@ -41,19 +41,22 @@ public class HomeLiveTest {
         in.runOnMainSync(() -> p[0] = new ObdPlugin());
         field("bg").setBoolean(p[0], true);
         put(p[0], "0C", 2150); put(p[0], "0D", 62); put(p[0], "05", 91); put(p[0], "42", 14.1);
+        // 20 km que a tela já tinha somado + 3,4 km do leitor nativo, com 2 litros no total
+        field("bgCfg").set(p[0], new com.getcapacitor.JSObject().put("dayKm", 20.0).put("dayL", 1.5).put("k", 1.0));
+        field("tKm").setDouble(p[0], 3.4); field("tRawL").setDouble(p[0], 0.5);
         ObdPlugin.cur = p[0];
         Activity a = in.startActivitySync(new Intent(c, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         String t = texts(a.getWindow().getDecorView());
-        assertTrue(t, t.contains("Desconectado")); // sem o serviço ligado não mostra número velho
+        assertTrue(t, t.contains("Conectar\nOBD2")); // sem o serviço ligado não mostra número velho
         in.runOnMainSync(() -> ObdService.start(a, "teste", "teste"));
         Thread.sleep(4000);
         t = texts(a.getWindow().getDecorView());
-        assertTrue(t, t.contains("Lendo o carro") && t.contains("\n62\n") && t.contains("91 °C") && t.contains("14,1 V") && t.contains("2150"));
+        assertTrue(t, t.contains("Lendo\no carro") && t.contains("\n62\n") && t.contains("\n91\n") && t.contains("\n14,1\n") && t.contains("\n2150\n") && t.contains("\n23,4\n") && t.contains("\n11,7\n"));
         Thread.sleep(8000); // tempo para a captura de tela feita de fora
         field("linkDown").setBoolean(p[0], true);
         Thread.sleep(1500);
         t = texts(a.getWindow().getDecorView());
-        assertTrue(t, t.contains("Reconectando") && !t.contains("91 °C"));
+        assertTrue(t, t.contains("Reconectando") && !t.contains("\n91\n"));
         ObdService.stop(a); ObdPlugin.cur = null;
     }
 }
