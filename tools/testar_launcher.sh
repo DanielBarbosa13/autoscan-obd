@@ -66,6 +66,7 @@ checa "Início volta para o launcher" HomeActivity
 toca "Trajeto hoje"; foto 7b-viagens 12
 # a primeira leitura só liga a acessibilidade da página; a segunda já traz os textos dela
 for i in 1 2; do adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; sleep 2; done
+adb shell cat /sdcard/ui.xml | grep -o 'O AutoScan não conseguiu iniciar[^"]*' && { echo "FALHOU: a página do AutoScan deu erro ao abrir"; FALHAS=1; } || true
 adb shell cat /sdcard/ui.xml | grep -q 'Iniciar viagem' && echo "Trajeto abre a aba certa" || { echo "FALHOU: Trajeto não abriu a aba"; FALHAS=1; }
 adb shell input keyevent KEYCODE_HOME; sleep 2
 toca "Ajustes"; sleep 1; toca "Trocar a tela inicial"; foto 8-trocar 3

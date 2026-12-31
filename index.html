@@ -2623,7 +2623,7 @@ async function homeCar() {
 }
 // nome do carro, etanol no tanque, falhas e alertas também aparecem na tela inicial da multimídia
 function homeInfo(x) { if (NATIVE && S.central) Obd.homeInfo(x).catch(e => log('er', 'Tela inicial: ' + e.message)); }
-function homeCarInfo() { const c = getCar(), n = c && !c.legacy ? [brandName(c.marca), titleCase(c.modelo), c.ano].filter(Boolean).join(' ') : carName(); homeInfo({ name: n === 'Meu carro' ? '' : n, eth: Math.round(CFG.eth) }); }
+function homeCarInfo() { if (!S.central) return; const c = getCar(), n = c && !c.legacy ? [brandName(c.marca), titleCase(c.modelo), c.ano].filter(Boolean).join(' ') : carName(); homeInfo({ name: n === 'Meu carro' ? '' : n, eth: Math.round(CFG.eth) }); }
 function trimAlpha(c) {
   const w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data; let x0 = w, x1 = 0, y0 = h, y1 = 0;
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
