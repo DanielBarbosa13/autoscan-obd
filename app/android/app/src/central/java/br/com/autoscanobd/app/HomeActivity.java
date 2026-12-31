@@ -286,6 +286,11 @@ public class HomeActivity extends Activity {
         o.addView(obdIcon = glyph(R.drawable.ic_central_obd, accent), lp(dp(22), dp(22), 0));
         stText = text("", 15, TEXT, true); stText.setPadding(dp(8), 0, 0, 0); o.addView(stText);
         FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(-2, dp(48), Gravity.TOP | Gravity.END); p.topMargin = dp(4); f.addView(o, p);
+        // marca do app, pequena, embaixo do botão do OBD; não recebe toque para não atrapalhar o giro do carro
+        LinearLayout b = box(false); b.setGravity(Gravity.CENTER_VERTICAL); b.setContentDescription("AutoScan");
+        ImageView m = new ImageView(this); m.setImageResource(R.drawable.ic_central_marca); b.addView(m, lp(dp(20), dp(20), 0));
+        TextView mt = text("AutoScan", 14, TEXT, true); mt.setPadding(dp(6), 0, 0, 0); b.addView(mt);
+        p = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.END); p.topMargin = dp(62); p.rightMargin = dp(16); f.addView(b, p);
         nameText = text("", 18, TEXT, true); nameText.setGravity(Gravity.CENTER); nameText.setSingleLine(); nameText.setEllipsize(TextUtils.TruncateAt.END);
         p = new FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM); p.leftMargin = dp(134); p.rightMargin = dp(16); p.bottomMargin = dp(8); f.addView(nameText, p);
         return f;
