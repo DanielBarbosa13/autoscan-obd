@@ -43,6 +43,7 @@ adb shell cmd package set-home-activity $P/.HomeActivity
 adb shell pm grant $P android.permission.ACCESS_FINE_LOCATION; adb shell settings put secure location_providers_allowed +gps
 adb shell input keyevent KEYCODE_HOME; sleep 4; adb emu geo fix -46.6549 -23.5888; foto 2-inicio 8
 checa "vira tela inicial" HomeActivity
+adb shell am force-stop $P; echo "abertura a frio: $(adb shell am start -W $P/.HomeActivity | grep TotalTime)"; sleep 6
 adb shell dumpsys meminfo $P > $OUT/memoria-inicio.txt; grep -E 'TOTAL|WebViews|Activities' $OUT/memoria-inicio.txt || true
 # mapa: as imagens foram baixadas de verdade? (no GitHub há internet; no emulador local pode não haver)
 adb root >/dev/null 2>&1 || true; sleep 3; N=$(adb shell ls /data/data/$P/cache/mapa 2>/dev/null | grep -c '^16_' || true); echo "imagens do mapa baixadas: $N"

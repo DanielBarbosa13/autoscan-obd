@@ -51,7 +51,7 @@ final class CarView extends View {
     }
 
     void close() { io.shutdownNow(); }
-    boolean turned() { return prefs.contains("carYaw"); }
+    boolean turned() { return kind.isEmpty() || prefs.contains("carYaw"); }
 
     /** Lê de novo a escolha feita no Painel do AutoScan. */
     void refresh() {
@@ -123,22 +123,22 @@ final class CarView extends View {
     }
 
     @Override protected void onDraw(Canvas c) {
-        float w = getWidth(), h = getHeight(), floor = h * .81f;
+        float w = getWidth(), h = getHeight(), floor = h * .855f;
         // luz de estúdio atrás do carro e no piso
         p.setShader(glow);
-        c.save(); c.translate(w / 2, h * .50f); c.scale(w * .56f, h * .50f); c.drawCircle(0, 0, 1, p); c.restore();
+        c.save(); c.translate(w / 2, h * .55f); c.scale(w * .56f, h * .50f); c.drawCircle(0, 0, 1, p); c.restore();
         c.save(); c.translate(w / 2, floor); c.scale(w * .52f, h * .17f); c.drawCircle(0, 0, 1, p); c.restore();
         p.setShader(null);
         if (kind.isEmpty()) { if (own != null) drawOwn(c, w, h, floor); return; }
         if (shown == null) return;
-        float k = Math.min(w / (2 * half * .93f), h * .66f / 345);
-        c.save(); c.translate(w / 2, floor - 330 * k - top * k); c.scale(k, k);
+        float k = Math.min(w / (2 * half), h * .56f / (825 - top));
+        c.save(); c.translate(w / 2, floor - 825 * k); c.scale(k, k);
         c.drawBitmap(shown.b, shown.x, shown.y, p); c.restore();
     }
 
     private void drawOwn(Canvas c, float w, float h, float floor) {
         boolean cut = prefs.getBoolean("carCut", true);
-        float k = Math.min(w * .9f / own.getWidth(), h * .62f / own.getHeight()), cw = own.getWidth() * k, ch = own.getHeight() * k;
+        float k = Math.min(w * .9f / own.getWidth(), h * .56f / own.getHeight()), cw = own.getWidth() * k, ch = own.getHeight() * k;
         RectF r = new RectF((w - cw) / 2, floor - ch, (w + cw) / 2, floor);
         if (cut) { c.drawBitmap(own, null, r, p); return; }
         Path clip = new Path(); clip.addRoundRect(r, 16 * dp, 16 * dp, Path.Direction.CW); c.save(); c.clipPath(clip); c.drawBitmap(own, null, r, p); c.restore();
