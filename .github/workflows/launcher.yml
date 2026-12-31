@@ -55,7 +55,7 @@ jobs:
           api-level: 27
           arch: x86
           ram-size: 2048M
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -skin 1024x600
           disable-animations: false
           script: bash tools/testar_launcher.sh
 

@@ -25,6 +25,8 @@ adb shell settings put system accelerometer_rotation 0
 adb shell settings put global hidden_api_policy 1 || true
 adb shell settings put global hide_error_dialogs 1
 sleep 3
+# o Android limita "wm size" ao dobro da tela original: sem isto o teste rodaria em 640x600 sem ninguém notar
+adb shell wm size | tail -1 | grep -q 1024x600 || { echo "FALHOU: a tela do emulador não é 1024x600"; adb shell wm size; exit 1; }
 
 # 1. números ao vivo na tela inicial
 adb install -r app/android/app/build/outputs/apk/central/debug/app-central-debug.apk
