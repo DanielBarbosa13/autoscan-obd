@@ -1,0 +1,7 @@
+<!-- mesma marca do cabeçalho do AutoScan (index.html, .brand); o trilho é um pouco mais claro para aparecer no fundo escuro -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="22dp" android:height="22dp" android:viewportWidth="32" android:viewportHeight="32">
+    <path android:pathData="M7.515,24.485A12,12 0 1 1 24.485,24.485" android:strokeColor="#33434F" android:strokeWidth="3.5" android:strokeLineCap="round"/>
+    <path android:pathData="M7.515,24.485A12,12 0 1 1 24.69,7.72" android:strokeColor="#1FC7AE" android:strokeWidth="3.5" android:strokeLineCap="round"/>
+    <path android:pathData="M16,16L21,11" android:strokeColor="#F4B942" android:strokeWidth="2.5" android:strokeLineCap="round"/>
+    <path android:pathData="M13.8,16A2.2,2.2 0 1 1 18.2,16A2.2,2.2 0 1 1 13.8,16" android:fillColor="#F4B942"/>
+</vector>

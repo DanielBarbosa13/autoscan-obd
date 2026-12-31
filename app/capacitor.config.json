@@ -2,5 +2,13 @@
   "appId": "br.com.autoscanobd.app",
   "appName": "AutoScan OBD",
   "webDir": "www",
-  "android": { "allowMixedContent": false }
+  "backgroundColor": "#0A0A0A",
+  "android": {
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SystemBars": {
+      "style": "DARK"
+    }
+  }
 }

@@ -13,10 +13,14 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
         <item name="android:background">@null</item>
+        <!-- aparece atrás da barra do sistema -->
+        <item name="android:windowBackground">@color/fundo</item>
     </style>
 
 
     <style name="AppTheme.NoActionBarLaunch" parent="Theme.SplashScreen">
-        <item name="android:background">@drawable/splash</item>
+        <!-- abre escuro: a tela branca de antes ofuscava à noite e parecia travada em aparelho lento -->
+        <item name="android:background">@color/fundo</item>
+        <item name="android:windowBackground">@color/fundo</item>
     </style>
 </resources>

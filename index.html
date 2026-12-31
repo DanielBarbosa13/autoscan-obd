@@ -22,11 +22,11 @@
   /* neutros */
   --bg:#0A0A0A;--surface:#111214;--surface2:#17181B;--surface3:#1F2024;
   --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.14);
-  --text:#FAFAFA;--muted:#A1A1AA;--dim:#71717A;
+  --text:#FAFAFA;--muted:#B8C0CC;--dim:#8E97A4;
   /* acento único */
   --primary:#1FC7AE;--primary-ink:#03231E;--primary-soft:rgba(31,199,174,.12);
   /* semânticas */
-  --ok:#22C55E;--warn:#F59E0B;--danger:#EF4444;--cyan:#38BDF8;
+  --ok:#22C55E;--warn:#F59E0B;--danger:#FF5A5A;--cyan:#38BDF8;
   --violet:var(--muted);
   /* forma */
   --r-sm:6px;--r:12px;--r-lg:16px;--pill:999px;
@@ -101,7 +101,7 @@ button.btn:hover,a.btn:hover{filter:brightness(1.08)}
 button.btn:active{filter:brightness(.95)}
 button.btn.sec,a.btn.sec{background:var(--surface2);color:var(--text);border-color:var(--line2)}
 button.btn.sec:hover,a.btn.sec:hover{background:var(--surface3);filter:none}
-button.btn.danger{background:var(--danger);color:#fff}
+button.btn.danger{background:#DC2626;color:#fff}
 button.btn:disabled{opacity:.4;cursor:not-allowed;filter:none}
 select,input[type=number],input[type=text],input[type=date],textarea{background:var(--surface2);color:var(--text);border:1px solid var(--line2);border-radius:var(--r-sm);height:40px;padding:0 12px;font-size:14px;font-family:inherit;transition:border-color .15s var(--ease)}
 textarea{height:auto;min-height:88px;padding:8px 12px;width:100%;resize:vertical}
@@ -167,7 +167,7 @@ footer{color:var(--dim);font-size:12px;text-align:center;padding:24px 24px 96px}
 .ref:not(.fuse) td:first-child{grid-column:1/-1;font-weight:600;padding-bottom:4px}.ref td[data-l]::before{content:attr(data-l);display:block;font-family:var(--sans,inherit);font-size:11px;color:var(--dim)}}
 a.btn{height:auto;min-height:40px;padding:8px 16px;text-align:center}.ref.fuse td.num{white-space:normal}#fuseDlg{max-width:720px;width:calc(100% - 24px)}#fuseDlg h3{font-size:14px;margin:16px 0 6px}
 /* ---------- vitrine (tela inicial, padrão "garagem": calma, um acento, carro no centro) ---------- */
-.sh{--glow:#1FC7AE;--sh-line:rgba(255,255,255,.09);--sh-card:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));--sh-lbl:#8E99A8;position:relative;margin-bottom:24px;padding:22px 24px 18px;border-radius:18px;background:radial-gradient(60% 75% at 66% 52%,color-mix(in srgb,var(--glow) 9%,#101722) 0%,#0b1018 55%,#07090d 100%);border:1px solid var(--sh-line);overflow:hidden;color:#F2F5F8}
+.sh{--glow:#1FC7AE;--sh-line:rgba(255,255,255,.09);--sh-card:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));--sh-lbl:#A9B3C0;position:relative;margin-bottom:24px;padding:22px 24px 18px;border-radius:18px;background:radial-gradient(60% 75% at 66% 52%,color-mix(in srgb,var(--glow) 9%,#101722) 0%,#0b1018 55%,#07090d 100%);border:1px solid var(--sh-line);overflow:hidden;color:#F2F5F8}
 .sh-grid{display:grid;grid-template-columns:minmax(230px,300px) 1fr;gap:20px 28px}
 .sh-side{display:flex;flex-direction:column;gap:12px;min-width:0}
 .sh-main{position:relative;display:flex;flex-direction:column;min-width:0}
@@ -225,7 +225,7 @@ html.old-gap .sh-kick>.sh-logo:not(.has)+*{margin-left:0}
 .sh-m{padding:10px 16px;min-width:0}.sh-m+.sh-m{border-left:1px solid var(--sh-line)}
 .sh-m .v{display:flex;align-items:baseline;gap:6px;margin-top:2px}.sh-m b{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}
 .sh-m .s{font-size:11px;color:var(--sh-lbl);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sh-m.hot b{color:#F59E0B}.sh-m.bad b{color:#EF4444}
+.sh-m.hot b{color:#F59E0B}.sh-m.bad b{color:var(--danger)}
 .sh-dock{display:flex;align-items:stretch;gap:4px;margin-top:18px;padding:10px 12px;border:1px solid var(--sh-line);border-radius:16px;background:rgba(255,255,255,.025)}
 .sh-dock .dv{width:1px;margin:6px 6px;background:var(--sh-line);flex:none}
 .sh-app{position:relative;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px 2px;background:none;border:0;border-radius:12px;color:#D5DBE2;font:500 11.5px var(--font);text-decoration:none;cursor:pointer}
@@ -649,6 +649,7 @@ details.al-adv summary{cursor:pointer;color:var(--primary);font-weight:500;margi
         <button class="btn sec" id="btnDisconnect" disabled>Desconectar</button>
       </div>
       <p class="muted small web-only" style="margin-top:14px">No Bluetooth comum a velocidade é ignorada, pode deixar 38400. Ela só importa em cabo USB.</p>
+      <label class="app-only" style="margin-top:14px"><input type="checkbox" id="autoConn"> Conectar sozinho no último scanner ao abrir o app</label>
       <p class="muted small app-only" id="lastDevInfo" style="margin-top:14px"></p>
     </div>
     <div class="card">
@@ -1065,7 +1066,7 @@ const $ = s => document.querySelector(s);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const hex2 = n => n.toString(16).toUpperCase().padStart(2, '0');
 const SPP = '00001101-0000-1000-8000-00805f9b34fb';
-const APP_VER = '0.17.5';
+const APP_VER = '0.22.0';
 document.getElementById('footVer').textContent = APP_VER;
 const NATIVE = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
 // import() escondido do analisador: WebView anterior ao 63 recusa o arquivo inteiro se vir a palavra
@@ -1183,7 +1184,7 @@ class NativeTransport {
       for (let i = 0; i < 12 && !st.enabled; i++) { await sleep(1000); st = await Obd.status(); }
       if (!st.enabled) fail('O Android diz que o Bluetooth está desligado. Ligue em Configurações e toque em Conectar de novo. Se ele já aparece ligado numa central multimídia, o Bluetooth dela pode ser um módulo separado, que os aplicativos não conseguem usar.', 'BtOff');
     }
-    this.dev = await pickDevice(st); this.diag = btDiag(st);
+    this.dev = S.autoDev || await pickDevice(st); this.diag = btDiag(st);
     return this._connect();
   }
   async _connect() {
@@ -1703,7 +1704,7 @@ $('#btnConnect').onclick = async () => {
     await disconnect(true);
   }
 };
-$('#btnDisconnect').onclick = () => disconnect();
+$('#btnDisconnect').onclick = () => { S.userOff = true; disconnect(); };
 function connErrorText(e, type) {
   const m = e.message || '';
   if (NATIVE) return e.name === 'NotFoundError' ? 'Nenhum scanner foi escolhido.' : (e.message || 'Não foi possível conectar.') + (e.diag ? '<br><small>' + e.diag + '</small>' : '');
@@ -2603,7 +2604,31 @@ async function srPaint(fast) {
       await srDraw(t, SR.src, { mode: ph.cut ? 'show' : 'full', cam: ph.cam, size: ph.size });
     }
     if (job !== srJob) return; cv.width = t.width; cv.height = t.height; cv.getContext('2d').drawImage(t, 0, 0);
+    if (fast !== true) homeCar();
   } catch (e) { log('er', 'Showroom: ' + e.message); if (d3) { SR.no3d = true; renderShowCar(); } }
+}
+// Na versão da multimídia, a tela inicial mostra o mesmo carro do Painel
+let homeKey = '';
+async function homeCar() {
+  if (!NATIVE || !S.central) return;
+  const ph = SR.ph, d3 = sr3dOn(), kind = sr3dKind(), paint = store.get('carPaint', 0) % PAINTS.length;
+  const key = d3 ? kind + paint : ph.d.length + ph.d.slice(-60) + !!ph.cut;
+  if (key === homeKey) return; homeKey = key;
+  try {
+    if (d3) return await Obd.homeCar({ kind, paint }); // a tela inicial tem as mesmas fotos do modelo 3D e gira sozinha
+    const im = await loadImg(ph.d), k = Math.min(1, 900 / im.width); let c = mkCanvas(im.width * k, im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+    if (ph.cut) c = trimAlpha(c);
+    await Obd.homeCar({ base64: c.toDataURL(ph.cut ? 'image/png' : 'image/jpeg', .88).split(',')[1], cut: !!ph.cut });
+  } catch (e) { homeKey = ''; log('er', 'Carro da tela inicial: ' + e.message); }
+}
+// nome do carro, etanol no tanque, falhas e alertas também aparecem na tela inicial da multimídia
+function homeInfo(x) { if (NATIVE && S.central) Obd.homeInfo(x).catch(e => log('er', 'Tela inicial: ' + e.message)); }
+function homeCarInfo() { if (!S.central) return; const c = getCar(), n = c && !c.legacy ? [brandName(c.marca), titleCase(c.modelo), c.ano].filter(Boolean).join(' ') : carName(); homeInfo({ name: n === 'Meu carro' ? '' : n, eth: Math.round(CFG.eth) }); }
+function trimAlpha(c) {
+  const w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data; let x0 = w, x1 = 0, y0 = h, y1 = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 <= x0 || y1 <= y0) return c;
+  const o = mkCanvas(x1 - x0 + 1, y1 - y0 + 1); o.getContext('2d').drawImage(c, -x0, -y0); return o;
 }
 const srResized = () => { clearTimeout(SR.rz); SR.rz = setTimeout(srPaint, 120); };
 if (window.ResizeObserver) new ResizeObserver(srResized).observe($('#shStage')); else window.addEventListener('resize', srResized);
@@ -2873,6 +2898,7 @@ $('#btnReadDtc').onclick = async () => {
   R.ff = await readFreezeFrame();
   await dtcBase;
   S.report = R; DX.busy = false;
+  if (!R.sim && (R.status || R.stored)) homeInfo({ faults: R.stored ? R.stored.length : R.status[0] & 0x7f, mil: !!(R.status && R.status[0] & 0x80), codes: (R.stored || []).join(', ') });
   renderDtc(R); renderDx();
   $('#dtcInfo').textContent = `Lido em ${R.when.toLocaleString('pt-BR')}` + (S.sim ? ' • DADOS SIMULADOS' : '');
   $('#btnReadDtc').disabled = !S.connected;
@@ -2966,7 +2992,7 @@ const store = {
 const CFG_DEF = { eth: 0, price: 6.29, tank: 45, disp: 1.496, ve: 0.75, k: 1 };
 const CFG = Object.assign({}, CFG_DEF, store.get('cfg', {}));
 const DATA = { trips: store.get('trips', []), fills: store.get('fills', []), sinceFill: store.get('sinceFill', { km: 0, rawL: 0 }) };
-const saveAll = () => { store.set('cfg', CFG); store.set('trips', DATA.trips); store.set('fills', DATA.fills); store.set('sinceFill', DATA.sinceFill); };
+const saveAll = () => { store.set('cfg', CFG); store.set('trips', DATA.trips); store.set('fills', DATA.fills); store.set('sinceFill', DATA.sinceFill); homeCarInfo(); };
 const brl = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const hms = s => { s = Math.round(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + 'h' : '') + String(m).padStart(h ? 2 : 1, '0') + 'min' + (h ? '' : ' ' + String(x).padStart(2, '0') + 's'); };
 
@@ -3351,7 +3377,7 @@ function alStateIn(x, fired) {
 }
 function bgCfg() {
   return { pids: [...BG_PIDS, ...(S.recording ? BG_REC_PIDS : [])].filter(p => !S.supported.size || S.supported.has(p)), rec: !!S.recording, disp: CFG.disp, ve: CFG.ve, apl: airPerLiter(), k: CFG.k,
-    trip: !!T.active, tripKm: T.km || 0, tripL: T.rawL || 0, alerts: { ...AL }, alState: alStateOut(), mil: S.supported.has('01'), waiting: !!(S.waiting || S.reconnecting), sp: S.supported.size || S.m22 ? spCmd() : 'ATSP0', init: S.carInit || [], m22: !!S.m22 };
+    dayKm: S.sim ? 0 : dayGet().km, dayL: S.sim ? 0 : dayGet().rawL, trip: !!T.active, tripKm: T.km || 0, tripL: T.rawL || 0, alerts: { ...AL }, alState: alStateOut(), mil: S.supported.has('01'), waiting: !!(S.waiting || S.reconnecting), sp: S.supported.size || S.m22 ? spCmd() : 'ATSP0', init: S.carInit || [], m22: !!S.m22 };
 }
 // O Android congela o JavaScript quando o app sai da tela: passamos a leitura para o código nativo.
 async function bgHandOff() {
@@ -3807,14 +3833,14 @@ function lamChart(box, opt) {
     const [t0, t1] = opt.x, [y0, y1] = opt.y;
     const X = t => L + (t - t0) / Math.max(1, t1 - t0) * pw, Y = v => T + ph * (1 - (Math.min(y1, Math.max(y0, v)) - y0) / (y1 - y0));
     // fases
-    (opt.phases || []).forEach((p, i) => { if (i % 2) { x.fillStyle = 'rgba(255,255,255,.025)'; x.fillRect(X(p.start), T, X(p.end) - X(p.start), ph); } x.fillStyle = '#71717A'; x.font = '11px Inter,system-ui'; x.fillText(p.n, X(p.start) + 6, T + 12); });
+    (opt.phases || []).forEach((p, i) => { if (i % 2) { x.fillStyle = 'rgba(255,255,255,.025)'; x.fillRect(X(p.start), T, X(p.end) - X(p.start), ph); } x.fillStyle = '#8E97A4'; x.font = '11px Inter,system-ui'; x.fillText(p.n, X(p.start) + 6, T + 12); });
     // grade e eixo
-    x.strokeStyle = 'rgba(255,255,255,.06)'; x.lineWidth = 1; x.fillStyle = '#71717A'; x.font = '11px Inter,system-ui'; x.textAlign = 'right';
+    x.strokeStyle = 'rgba(255,255,255,.06)'; x.lineWidth = 1; x.fillStyle = '#8E97A4'; x.font = '11px Inter,system-ui'; x.textAlign = 'right';
     for (let i = 0; i <= 4; i++) { const v = y0 + (y1 - y0) * i / 4, y = Y(v); x.beginPath(); x.moveTo(L, y); x.lineTo(w - Rr, y); x.stroke(); x.fillText(fmtNum(v, opt.dec ?? 1), L - 6, y + 4); }
     x.textAlign = 'center';
     const span = (t1 - t0) / 1000, stepS = span > 120 ? 30 : span > 40 ? 10 : 5;
     for (let s = Math.ceil(t0 / 1000 / stepS) * stepS; s * 1000 <= t1; s += stepS) x.fillText(s + ' s', X(s * 1000), h - 6);
-    (opt.refs || []).forEach(r => { x.strokeStyle = 'rgba(255,255,255,.28)'; x.setLineDash([4, 4]); x.beginPath(); x.moveTo(L, Y(r.v)); x.lineTo(w - Rr, Y(r.v)); x.stroke(); x.setLineDash([]); x.textAlign = 'left'; x.fillStyle = '#A1A1AA'; x.fillText(r.l, w - Rr - x.measureText(r.l).width - 2, Y(r.v) - 4); });
+    (opt.refs || []).forEach(r => { x.strokeStyle = 'rgba(255,255,255,.28)'; x.setLineDash([4, 4]); x.beginPath(); x.moveTo(L, Y(r.v)); x.lineTo(w - Rr, Y(r.v)); x.stroke(); x.setLineDash([]); x.textAlign = 'left'; x.fillStyle = '#B8C0CC'; x.fillText(r.l, w - Rr - x.measureText(r.l).width - 2, Y(r.v) - 4); });
     if (opt.band) { x.fillStyle = 'rgba(255,255,255,.04)'; x.fillRect(L, Y(opt.band[1]), pw, Y(opt.band[0]) - Y(opt.band[1])); }
     for (const s of opt.series) {
       const pts = s.d.filter(p => p[0] >= t0 && p[0] <= t1); if (pts.length < 2) continue;
@@ -4167,7 +4193,7 @@ function carSave() {
   $('#carDlg').close(); carChanged();
   log('in', 'Carro escolhido: ' + carName() + (c.disp ? ` (cilindrada ${fmtNum(c.disp, 1)} L ajustada no consumo)` : ''));
 }
-function carChanged() { renderShowCar(); renderVxSpec(); buildVx(); buildDx(); renderDx(); FAB.repo = ''; FAB.cmds = []; FAB.ok = []; renderFab(); fabPreview(); }
+function carChanged() { homeCarInfo(); renderShowCar(); renderVxSpec(); buildVx(); buildDx(); renderDx(); FAB.repo = ''; FAB.cmds = []; FAB.ok = []; renderFab(); fabPreview(); }
 
 $('#ckName').onclick = openCarDlg;
 $('#carMk').onchange = () => carMkChange(); $('#carMd').onchange = () => carMdChange(); $('#carVr').onchange = carPreview; $('#carYr').oninput = carPreview;
@@ -4527,6 +4553,7 @@ function alertTick() {
 function milUpdate(on, n) {
   if (AS.milOn === false && on && AL.on) alertFire('mil', 'bad', 'Luz de injeção acesa', `A luz de injeção acendeu. A central registrou ${n} ${plural(n, 'falha', 'falhas')}. Veja a aba Falhas.`);
   AS.milOn = on;
+  if (!S.sim) homeInfo({ faults: n, mil: on });
 }
 async function readMil() {
   if (!S.supported.has('01')) return;
@@ -4558,6 +4585,7 @@ function alertFire(id, lvl, title, text) {
   log(lvl === 'bad' ? 'er' : 'in', 'ALERTA: ' + text);
   alertShow(lvl, title, text); alertSpeak(text);
   alertLogAdd({ t: Date.now(), id, lvl, title, text, sim: !!S.sim });
+  if (!S.sim) homeInfo({ alert: id, lvl, title, text });
 }
 function renderAlertList() {
   $('#alList').innerHTML = AS.log.length ? AS.log.slice(0, 12).map(a => `<div class="mon"><span>${new Date(a.t).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}${a.bg ? ' <span class="tag">2º plano</span>' : ''}${a.sim ? ' <span class="tag">simulado</span>' : ''}<small>${escHtml(a.text)}</small></span><b><span class="${a.lvl === 'bad' ? 'st-bad' : 'st-warn'}">${escHtml(a.title)}</span></b></div>`).join('')
@@ -4605,6 +4633,23 @@ if (location.protocol === 'https:' && !NATIVE) {
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
 log('in', 'AutoScan OBD ' + (NATIVE ? 'app Android ' : 'web ') + APP_VER + ' pronto. ' + ('serial' in navigator ? 'Porta serial disponível.' : 'Porta serial NÃO disponível neste navegador.') + (navigator.bluetooth ? ' Bluetooth LE disponível.' : ''));
+/* Conectar sozinho: de fábrica ligado na versão da multimídia e desligado no celular */
+async function autoConnect() {
+  const last = store.get('lastDev', null);
+  if (!last || S.connected || S.userOff || S.autoDev || $('#connChip').classList.contains('busy')) return;
+  S.autoDev = last; $('#connType').value = 'native';
+  log('in', 'Conectando sozinho no último scanner: ' + last.name);
+  try { await $('#btnConnect').onclick(); } finally { S.autoDev = null; }
+}
+const goTab = t => { if (t && document.getElementById('tab-' + t)) showTab(t); };
+if (NATIVE) { Obd.addListener('openTab', e => goTab(e.tab)); Obd.launchTab().then(r => goTab(r.tab)).catch(() => {}); }
+if (NATIVE) Obd.status().then(st => {
+  S.central = !!st.central; homeCar(); homeCarInfo();
+  const on = () => store.get('autoConn', !!st.central), box = $('#autoConn');
+  box.checked = on(); box.onchange = () => store.set('autoConn', box.checked);
+  if (on()) autoConnect();
+  Obd.addListener('appForeground', () => { if (on()) autoConnect(); });
+}).catch(() => {});
 window.AUTOSCAN_OK = true;
 </script>
 </body>
