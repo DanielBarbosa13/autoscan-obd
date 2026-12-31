@@ -47,11 +47,11 @@ public class HomeLiveTest {
         ObdPlugin.cur = p[0];
         Activity a = in.startActivitySync(new Intent(c, HomeActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         String t = texts(a.getWindow().getDecorView());
-        assertTrue(t, t.contains("Conectar\nOBD2")); // sem o serviço ligado não mostra número velho
+        assertTrue(t, t.contains("Conectar OBD2")); // sem o serviço ligado não mostra número velho
         in.runOnMainSync(() -> ObdService.start(a, "teste", "teste"));
         Thread.sleep(4000);
         t = texts(a.getWindow().getDecorView());
-        assertTrue(t, t.contains("Lendo\no carro") && t.contains("\n62\n") && t.contains("\n91\n") && t.contains("\n14,1\n") && t.contains("\n2150\n") && t.contains("\n23,4\n") && t.contains("\n11,7\n"));
+        assertTrue(t, t.contains("Lendo o carro") && t.contains("\n62\n") && t.contains("\n91\n") && t.contains("\n14,1\n") && t.contains("\n2150\n") && t.contains("\n23,4\n") && t.contains("\n11,7\n"));
         Thread.sleep(8000); // tempo para a captura de tela feita de fora
         field("linkDown").setBoolean(p[0], true);
         Thread.sleep(1500);

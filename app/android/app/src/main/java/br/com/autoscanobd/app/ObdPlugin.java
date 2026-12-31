@@ -286,12 +286,17 @@ public class ObdPlugin extends Plugin {
     @PluginMethod
     public void homeCar(PluginCall call) {
         try {
+            String kind = call.getString("kind", ""); // carro 3D: a tela inicial monta sozinha a partir do modelo e da pintura
+            if (!kind.isEmpty()) {
+                getContext().getSharedPreferences("central", Context.MODE_PRIVATE).edit().putString("carKind", kind).putInt("carPaint", call.getInt("paint", 0)).apply();
+                call.resolve(); return;
+            }
             byte[] b = android.util.Base64.decode(call.getString("base64", ""), android.util.Base64.DEFAULT);
             File tmp = new File(getContext().getFilesDir(), "carro-inicio.tmp"), f = new File(getContext().getFilesDir(), "carro-inicio.img");
             try (FileOutputStream o = new FileOutputStream(tmp)) { o.write(b); }
             if (!tmp.renameTo(f)) throw new java.io.IOException("arquivo não pôde ser salvo");
             getContext().getSharedPreferences("central", Context.MODE_PRIVATE).edit()
-                    .putBoolean("carCut", call.getBoolean("cut", true)).putString("carName", call.getString("name", "")).apply();
+                    .putString("carKind", "").putBoolean("carCut", call.getBoolean("cut", true)).apply();
             call.resolve();
         } catch (Exception e) { call.reject("Não consegui guardar a imagem do carro: " + e.getMessage()); }
     }
